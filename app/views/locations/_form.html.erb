@@ -430,7 +430,8 @@
   })
 
   function initMap() {
-    var options = { componentRestrictions: {country: 'ca'} }
+    // Basic data only: Google bills extra for contact and rating fields
+    var options = { componentRestrictions: {country: 'ca'}, fields: ['geometry', 'formatted_address', 'name'] }
     var autocomplete = new google.maps.places.Autocomplete(document.getElementById('location_address'), options);
     autocomplete.addListener('place_changed', function() {
       var place = autocomplete.getPlace();
