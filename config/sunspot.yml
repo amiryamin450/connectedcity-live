@@ -1,4 +1,7 @@
 production:
+  # Off when there is no search service (the staging app has none): records still
+  # save and searches return no results, instead of every save failing.
+  disabled: <%= ENV['WEBSOLR_URL'].to_s.empty? %>
   solr:
     hostname: <%= ENV['WEBSOLR_URL'] %>
     port: 8983
