@@ -89,7 +89,7 @@
       <div class="pad10 holder">
   <div class="row-fluid">
     <div class="span12">
-      <h4 class="title">Status Updates
+      <h4 class="title">Market Updates
        <% if (user_signed_in? and current_user.has_role? :admin) or (user_signed_in? and current_user.can_manage_location? @location) %>
        <small><%= link_to "add", "#status_update", class: 'small', role: :button, data: {toggle: 'modal'} %></small>
        <% end %>
@@ -106,7 +106,7 @@
                 <%= link_to '×', [s.statusable.location, s.statusable, s], method: :delete, data: { confirm: 'Are you sure?' }, class: 'delete' %>
             </button>
         </div>
-        <div class="article-content"><%= truncate(s.content, length: 200, seperator: ' ') %></div>
+        <div class="article-content"><%= truncate(market_update_text(s.content), length: 200, separator: ' ') %></div>
         <div class="article-published"><%= "#{time_ago_in_words(s.created_at)} ago" %></div>
       </article>
 
@@ -114,7 +114,7 @@
 
 
       <% else %>
-      <div class="alert">No Status Updates found.</div>
+      <div class="alert">No Market Updates found.</div>
       <% end %>
     </div>
   </div>

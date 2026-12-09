@@ -1,6 +1,6 @@
 <br>
 <h4>
-  Status Updates
+  Market Updates
   <% if (user_signed_in? and current_user.has_role? :admin) or (user_signed_in? and current_user.can_manage_location? @location) %>
     <small><%= link_to "add", "#", class: 'small status_update_new', role: :button, data: {'bs-toggle': 'modal', 'bs-target': "#update-status-#{@location.id}-model"} %>
 
@@ -24,7 +24,7 @@
         </div>
         <div class="col-md-10">
           <p>
-            <%= truncate(s.content, length: 200, seperator: ' ') %>
+            <%= truncate(market_update_text(s.content), length: 200, separator: ' ') %>
             <b><%= link_to "View More", "#", class: "status-update-image", data: { 'bs-target': "#status-#{s.id}-model", 'bs-toggle': 'modal'} %></b>
           </p>
           <span><%= "#{time_ago_in_words(s.created_at)} ago" %></span>
@@ -35,6 +35,6 @@
   <%= paginate @status_updates, param_name: 'status_page' if (@is_location_normal && request.path != '/business/city-of-vancouver') %>
 
   <% else %>
-  <div class="alert">No Status Updates found.</div>
+  <div class="alert">No Market Updates found.</div>
   <% end %>
 </div>

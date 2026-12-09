@@ -9,7 +9,7 @@
         <%= simple_form_for :status_update, url: location_status_updates_path(@location), :html => { :method => :post, multipart: true, class: 'form-horizontal', id: 'new_status_update', } do |f| %>
           <%= f.error_notification %>
           <div class="form-inputs">
-            <%= f.input :content, as: :text, wrapper_html: {class: 'ms-auto'}, input_html: { class: 'input-block-level wysihtml5 form-control', rows: 3, style: 'width: 550px'} %>
+            <%= f.input :content, as: :text, wrapper_html: {class: 'ms-auto'}, input_html: { class: 'input-block-level wysihtml5 form-control', rows: 7, style: 'width: 550px'} %>
             <% if @is_municipality || [174, 164, 114].include?(@vertical_market&.id) %>
               <% hidden = [174, 164].include?(@vertical_market&.id) ? 'display: none' : 'display: flex' %>
               <div class="control-group string required category" style="<%= hidden %>">
@@ -59,7 +59,7 @@
           </div>
         <div class="modal-footer form-actions">
           <input type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-hidden="true" value="Cancel" />
-          <%= f.button :submit, value: 'Create Status Update', :class => 'btn btn-primary', id: 'status-update-submit' %>
+          <%= f.button :submit, value: 'Post Market Update', :class => 'btn btn-primary', id: 'status-update-submit' %>
         </div>
         <% end %>
       </div>
@@ -91,7 +91,6 @@
       rules: {
         'status_update[content]': {
           required: true,
-          maxlength: 1500,
         },
         'status_update[image]': {
           required: true,
@@ -113,6 +112,10 @@
       $("form#new_status_update select").val(value);
     }
     $("form#new_status_update").on('submit', function(e) {
+      if (window.MarketUpdateEditor && !MarketUpdateEditor.check('#status_update_content')) {
+        e.preventDefault()
+        return
+      }
       if (valid === 'true') {
         var valueSearch = $('#location_search').val().trim()
         var valueSearchResult = $("#value_address").val().trim()
@@ -143,6 +146,11 @@
       }
     })
   });
+
+  // The editor starts when the form opens: it doesn't size itself properly while the form is hidden.
+  document.getElementById("<%= "update-status-#{@location.id}-model" %>").addEventListener('shown.bs.modal', function() {
+    if (window.MarketUpdateEditor) MarketUpdateEditor.attach('#status_update_content')
+  })
 
   function validForm() {
     var content = $('#status_update_content').valid()

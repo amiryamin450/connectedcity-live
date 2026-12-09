@@ -22,6 +22,7 @@
 //= require leaflet/leaflet
 //= require leaflet/leaflet.markercluster
 //= require bootstrap-wysihtml5/index
+//= require market_update_editor
 //= require jquery.ba-bbq.js
 //= require jquery.cookie.js
 //= require jquery.validate

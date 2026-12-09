@@ -28,7 +28,7 @@
             </div>
             <div class="span11">
               <div class="name"><%= link_to update.statusable.name, update.statusable %> <span class="time-ago"> <%= "#{time_ago_in_words(update.created_at)} ago" %></span></div>
-              <div><%= update.content %></div>
+              <div><%= market_update_html(update.content) %></div>
             </div>                
           </div>
           <% end %>

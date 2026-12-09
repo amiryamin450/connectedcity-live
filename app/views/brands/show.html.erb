@@ -45,7 +45,7 @@
     <div class="row-fluid">
       <div class="span6">
         <div class="holder pad10">
-          <h5>Status Updates
+          <h5>Market Updates
            <% if user_signed_in? and current_user.has_role? :admin %>
            <small><%= link_to "(add)", "#status_update", class: 'small', role: :button, data: {toggle: 'modal'} %></small>
            <% end %>
@@ -58,7 +58,7 @@
           </div>
           <div class="span10">
             <div class="name"><%= link_to update.statusable.name, update.statusable %> <span class="time-ago"> <%= "#{time_ago_in_words(update.created_at)} ago" %></span></div>
-            <div><%= update.content %></div>
+            <div><%= market_update_html(update.content) %></div>
           </div>                
         </div>
         <% end %>
