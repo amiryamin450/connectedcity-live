@@ -1,5 +1,5 @@
 class ManagerMailer < ActionMailer::Base
-  default from: 'donotreply@connectedcity.com'
+  default from: 'Connected City <donotreply@connectedcity.com>'
 
   def new_manager_email(location, user)
     @user = user
