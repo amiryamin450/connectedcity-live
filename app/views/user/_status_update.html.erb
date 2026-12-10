@@ -7,6 +7,6 @@
   </div>
   <div class="span11">
     <div class="name"><%= link_to status_update.statusable_v2.name, status_update.statusable_v2 %> <span class="time-ago"> <%= "#{time_ago_in_words(status_update.created_at)} ago" %></span></div>
-    <div><%= status_update.content %></div>
+    <div><%= rich_text_html(status_update.content) %></div>
   </div>
 </div>

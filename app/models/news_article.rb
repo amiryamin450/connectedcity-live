@@ -10,7 +10,9 @@ class NewsArticle < ApplicationRecord
   default_scope { order('created_at DESC') }
 
   validates :title, presence: true, length: { in: 1..100 }
-  validates :content, presence: true, length: { in: 1..1500 }
+  # News is written in the rich text editor.
+  include RichTextContent
+  MAX_VISIBLE_CHARACTERS = 1500
 
   has_attached_file :image, styles: {
     thumb: "50x50#", list: "320x200#"
