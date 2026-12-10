@@ -237,7 +237,7 @@
                 document.getElementById('start-archive').disabled = false;
                 started = true;
 
-                document.getElementById('placeholder-img').src = '/assets/default_video_image_2.jpeg';
+                document.getElementById('placeholder-img').src = '<%= image_path("default_video_image_2.jpeg") %>';
 
                 document.getElementById('preview-video').addEventListener("click", function(event) {
 

@@ -51,7 +51,7 @@ class BusinessImprovementArea < ApplicationRecord
   has_attached_file :home_page_image, :styles => { :thumb => "100x178" },
     url: "/system/bia/home_page_image/:id/:style/:basename.:extension",
     path: ":rails_root/public/system/bia/home_page_image/:id/:style/:basename.:extension",
-    default_url: '/assets/home_page_image/default.jpg'
+    default_url: DEFAULT_HOME_PAGE_IMAGE
 
   has_attached_file :logo, :styles => { :thumb => "70x55", list: "250x100", display: "250" },
     url: "/system/bia/logo/:id/:style/:basename.:extension",

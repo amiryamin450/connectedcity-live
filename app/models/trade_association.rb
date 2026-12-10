@@ -18,7 +18,7 @@ class TradeAssociation < ApplicationRecord
   has_attached_file :home_page_image, :styles => { :thumb => "100x178" },
     url: "/system/ta/home_page_image/:id/:style/:basename.:extension",
     path: ":rails_root/public/system/ta/home_page_image/:id/:style/:basename.:extension",
-    default_url: '/assets/home_page_image/default.jpg'
+    default_url: DEFAULT_HOME_PAGE_IMAGE
 
   has_attached_file :logo, :styles => { :thumb => "70x55", list: "240x141#", display: "270" },
     url: "/system/ta/logo/:id/:style/:basename.:extension",

@@ -15,5 +15,5 @@ class SubRegion < ApplicationRecord
 
   has_attached_file :home_page_image, 
                     styles: {thumb: "100x100>"},
-                    default_url: '/assets/home_page_image/:style/default.jpg'
+                    default_url: DEFAULT_HOME_PAGE_IMAGE
 end

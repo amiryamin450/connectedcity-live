@@ -33,7 +33,7 @@
                 <%= image_tag("http://img.youtube.com/vi/#{media.media_source_id}/mqdefault.jpg") %>
               <% else %>
                 <% if is_processing_video && !is_livestream %>
-                  <img src="/assets/placeholder_stream_video.png" />
+                  <img src="<%= image_path('placeholder_stream_video.png') %>" />
                 <% else %>
                   <%= image_tag(media.thumbnail_url) %>
                 <% end %>

@@ -28,7 +28,7 @@ class City < ApplicationRecord
   friendly_id :csdname, use: [:slugged]
 
   has_attached_file :home_page_image, styles: { thumb: "100x100>" },
-                      default_url: '/assets/home_page_image/default.jpg'
+                      default_url: DEFAULT_HOME_PAGE_IMAGE
 
   def self.ransackable_attributes(auth_object = nil)
     ["cdname", "cdtype", "cduid", "cmaname", "cmauid", "csdname", "csdtype", "geom", "id", "is_active", "municipality_id", "prname", "pruid", "relver", "sactype", "slug"]
