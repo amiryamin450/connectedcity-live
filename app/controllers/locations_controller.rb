@@ -7,6 +7,8 @@ class LocationsController < ApplicationController
 
   before_action :check_claim_business, only: [:claim, :claim_process]
   before_action :check_active_location?, only: [:show, :show_citizen]
+  before_action :remember_return_to, only: :show
+  caches_page_for_visitors :show
 
   PER_PAGE = 20
   BUSINESS_PER_PAGE = 100
@@ -74,7 +76,6 @@ class LocationsController < ApplicationController
       @categories_news = Category.where(name: names)
     end
 
-    cookies[:return_to] = "#{@base_path}business/#{@location.slug}"
 
 
     add_breadcrumb '<i class="icon-home"></i> Home'.html_safe, root_path
@@ -609,6 +610,11 @@ class LocationsController < ApplicationController
   end
 
   private
+
+  # Where to go back to after signing in. A before_action, so cached visits set it too.
+  def remember_return_to
+    cookies[:return_to] = "#{@base_path}business/#{@location.slug}"
+  end
 
   def check_active_location?
     @location = Location.unscoped.friendly.find(params[:id])
