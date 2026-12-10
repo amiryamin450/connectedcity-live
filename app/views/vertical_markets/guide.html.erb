@@ -12,7 +12,6 @@
   @neighbourhood_slug = params[:neighborhood]  || params[:neighborhood_slug]
   if @neighbourhood_param
     @neighbourhood_slug = "kitsilano"  if @neighbourhood_param.include? "kitsilano"
-    @neighbourhood = Neighborhood.where('slug LIKE ?', @neighbourhood_slug).first
   end
 
   @current_district = (@municipality&.name || @sub_neighborhood&.name || @neighborhood&.name || @district&.name || @city&.name || 'Vancouver')
@@ -36,6 +35,8 @@
 <% if params[:market] == 'news' %>
 <%= render 'news'%>
 <% else %>
+<%# The breadcrumb depends only on the area and the channel, which many pages share. %>
+<% cache ['guide-breadcrumb/v1', @vertical_market, @sub_market, @municipality, @city, @district, @neighborhood, @sub_neighborhood, @base_path], expires_in: 1.hour do %>
 <nav aria-label="breadcrumb">
   <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="<%= root_path %>">Home</a></li>
@@ -79,6 +80,7 @@
     <% end %>
   </ol>
 </nav>
+<% end %>
 <!-- Breadcrumb End -->
 <div class="category-body-section">
     <div class="container-fluid">

@@ -25,7 +25,7 @@
             <%= "|" if location.email.present? and location.website_url.present? %>
             <%= link_to('Visit us online!', location.website_url, target: :_blank) if location.website_url.present? %>
             <%= "| Broker: " if location.vertical_market_category_ids.include?(99)%>
-            <%= link_to("#{location.broker.name}", location.broker) if location.vertical_market_categories.exists?(99) %>
+            <%= link_to("#{location.broker.name}", location.broker) if location.vertical_market_category_ids.include?(99) %>
 
 
          </div>

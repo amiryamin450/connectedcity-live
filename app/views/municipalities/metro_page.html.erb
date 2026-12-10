@@ -48,7 +48,7 @@
         </div>
         <div class="inner-slider">
           <div class="items">
-            <% @municipality.neighborhoods.each do |bia| %>
+            <% @municipality.neighborhoods.includes(:district).each do |bia| %>
               <div>
                 <%# <img data-lazy="/cc_2.0/icon/slider-icon-1.jpg"> %>
                 <div class="district-slider-img">

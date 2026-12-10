@@ -36,6 +36,7 @@
 <div class="row card-row location-row-holder" id="cat-<%= category.id %>">
   <% locations.each do |location| %>
     <% cache "#{user_signed_in? ? "in" : "out"}_location_#{location.id}_#{location.updated_at}" do %>
+      <% preload_location_cards(locations) %>
       <%#= render 'guide/location', location: location %>
       <div class="col-md-2">
         <div class="category-body-card">

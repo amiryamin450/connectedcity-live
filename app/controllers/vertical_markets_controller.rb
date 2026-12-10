@@ -91,12 +91,12 @@ class VerticalMarketsController < ApplicationController
       lst_categories = Category.where(name: names)
       @categories_news += lst_categories
 
-      @municipality = params[:municipality_slug] ? Municipality.find_by_slug(params[:municipality_slug]) : nil
-      @city = params[:city_slug] ? City.find_by_slug(params[:city_slug]) : nil
+      @municipality = cached_find_by_slug(Municipality, params[:municipality_slug])
+      @city = cached_find_by_slug(City, params[:city_slug])
       district_slug = params[:district_route] || params[:district_slug]
-      @district = district_slug ? District.find_by_slug(district_slug) : nil
+      @district = cached_find_by_slug(District, district_slug)
       neighborhood_slug = params[:neighborhood_slug]
-      @neighborhood = neighborhood_slug ? Neighborhood.find_by_slug(neighborhood_slug) : nil
+      @neighborhood = cached_find_by_slug(Neighborhood, neighborhood_slug)
       @sub_neighborhood = params[:sub_neighborhood_slug] ? @neighborhood.sub_neighborhoods.find_by_slug(params[:sub_neighborhood_slug]) : nil
 
       if params[:city_slug] || district_slug || neighborhood_slug || params[:sub_neighborhood_slug]
@@ -105,13 +105,13 @@ class VerticalMarketsController < ApplicationController
         @province_of_city = @region_of_city.province
       end
     else
-      @municipality = params[:municipality_slug] ? Municipality.find_by_slug(params[:municipality_slug]) : nil
-      @city = params[:city_slug] ? City.find_by_slug(params[:city_slug]) : nil
+      @municipality = cached_find_by_slug(Municipality, params[:municipality_slug])
+      @city = cached_find_by_slug(City, params[:city_slug])
       district_slug = params[:district_route] || params[:district_slug]
-      @district = district_slug ? District.find_by_slug(district_slug) : nil
+      @district = cached_find_by_slug(District, district_slug)
 
       neighborhood_slug = params[:neighborhood_slug]
-      @neighborhood = neighborhood_slug ? Neighborhood.find_by_slug(neighborhood_slug) : nil
+      @neighborhood = cached_find_by_slug(Neighborhood, neighborhood_slug)
       @sub_neighborhood = params[:sub_neighborhood_slug] ? @neighborhood.sub_neighborhoods.find_by_slug(params[:sub_neighborhood_slug]) : nil
       @sub_market = @vertical_market.children&.find_by_slug(params[:sub_market]) if params[:sub_market]
 
@@ -327,7 +327,10 @@ class VerticalMarketsController < ApplicationController
       'City Councillors',
       'Parks & Recreation Commissioners'
     ]
-    @categories_without_municipality_ids = VerticalMarketCategory.where(name: name_categories).pluck(:id)
+    # A fixed list, needed on every channel page.
+    @categories_without_municipality_ids = Rails.cache.fetch('categories_without_municipality_ids/v1', expires_in: 1.hour) do
+      VerticalMarketCategory.where(name: name_categories).pluck(:id)
+    end
   end
 
   def cities

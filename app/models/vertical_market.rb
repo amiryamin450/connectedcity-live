@@ -78,13 +78,13 @@ class VerticalMarket < ApplicationRecord
                       .joins(location: :vertical_market_categories)
                       .where(locations: location_params(municipality, city, district, neighborhood, sub_neighborhood))
 
-    if status_updates.present? && add_subtrees
+    if add_subtrees && status_updates.exists?
       status_updates = status_updates.where(locations: { vertical_market_categories: { vertical_market_id: self.subtree_ids } })
     elsif vertical_market_category
       status_updates = status_updates.where(locations: { vertical_market_categories: { id: vertical_market_category.id } })
     end
 
-    status_updates = status_updates.order("`status_updates`.`created_at` DESC").limit(200) if status_updates.present?
+    status_updates = status_updates.order("`status_updates`.`created_at` DESC").limit(200) if status_updates.exists?
 
     if [17, 18, 19, 20].include? self.id
       status_updates += StatusUpdate

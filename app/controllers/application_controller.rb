@@ -44,8 +44,8 @@ class ApplicationController < ActionController::Base
 
     init_category_values
 
-    @city = params[:city_slug] ? City.find_by_slug(params[:city_slug]) : City.find(5915022)
-    @city = City.find(5915022) unless @city
+    @city = cached_find_by_slug(City, params[:city_slug]) ||
+            Rails.cache.fetch('city/5915022/v1', expires_in: 1.hour) { City.find(5915022) }
     @sidebar_class = if cookies[:sidebar_class].present?
                         cookies[:sidebar_class]
                       else
@@ -107,6 +107,15 @@ class ApplicationController < ActionController::Base
     @vertical_market_members = @results.select{|i| i.slug === 'members'}.first
     @vertical_markets_all = @results.reject{|i| ['civic-news', 'employment-opportunities', 'classifieds', 'members'].include?(i.slug)}
   end
+
+  # An area (municipality, city, district or neighbourhood) by its slug. Most pages look one up, crawlers go
+  # through thousands of pages in the same areas, and areas rarely change, so they're cached for an hour.
+  def cached_find_by_slug(model, slug)
+    return if slug.blank?
+
+    Rails.cache.fetch(['find_by_slug/v1', model.name, slug.to_s], expires_in: 1.hour, skip_nil: true) { model.find_by_slug(slug) }
+  end
+  helper_method :cached_find_by_slug
 
   def apply_order(relation, direction: "desc", column: "created_at")
     relation.reorder("#{column} #{direction}")
