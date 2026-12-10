@@ -14,7 +14,7 @@
       </div>
     </div>
     <div class="inner-card-description">
-      <div class="content"> <%= sanitize(news_article.content) %> </div>
+      <div class="content"> <%= rich_text_html(news_article.content) %> </div>
       <%= link_to "View More", "#", class: "status-update-image", data: { 'bs-target': "#news-#{news_article.id}-model", 'bs-toggle': 'modal'} if news_article.content.present? %>
     </div>
   </div>

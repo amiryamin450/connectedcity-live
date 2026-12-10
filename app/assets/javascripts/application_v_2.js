@@ -22,5 +22,5 @@
 //= require jquery-tokeninput/jquery.tokeninput
 //= require bootstrap-sprockets
 //= require bootstrap-wysihtml5
-//= require market_update_editor
+//= require rich_text_editor
 //= require bootstrap-datetimepicker

@@ -24,7 +24,7 @@
         </div>
         <div class="col-md-10">
           <p>
-            <%= truncate(market_update_text(s.content), length: 200, separator: ' ') %>
+            <%= truncate(rich_text_plain(s.content), length: 200, separator: ' ') %>
             <b><%= link_to "View More", "#", class: "status-update-image", data: { 'bs-target': "#status-#{s.id}-model", 'bs-toggle': 'modal'} %></b>
           </p>
           <span><%= "#{time_ago_in_words(s.created_at)} ago" %></span>

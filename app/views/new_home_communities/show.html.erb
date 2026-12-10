@@ -106,7 +106,7 @@
                 <%= link_to '×', [s.statusable.location, s.statusable, s], method: :delete, data: { confirm: 'Are you sure?' }, class: 'delete' %>
             </button>
         </div>
-        <div class="article-content"><%= truncate(market_update_text(s.content), length: 200, separator: ' ') %></div>
+        <div class="article-content"><%= truncate(rich_text_plain(s.content), length: 200, separator: ' ') %></div>
         <div class="article-published"><%= "#{time_ago_in_words(s.created_at)} ago" %></div>
       </article>
 

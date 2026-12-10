@@ -19,15 +19,9 @@ class StatusUpdate < ApplicationRecord
 
   attr_accessor :social_profile_ids
 
-  # Market Updates are written in a rich text editor. Only this formatting is kept, and the limit
-  # counts the text a reader sees, not the HTML around it.
-  ALLOWED_TAGS = %w[b strong i em u p div br ul ol li].freeze
+  # Market Updates are written in the rich text editor.
+  include RichTextContent
   MAX_VISIBLE_CHARACTERS = 1000
-
-  before_validation :clean_content, if: :will_save_change_to_content?
-
-  validates :content, presence: true, length: { maximum: 20_000 }
-  validate :visible_content_within_limit
 
   validates_attachment_size :image, less_than: 5.megabytes
   validates_attachment_content_type :image, content_type: /\Aimage\/.*\Z/, message: "Please upload a valid image. Accepted types include jpg, png."
@@ -99,22 +93,5 @@ class StatusUpdate < ApplicationRecord
 
   def statusable_v2
     statusable || Location.unscoped.find(statusable_id)
-  end
-
-  # The text a reader sees, without formatting.
-  def visible_content
-    CGI.unescapeHTML(ActionController::Base.helpers.strip_tags(content.to_s))
-  end
-
-  private
-
-  def clean_content
-    self.content = ActionController::Base.helpers.sanitize(content.to_s, tags: ALLOWED_TAGS, attributes: []).strip
-  end
-
-  def visible_content_within_limit
-    return if visible_content.length <= MAX_VISIBLE_CHARACTERS
-
-    errors.add(:content, "is too long (#{visible_content.length} characters, the maximum is #{MAX_VISIBLE_CHARACTERS})")
   end
 end

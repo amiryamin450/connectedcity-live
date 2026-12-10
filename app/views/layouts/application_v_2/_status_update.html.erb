@@ -14,7 +14,7 @@
       </div>
     </div>
     <div class="inner-card-description">
-      <div class="content"> <%= market_update_html(status_update.content) %> </div>
+      <div class="content"> <%= rich_text_html(status_update.content) %> </div>
       <%= link_to "View More", "#", class: "status-update-image", data: { 'bs-target': "#status-#{status_update.id}-model", 'bs-toggle': 'modal'} %>
     </div>
   </div>

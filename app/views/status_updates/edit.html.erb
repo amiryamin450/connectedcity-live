@@ -4,7 +4,7 @@
     <%= f.error_notification %>
     <div class="form-inputs">
       <%= f.label 'Content' %>
-      <%= f.input :content, as: :text, input_html: { :rows => 7, style: 'width: 90%' } %>
+      <%= f.input :content, as: :text, input_html: { :rows => 7, style: 'width: 90%', value: rich_text_for_editor(@status_update.content) } %>
       <%= f.label 'Image' %>
       <% if @status_update.image.present? %>
         <div class="pb-3">
@@ -22,4 +22,4 @@
   <% end %>
 </div>
 
-<%= render 'status_updates/market_update_editor' %>
+<%= render 'application/rich_text_editor', field: '#status_update_content', max: StatusUpdate::MAX_VISIBLE_CHARACTERS, name: 'Market Update' %>

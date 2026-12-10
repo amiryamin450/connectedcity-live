@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_10_150000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_10_190000) do
   create_table "active_admin_comments", id: :integer, charset: "utf8", collation: "utf8_unicode_ci", force: :cascade do |t|
     t.string "resource_id", null: false
     t.string "resource_type", null: false
@@ -106,7 +106,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_150000) do
 
   create_table "blog_entries", id: :integer, charset: "utf8", collation: "utf8_unicode_ci", force: :cascade do |t|
     t.string "title"
-    t.text "content"
+    t.text "content", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.integer "user_id"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
@@ -749,7 +749,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_150000) do
 
   create_table "news_articles", id: :integer, charset: "utf8", collation: "utf8_unicode_ci", force: :cascade do |t|
     t.string "title"
-    t.text "content"
+    t.text "content", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.integer "user_id"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false

@@ -16,4 +16,4 @@
   <% end %>
 </div>
 
-<%= render 'status_updates/market_update_editor' %>
+<%= render 'application/rich_text_editor', field: '#status_update_content', max: StatusUpdate::MAX_VISIBLE_CHARACTERS, name: 'Market Update' %>

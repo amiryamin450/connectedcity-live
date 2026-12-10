@@ -16,7 +16,7 @@
           </div>
           <div class="col-md-10">
             <p>
-            <div class="article-content"><%= truncate_html blog.content, length: 350, omission: "#{link_to(' [read more]', [@location, blog]).html_safe}" %></div>
+            <div class="article-content"><%= truncate(rich_text_plain(blog.content), length: 350, separator: ' ') { link_to(' [read more]', [@location, blog]) } %></div>
             </p>
             <span class="article-published"><%= "#{time_ago_in_words(blog.created_at)} ago" %></span>
           </div>

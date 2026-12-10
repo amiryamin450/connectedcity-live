@@ -139,7 +139,7 @@
 
           <% @real_estate_listing.status_updates.each do |s| %>
           <article class="teaser">      
-            <div class="article-content"><%= truncate(market_update_text(s.content), length: 200, separator: ' ') %></div>
+            <div class="article-content"><%= truncate(rich_text_plain(s.content), length: 200, separator: ' ') %></div>
             <div class="article-published"><%= "#{time_ago_in_words(s.created_at)} ago" %></div>
           </article>
 

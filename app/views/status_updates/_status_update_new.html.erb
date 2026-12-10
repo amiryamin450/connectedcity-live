@@ -112,7 +112,7 @@
       $("form#new_status_update select").val(value);
     }
     $("form#new_status_update").on('submit', function(e) {
-      if (window.MarketUpdateEditor && !MarketUpdateEditor.check('#status_update_content')) {
+      if (window.RichTextEditor && !RichTextEditor.check('#status_update_content')) {
         e.preventDefault()
         return
       }
@@ -149,7 +149,7 @@
 
   // The editor starts when the form opens: it doesn't size itself properly while the form is hidden.
   document.getElementById("<%= "update-status-#{@location.id}-model" %>").addEventListener('shown.bs.modal', function() {
-    if (window.MarketUpdateEditor) MarketUpdateEditor.attach('#status_update_content')
+    if (window.RichTextEditor) RichTextEditor.attach('#status_update_content', { max: <%= StatusUpdate::MAX_VISIBLE_CHARACTERS %>, name: 'Market Update' })
   })
 
   function validForm() {
