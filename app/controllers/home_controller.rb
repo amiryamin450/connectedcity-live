@@ -1,6 +1,7 @@
 class HomeController < ApplicationController
   layout "application_v_3"
   include PrismicController
+  caches_page_for_visitors :index, :city_landing
 
   PER_PAGE = 20
 

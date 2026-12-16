@@ -37,7 +37,7 @@ module LocationsHelper
   end
 
   def show_release_business_button?(user_signed_in, current_user, location)
-    true if location.user_ids.any? and user_signed_in and location.user_ids.include?(current_user.id) && location.claim_pending?
+    true if user_signed_in and location.user_ids.any? and location.user_ids.include?(current_user.id) && location.claim_pending?
   end
 
   def show_claim_pending?(user_signed_in, current_user, location)

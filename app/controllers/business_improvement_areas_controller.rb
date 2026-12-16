@@ -4,6 +4,7 @@ class BusinessImprovementAreasController < ApplicationController
 
   before_action :find_business_improvement_areas, only: [:show]
   load_and_authorize_resource
+  caches_page_for_visitors :show
   # GET /business_improvement_areas
   # GET /business_improvement_areas.json
   def index

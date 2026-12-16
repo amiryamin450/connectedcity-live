@@ -21,7 +21,7 @@ class District < ApplicationRecord
   friendly_id :name, use: [:slugged, :history]
 
   has_attached_file :home_page_image, styles: {thumb: "100x100>", :cover => "1500>x429", :home_page => "1650" },
-                    default_url: '/assets/home_page_image/default.jpg'
+                    default_url: DEFAULT_HOME_PAGE_IMAGE
 
 
   def self.ransackable_attributes(auth_object = nil)

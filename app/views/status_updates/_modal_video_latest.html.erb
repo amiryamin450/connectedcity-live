@@ -19,7 +19,7 @@
                 <% if video&.livestream %>
                   <div id="streams"></div>
                 <% elsif is_processing_video && !is_livestream %>
-                  <img src="/assets/placeholder_stream_video.png" />
+                  <img src="<%= image_path('placeholder_stream_video.png') %>" />
                 <% else %>
                   <iframe width='100%' height='480' src="<%= video&.video_url %>" data-src="<%= video&.video_url %>" id="<%="video-#{media_attachment.id}-vonage"%>" frameborder='0' allowfullscreen></iframe>
                 <% end %>

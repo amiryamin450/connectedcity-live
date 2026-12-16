@@ -3,6 +3,7 @@ class TradeAssociationsController < ApplicationController
 
   # before_action :find_trade_association, only: [:show]
   load_and_authorize_resource find_by: :slug
+  caches_page_for_visitors :show
 
   # GET /trade_associations
   # GET /trade_associations.json

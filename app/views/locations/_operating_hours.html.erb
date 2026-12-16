@@ -1,10 +1,11 @@
-<% if location.operating_hours.where("starts_at IS NOT NULL OR closed = 1").exists? %>
+<% operating_hours = location.operating_hours.select { |operating_hour| operating_hour.starts_at || operating_hour.closed? } %>
+<% if operating_hours.any? %>
   <section class="operating-hours">
     <header>
       <h2>Operating Hours</h2>
     </header>
     <dl style="font-size:13px">
-      <% location.operating_hours.where("starts_at IS NOT NULL OR closed = 1").each do |operating_hour| %>
+      <% operating_hours.each do |operating_hour| %>
         <dt><%= operating_hour.day.to_s.humanize %></dt>
         <dd>
           <% if operating_hour.open? %>

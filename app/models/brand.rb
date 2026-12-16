@@ -17,7 +17,7 @@ class Brand < ApplicationRecord
   has_attached_file :home_page_image, :styles => { :thumb => "100x178", :home_page => "1650" },
     url: "/system/brands/home_page_image/:id/:style/:basename.:extension",
     path: ":rails_root/public/system/brands/home_page_image/:id/:style/:basename.:extension",
-    default_url: '/assets/home_page_image/default.jpg'
+    default_url: DEFAULT_HOME_PAGE_IMAGE
 
 
   accepts_nested_attributes_for :status_updates, allow_destroy: true
