@@ -311,6 +311,12 @@ label.error {
     font-weight: 400;
     font-family: "Lato", sans-serif;
   }
+
+  // Posts from the rich text editor keep their bold.
+  .rich-text-content b,
+  .rich-text-content strong {
+    font-weight: 700;
+  }
 }
 
 .communities .dropdown {
@@ -1299,4 +1305,20 @@ label.error {
 
 #location_trade_association_ids, #location_vertical_market_category_ids {
   min-height: 250px;
+}
+
+// Emojis in rich text posts (Market Updates, News, Blogs), a little larger than the text, and in the editor's picker.
+.rich-text-emoji {
+  font-size: 1.35em;
+  line-height: 1;
+  vertical-align: -0.1em;
+}
+
+.rich-text-emoji-toggle {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.rich-text-emojis button {
+  font-size: 1.5rem;
 }

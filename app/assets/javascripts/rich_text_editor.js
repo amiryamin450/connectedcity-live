@@ -54,7 +54,7 @@ window.RichTextEditor = (function ($) {
     });
     var editor = editorFor($textarea);
 
-    var $toggle = $('<button type="button" class="btn btn-sm btn-light" title="Add an emoji">😀</button>');
+    var $toggle = $('<button type="button" class="btn btn-sm btn-light rich-text-emoji-toggle" title="Add an emoji">😀</button>');
     var $count = $('<small class="rich-text-count text-muted ms-auto"></small>');
     var $palette = $('<div class="rich-text-emojis border rounded p-1 mt-1 d-none"></div>');
     $.each(EMOJIS, function (_, emoji) {
