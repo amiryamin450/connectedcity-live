@@ -1,7 +1,7 @@
 class NeighborhoodsController < ApplicationController
   include PrismicController
 
-  load_and_authorize_resource except:[:neighborhood_page, :sub_neighborhood_page]
+  load_and_authorize_resource find_by: :slug, except:[:neighborhood_page, :sub_neighborhood_page]
   caches_page_for_visitors :neighborhood_page, :sub_neighborhood_page
 
   PER_PAGE = 20

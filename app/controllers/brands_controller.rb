@@ -1,6 +1,6 @@
 class BrandsController < ApplicationController
   before_action :find_brand, only: [:show]
-  load_and_authorize_resource except: [:autocomplete]
+  load_and_authorize_resource find_by: :slug, except: [:autocomplete]
 
   # GET /brands
   # GET /brands.json
