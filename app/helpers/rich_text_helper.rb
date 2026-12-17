@@ -1,14 +1,23 @@
 # Showing text from the rich text editor (Market Updates, News and Blogs).
 module RichTextHelper
+  # An emoji: a flag (two regional letters) or an emoji character, with its skin tone and joined parts.
+  EMOJI = /\p{Regional_Indicator}{2}|(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\u{FE0F})[\u{1F3FB}-\u{1F3FF}]?(?:\u{200D}(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\u{FE0F}?)[\u{1F3FB}-\u{1F3FF}]?)*/
+
   # As formatted HTML. Text written in the editor is HTML limited to the allowed tags; older text is plain, so
-  # its line breaks are turned into paragraphs instead.
+  # its line breaks are turned into paragraphs instead. Emojis are wrapped so they show a little larger: the HTML
+  # has no attributes at this point, so they can only be in the text.
   def rich_text_html(content)
     text = content.to_s
-    if rich_text?(text)
-      sanitize(text, tags: RichTextContent::ALLOWED_TAGS, attributes: [])
-    else
-      simple_format(text)
-    end
+    html = rich_text?(text) ? sanitize(text, tags: RichTextContent::ALLOWED_TAGS, attributes: []) : simple_format(text)
+    html.gsub(EMOJI) { |emoji| %(<span class="rich-text-emoji">#{emoji}</span>) }.html_safe
+  end
+
+  # As one run of formatted text for short previews (the business page's Market Updates, News and Blogs): bold,
+  # italic, underline and emojis stay; paragraphs, line breaks and list items become spaces, as in
+  # rich_text_plain, so it can sit inside a <p>. The only spans and classes are the emoji wrappers added above.
+  def rich_text_preview(content)
+    html = rich_text_html(content).to_str.gsub(%r{<br\s*/?>|</?(p|div|ul|ol|li)>}i, ' ').squish
+    sanitize(html, tags: %w[b strong i em u span], attributes: %w[class])
   end
 
   # As plain text, e.g. for previews and sharing.

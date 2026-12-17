@@ -14,11 +14,14 @@ class Brand < ApplicationRecord
     :path => ":rails_root/public/system/brands/logo/:id/:style/:basename.:extension",
     :default_url => "http://placehold.it/268x151"
 
+  validates_attachment_content_type :logo, :content_type => ["image/jpg", "image/jpeg", "image/png", "image/gif"]
+
   has_attached_file :home_page_image, :styles => { :thumb => "100x178", :home_page => "1650" },
     url: "/system/brands/home_page_image/:id/:style/:basename.:extension",
     path: ":rails_root/public/system/brands/home_page_image/:id/:style/:basename.:extension",
     default_url: DEFAULT_HOME_PAGE_IMAGE
 
+  validates_attachment_content_type :home_page_image, :content_type => ["image/jpg", "image/jpeg", "image/png", "image/gif"]
 
   accepts_nested_attributes_for :status_updates, allow_destroy: true
   accepts_nested_attributes_for :news_articles, allow_destroy: true
@@ -60,4 +63,9 @@ class Brand < ApplicationRecord
     nil
   end
 
+
+  # What the admin list can search by (Ransack 4 needs an allowlist).
+  def self.ransackable_attributes(auth_object = nil)
+    ["name"]
+  end
 end

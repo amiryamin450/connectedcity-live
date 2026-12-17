@@ -311,6 +311,12 @@ label.error {
     font-weight: 400;
     font-family: "Lato", sans-serif;
   }
+
+  // Posts from the rich text editor keep their bold.
+  .rich-text-content b,
+  .rich-text-content strong {
+    font-weight: 700;
+  }
 }
 
 .communities .dropdown {
@@ -1299,4 +1305,39 @@ label.error {
 
 #location_trade_association_ids, #location_vertical_market_category_ids {
   min-height: 250px;
+}
+
+// Emojis in rich text posts (Market Updates, News, Blogs), a little larger than the text, and in the editor's picker.
+.rich-text-emoji {
+  font-size: 1.35em;
+  line-height: 1;
+  vertical-align: -0.1em;
+}
+
+// On the business page, the sidebar tabs style every <span> as the grey "time ago" label
+// (public/cc_2.0/css/style.css: .business-body-section .business-info .SideBar-tabs .tab-content span),
+// and the "View More" pop-ups are rendered inside those tabs, so keep emojis inline there.
+.business-body-section .business-info .SideBar-tabs .tab-content .rich-text-emoji {
+  float: none;
+  margin-right: 0;
+  font-size: 1.35em;
+  color: inherit;
+}
+
+// Short previews on the business page (Market Updates, News, Blogs): the post with its formatting,
+// cut to 3 lines like the city page cards (.inner-card-description .content).
+.rich-text-preview {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.rich-text-emoji-toggle {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.rich-text-emojis button {
+  font-size: 1.5rem;
 }

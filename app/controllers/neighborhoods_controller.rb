@@ -1,14 +1,14 @@
 class NeighborhoodsController < ApplicationController
   include PrismicController
 
-  load_and_authorize_resource except:[:neighborhood_page, :sub_neighborhood_page]
+  load_and_authorize_resource find_by: :slug, except:[:neighborhood_page, :sub_neighborhood_page]
   caches_page_for_visitors :neighborhood_page, :sub_neighborhood_page
 
   PER_PAGE = 20
 
   def index
-    @q = Neighborhood.search(params[:q])
-    @neighborhoods = @q.result(distinct: true)
+    @q = Neighborhood.ransack(params[:q])
+    @neighborhoods = @q.result(distinct: true).includes(:district)
 
   end
 
@@ -16,13 +16,14 @@ class NeighborhoodsController < ApplicationController
   end
 
   def edit
-    @districts = @neighborhood.city.districts
+    set_districts
   end
 
   def update
-    if @neighborhood.update(params[:neighborhood])
+    if @neighborhood.update(neighborhood_params)
       redirect_to neighborhoods_path, notice: 'The Neighborhood was updated successfully.'
     else
+      set_districts
       render action: 'edit'
     end
   end
@@ -140,4 +141,15 @@ class NeighborhoodsController < ApplicationController
     "#{key_neighborhood_prismic}-#{params[:sub_neighborhood_slug]}"
   end
 
+
+  # The districts a neighbourhood can be moved to: its city's, or all of them when its city isn't on the site.
+  def set_districts
+    city = @neighborhood.city || @neighborhood.district&.city
+    @districts = city ? city.districts : District.order(:name)
+  end
+
+  # The admin page only moves a neighbourhood into a district.
+  def neighborhood_params
+    params.require(:neighborhood).permit(:district_id)
+  end
 end

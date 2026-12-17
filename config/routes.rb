@@ -265,6 +265,7 @@ Connectbook::Application.routes.draw do
   end
 
   resources :brands, only: [:show]
+  get 'neighbourhoods', to: redirect('/neighborhoods')
   resources :business_improvement_areas, path: 'neighbourhoods', only: [:show] do
     member do
       get :status_updates

@@ -4,7 +4,7 @@ class CommunitiesController < ApplicationController
   # GET /communities
   # GET /communities.json
   def index
-    @search = Community.search(params[:q])
+    @search = Community.ransack(params[:q])
     @communities = @search.result.page(params[:page]).per(10)
 
     respond_to do |format|
