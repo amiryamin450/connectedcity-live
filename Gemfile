@@ -107,6 +107,8 @@ group :development do
   gem 'rvm-capistrano', require: false
   gem 'seed_dump'
   gem 'pry'
+  # Emails on a local copy open in the browser instead of being sent (config/environments/development.rb)
+  gem 'letter_opener'
 end
 
 gem 'next_rails'

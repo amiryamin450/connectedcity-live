@@ -46,15 +46,10 @@ Connectbook::Application.configure do
 
   config.action_mailer.perform_caching = false
 
-  # Config for Mailgun service
-  config.action_mailer.smtp_settings = {
-    authentication: :plain,
-    address: "smtp.mailgun.org",
-    port: 587,
-    domain: ENV['MAILGUN_DOMAIN'],
-    user_name: ENV['MAILGUN_USERNAME'],
-    password: ENV['MAILGUN_PASSWORD']
-  }
+  # Emails open in a browser tab (letter_opener) instead of being sent: a local database is usually a copy of live,
+  # with real people's addresses. Links in them point to localhost:3000 (config/settings/development.yml).
+  config.action_mailer.delivery_method = :letter_opener
+  config.action_mailer.perform_deliveries = true
 
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
@@ -106,6 +101,8 @@ Connectbook::Application.configure do
 
   # S3_ENDPOINT is set when the bucket is on S3-compatible storage outside AWS (FullHost),
   # which only serves path-style addresses (see FileStorage).
+  # On a local copy, photos already in the database show from the bucket in .env.development, and new uploads are
+  # saved on this computer instead (config/initializers/local_uploads.rb).
   s3_endpoint = ENV['S3_ENDPOINT'].presence
   config.paperclip_defaults = {
     storage: :s3,

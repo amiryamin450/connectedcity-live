@@ -1840,6 +1840,8 @@ GEM
       terrapin (>= 0.6.0, < 2.0)
     launchy (2.5.2)
       addressable (~> 2.8)
+    letter_opener (1.10.0)
+      launchy (>= 2.2, < 4)
     listen (3.9.0)
       rb-fsevent (~> 0.10, >= 0.10.3)
       rb-inotify (~> 0.9, >= 0.9.10)
@@ -2232,6 +2234,7 @@ DEPENDENCIES
   kaminari
   kt-paperclip (~> 7.2, >= 7.2.1)
   launchy
+  letter_opener
   mail_form (~> 1.10.0)
   mailboxer
   mechanize
