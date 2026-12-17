@@ -49,9 +49,9 @@
         </li>
       <% end %>
       <% @vertical_market.ancestors.each do |ancestor| %>
-        <% if @location&.sub_neighborhood%>
+        <% if @location&.sub_neighborhood && @location&.district %>
           <li class="breadcrumb-item"><a href="<%=city_district_nbh_sub_guide_path(@location&.city&.slug, @location&.district&.slug, @location&.neighborhood&.slug, @location&.sub_neighborhood&.slug, ancestor.slug)%>"><%=ancestor.name%></a></li>
-        <% elsif @location&.neighborhood%>
+        <% elsif @location&.neighborhood && @location&.district %>
           <li class="breadcrumb-item"><a href="<%=city_district_neighborhood_guide_path(@location&.city&.slug, @location&.district&.slug, @location&.neighborhood&.slug, ancestor.slug)%>"><%=ancestor.name%></a></li>
         <% elsif @location&.district%>
           <li class="breadcrumb-item"><a href="<%=city_district_guide_path(@location&.city&.slug, @location&.district&.slug, ancestor.slug)%>"><%=ancestor.name%></a></li>
@@ -63,9 +63,9 @@
           <li class="breadcrumb-item"><a href=<%="#"%>><%=ancestor.name%></a></li>
         <% end %>
       <% end %>
-      <% if @location&.sub_neighborhood%>
+      <% if @location&.sub_neighborhood && @location&.district %>
         <li class="breadcrumb-item"><a href="<%=city_district_nbh_sub_sub_market_guide_path(@location&.city&.slug, @location&.district&.slug, @location&.neighborhood&.slug, @location&.sub_neighborhood&.slug, @vertical_market.parent&.slug, @vertical_market.slug)%>"><%=@vertical_market.name%></a></li>
-      <% elsif @location&.neighborhood%>
+      <% elsif @location&.neighborhood && @location&.district %>
         <li class="breadcrumb-item"><a href="<%=city_district_neighborhood_sub_market_guide_path(@location&.city&.slug, @location&.district&.slug, @location&.neighborhood&.slug, @vertical_market.parent&.slug, @vertical_market.slug)%>"><%=@vertical_market.name%></a></li>
       <% elsif @location&.district%>
         <li class="breadcrumb-item"><a href="<%=city_district_sub_market_guide_path(@location&.city&.slug, @location&.district&.slug, @vertical_market.parent&.slug, @vertical_market.slug)%>"><%=@vertical_market.name%></a></li>
