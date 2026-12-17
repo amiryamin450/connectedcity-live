@@ -60,4 +60,9 @@ class Brand < ApplicationRecord
     nil
   end
 
+
+  # What the admin list can search by (Ransack 4 needs an allowlist).
+  def self.ransackable_attributes(auth_object = nil)
+    ["name"]
+  end
 end

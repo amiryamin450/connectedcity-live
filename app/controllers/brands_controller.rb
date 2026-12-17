@@ -5,7 +5,7 @@ class BrandsController < ApplicationController
   # GET /brands
   # GET /brands.json
   def index
-    @search = Brand.search(params[:q])
+    @search = Brand.ransack(params[:q])
     @brands = @search.result.order(:name).page(params[:page])
 
     respond_to do |format|
