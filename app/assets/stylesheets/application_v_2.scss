@@ -1314,6 +1314,16 @@ label.error {
   vertical-align: -0.1em;
 }
 
+// On the business page, the sidebar tabs style every <span> as the grey "time ago" label
+// (public/cc_2.0/css/style.css: .business-body-section .business-info .SideBar-tabs .tab-content span),
+// and the "View More" pop-ups are rendered inside those tabs, so keep emojis inline there.
+.business-body-section .business-info .SideBar-tabs .tab-content .rich-text-emoji {
+  float: none;
+  margin-right: 0;
+  font-size: 1.35em;
+  color: inherit;
+}
+
 .rich-text-emoji-toggle {
   font-size: 1.25rem;
   line-height: 1;
