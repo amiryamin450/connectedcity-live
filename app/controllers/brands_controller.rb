@@ -43,7 +43,6 @@ class BrandsController < ApplicationController
 
   # GET /brands/1/edit
   def edit
-    @brand = Brand.find(params[:id])
   end
 
   # POST /brands
@@ -65,10 +64,8 @@ class BrandsController < ApplicationController
   # PUT /brands/1
   # PUT /brands/1.json
   def update
-    @brand = Brand.find(params[:id])
-
     respond_to do |format|
-      if @brand.update_attributes(brand_params)
+      if @brand.update(brand_params)
         format.html { redirect_to @brand, notice: 'Brand was successfully updated.' }
         format.json { head :no_content }
       else
@@ -81,7 +78,6 @@ class BrandsController < ApplicationController
   # DELETE /brands/1
   # DELETE /brands/1.json
   def destroy
-    @brand = Brand.find(params[:id])
     @brand.destroy
 
     respond_to do |format|
