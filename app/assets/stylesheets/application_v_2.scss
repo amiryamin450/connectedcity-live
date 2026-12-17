@@ -1324,6 +1324,15 @@ label.error {
   color: inherit;
 }
 
+// Short previews on the business page (Market Updates, News, Blogs): the post with its formatting,
+// cut to 3 lines like the city page cards (.inner-card-description .content).
+.rich-text-preview {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
 .rich-text-emoji-toggle {
   font-size: 1.25rem;
   line-height: 1;

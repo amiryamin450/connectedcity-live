@@ -12,6 +12,14 @@ module RichTextHelper
     html.gsub(EMOJI) { |emoji| %(<span class="rich-text-emoji">#{emoji}</span>) }.html_safe
   end
 
+  # As one run of formatted text for short previews (the business page's Market Updates, News and Blogs): bold,
+  # italic, underline and emojis stay; paragraphs, line breaks and list items become spaces, as in
+  # rich_text_plain, so it can sit inside a <p>. The only spans and classes are the emoji wrappers added above.
+  def rich_text_preview(content)
+    html = rich_text_html(content).to_str.gsub(%r{<br\s*/?>|</?(p|div|ul|ol|li)>}i, ' ').squish
+    sanitize(html, tags: %w[b strong i em u span], attributes: %w[class])
+  end
+
   # As plain text, e.g. for previews and sharing.
   def rich_text_plain(content)
     text = content.to_s.gsub(%r{<br\s*/?>|</(p|div|li)>}i, ' ')
