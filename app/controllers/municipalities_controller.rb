@@ -2,6 +2,7 @@ class MunicipalitiesController < ApplicationController
   include PrismicController
 
   load_and_authorize_resource except:[:get_districts, :get_neighborhoods, :get_sub_neighborhoods, :get_municipalities, :get_cities, :metro_page]
+  caches_page_for_visitors :metro_page
 
   PER_PAGE = 20
 
@@ -23,8 +24,7 @@ class MunicipalitiesController < ApplicationController
 
     if (@municipality.present?)
       @municipalities = @municipality.region.municipalities
-      response = api.query(Prismic::Predicates.at("my.location.uid", key_metro_prismic))
-      @documents = response.results.present? ? response.results[0]["location.slide_images"] : []
+      @documents = LandingSlide.for(key_metro_prismic)
       @cities = @municipality.cities
       @districts = @municipality.districts
       @neighbourhoods = @municipality.neighborhoods

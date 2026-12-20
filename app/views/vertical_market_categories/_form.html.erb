@@ -4,7 +4,7 @@
   <div class="form-inputs">
     <%= f.input :name %>
     <%= f.input :description, input_html: { class: 'input-block-level' } %>
-    <%= f.association :vertical_market, :prompt => "Select a Category" %>
+    <%= f.association :vertical_market, :collection => VerticalMarket.order(:name), :prompt => "Select a Category" %>
     <%= f.file_field :default_logo %>
   </div>
 

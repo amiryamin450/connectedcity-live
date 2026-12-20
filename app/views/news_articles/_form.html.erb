@@ -24,7 +24,7 @@
       <%= f.input :longitude, as: :hidden %>
       <div id="value_address" class="hidden" ></div>
     <% end %>
-    <%= f.input :content, as: :text, input_html: { class: 'input-block-level wysihtml5' } %>
+    <%= f.input :content, as: :text, input_html: { class: 'input-block-level wysihtml5', rows: 10, value: rich_text_for_editor(@news_article.content) } %>
     <%= f.input :image, as: :logo_preview %>
   </div>
   <div class="form-actions">
@@ -52,7 +52,6 @@
         },
         'news_article[content]': {
           required: true,
-          maxlength: 1500,
         },
         'news_article[image]': {
           required: true,
@@ -99,7 +98,8 @@
 
   function initMap() {
     var input = document.getElementById('news_article_location_search');
-    var options = { componentRestrictions: {country: 'ca'} }
+    // Basic data only: Google bills extra for contact and rating fields
+    var options = { componentRestrictions: {country: 'ca'}, fields: ['geometry', 'formatted_address', 'name'] }
     var autocomplete = new google.maps.places.Autocomplete(input, options);
     autocomplete.addListener('place_changed', function() {
       var place = autocomplete.getPlace();
@@ -114,3 +114,5 @@
     });
   }
 </script>
+
+<%= render 'application/rich_text_editor', field: '#news_article_content', max: NewsArticle::MAX_VISIBLE_CHARACTERS, name: 'news article' %>

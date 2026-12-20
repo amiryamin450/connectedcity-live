@@ -1,0 +1,19 @@
+<%# Turns a text box on a New or Edit page into the rich text editor, and stops the form from submitting while
+    the text is empty or over its limit. Locals: field (the text box's CSS selector), max (the most characters
+    a reader may see) and name (what the text is called in messages, e.g. "Market Update").
+    It waits for the browser's own DOMContentLoaded rather than jQuery(function): with the site's jQuery 1.12, an
+    error in one jQuery(function) skips the ones after it, and the News form's script has one (it calls
+    .validate(), which these pages don't load). %>
+<script type="text/javascript">
+  document.addEventListener('DOMContentLoaded', function() {
+    if (!window.RichTextEditor) return
+    RichTextEditor.attach('<%= j field %>', { max: <%= max.to_i %>, name: '<%= j name %>' })
+    jQuery('<%= j field %>').closest('form').on('submit', function(e) {
+      if (!RichTextEditor.check('<%= j field %>')) {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        return false
+      }
+    })
+  })
+</script>

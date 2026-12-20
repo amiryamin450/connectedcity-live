@@ -4,7 +4,7 @@
   <div class="form-inputs">
     <%= f.input :user_id, as: :hidden %>
     <%= f.input :title %>
-    <%= f.input :content, input_html: {class: 'wysihtml5'} %>
+    <%= f.input :content, input_html: { class: 'wysihtml5', rows: 15, value: rich_text_for_editor(@blog_entry.content) } %>
     <%= f.input :image, as: :logo_preview %>
   </div>
 
@@ -13,3 +13,5 @@
     <%= link_to "Cancel", location_blog_entries_path, class: 'btn m-3' %>
   </div>
 <% end %>
+
+<%= render 'application/rich_text_editor', field: '#blog_entry_content', max: BlogEntry::MAX_VISIBLE_CHARACTERS, name: 'blog entry' %>

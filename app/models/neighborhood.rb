@@ -4,11 +4,11 @@ class Neighborhood < ApplicationRecord
   self.primary_key = 'nid'
 
   belongs_to :district, optional: true
-  belongs_to :city, foreign_key: "placecode"
+  belongs_to :city, foreign_key: "placecode", optional: true
   has_many :locations_of_neighborhood, -> { where(is_profile: false) }, :class_name => "Location", foreign_key: 'neighborhood_id'
   has_many :city_news_articles
 
-  belongs_to :neighborhood, :class_name => 'Neighborhood'
+  belongs_to :neighborhood, :class_name => 'Neighborhood', optional: true
   has_many :sub_neighborhoods, :class_name => 'Neighborhood', :foreign_key => 'neighborhood_id'
 
   # This is for neighborhood

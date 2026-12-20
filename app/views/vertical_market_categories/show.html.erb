@@ -132,6 +132,7 @@ metamagic title: "#{guide}".strip,
           <div class="location-holder row card-row">
             <% locations.each do |location| %>
               <% cache "#{user_signed_in? ? "in" : "out"}_location_#{location.id}_#{location.updated_at}" do %>
+                <% preload_location_cards(locations) %>
                 <div class="col-md-2">
                   <div class="category-body-card">
                     <div class="img">

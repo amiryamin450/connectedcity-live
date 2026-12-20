@@ -1,5 +1,5 @@
 class OrderMailer < ActionMailer::Base
-  default from: 'donotreply@connectedcity.com'
+  default from: 'Connected City <donotreply@connectedcity.com>'
 
   def order_created(recipient_email, order, user)
     @recipient_email = recipient_email

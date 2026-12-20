@@ -2,6 +2,7 @@ class DistrictsController < ApplicationController
   include PrismicController
 
   load_and_authorize_resource :district, find_by: :slug, except: :homepage
+  caches_page_for_visitors :homepage
 
   PER_PAGE = 20
 
@@ -43,8 +44,7 @@ class DistrictsController < ApplicationController
   # FIXME Why is this homepage and not show?
   def homepage
     if !request.fullpath.include? "sitemap.xml"
-      response = api.query(Prismic::Predicates.at("my.location.uid", key_district_prismic))
-      @documents = response.results.present? ? response.results[0]["location.slide_images"] : []
+      @documents = LandingSlide.for(key_district_prismic)
       @district = District.find_by_slug(params[:district_route])
       @city = @district.city
       @municipality = @city.municipality

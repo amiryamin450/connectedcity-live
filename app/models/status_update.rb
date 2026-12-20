@@ -19,7 +19,9 @@ class StatusUpdate < ApplicationRecord
 
   attr_accessor :social_profile_ids
 
-  validates :content, presence: true, length: { in: 1..1500 }
+  # Market Updates are written in the rich text editor.
+  include RichTextContent
+  MAX_VISIBLE_CHARACTERS = 1000
 
   validates_attachment_size :image, less_than: 5.megabytes
   validates_attachment_content_type :image, content_type: /\Aimage\/.*\Z/, message: "Please upload a valid image. Accepted types include jpg, png."

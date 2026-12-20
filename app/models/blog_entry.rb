@@ -9,6 +9,10 @@ class BlogEntry < ApplicationRecord
 
   default_scope { order('created_at DESC') }
 
+  # Blogs are written in the rich text editor.
+  include RichTextContent
+  MAX_VISIBLE_CHARACTERS = 10_000
+
   has_attached_file :image, styles: { thumb: "50x50#", :large => "320x>" },
                     :url => "/system/blog_entry/:id/:style/:basename.:extension",
                     :path => ":rails_root/public/system/blog_entry/:id/:style/:basename.:extension"

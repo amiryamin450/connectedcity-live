@@ -1,5 +1,5 @@
 <div class="px-3 pb-3 px-md-5 pb-md-5">
-  <h1 class="my-4">Manage <%= @location.name %>'s Status Updates</h1>
+  <h1 class="my-4">Manage <%= @location.name %>'s Market Updates</h1>
   <table class="table table-bordered table-striped table-hover">
     <tr>
       <th>Content</th>
@@ -7,7 +7,7 @@
     </tr>
     <% @status_updates.each do |status_update| %>
       <tr>
-        <td><%= status_update.content %></td>
+        <td><%= truncate(rich_text_plain(status_update.content), length: 200, separator: " ") %></td>
         <td>
           <div class='btn-group'>
             <%= link_to 'Show', [@location, status_update], class: 'btn btn-mini' %>
@@ -19,6 +19,6 @@
     <% end %>
   </table>
   <br />
-  <%= link_to 'New Status Update', new_location_status_update_path(@location), class: 'btn btn-primary' %>
+  <%= link_to 'New Market Update', new_location_status_update_path(@location), class: 'btn btn-primary' %>
   <%= link_to "Back to #{@location.name}", @location, class: 'btn'  %>
 </div>

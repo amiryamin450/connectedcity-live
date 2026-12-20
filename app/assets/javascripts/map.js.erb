@@ -1,3 +1,13 @@
+// Production serves images only under their fingerprinted names, so the pins use the asset pipeline's addresses
+// (Leaflet's own guess, "/assets//marker-icon.png", 404s). Leaflet 0.4 builds its default pin when it loads, so it's
+// replaced here rather than reconfigured.
+if (window.L && L.Icon && L.Icon.Default) {
+  L.Marker.prototype.options.icon = new L.Icon.Default({
+    iconUrl: "<%= asset_path('marker-icon.png') %>",
+    shadowUrl: "<%= asset_path('marker-shadow.png') %>",
+  });
+}
+
 var map, tiles;
 function showMap(el) {
   if ($("#" + el).length > 0) {
@@ -6,7 +16,6 @@ function showMap(el) {
       11
     );
     //1c76eefca5954c5abfa169b96dc96a35
-    L.Icon.Default.imagePath = "/assets/";
     L.tileLayer("//{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "",
       detectRetina: true,
@@ -24,7 +33,7 @@ function showMap(el) {
         var title = location["name"];
         var pt = new L.LatLng(location["latitude"], location["longitude"]);
         var myIcon = L.icon({
-          iconUrl: "/assets/leaf-red.png",
+          iconUrl: "<%= asset_path('leaf-red.png') %>",
           iconSize: [25, 41],
           iconAnchor: [12, 41],
           popupAnchor: [-3, -40],

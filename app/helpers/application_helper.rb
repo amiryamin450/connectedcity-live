@@ -19,21 +19,25 @@ module ApplicationHelper
 
   def nav_item_url(item)
     market = item.slug == 'civic-news' ? 'news' : item.slug
-    if params[:sub_neighborhood_slug] || @location&.sub_neighborhood
+    # These links can't be built with a part missing: short district addresses have no city in them (use the
+    # district's), and some businesses' neighbourhoods are in no district (go up to the city instead).
+    city_slug = params[:city_slug] || @district&.city&.slug || @city&.slug
+    location_district = @location&.district
+    if params[:sub_neighborhood_slug] || (@location&.sub_neighborhood && location_district)
       if params[:sub_neighborhood_slug]
         city_district_nbh_sub_guide_path(params[:city_slug], @district_slug, params[:neighborhood_slug], params[:sub_neighborhood_slug], market)
       else
         city_district_nbh_sub_guide_path(@location&.city&.slug, @location&.district&.slug, @location&.neighborhood&.slug, @location&.sub_neighborhood&.slug, market)
       end
-    elsif params[:neighborhood_slug] || @location&.neighborhood
+    elsif params[:neighborhood_slug] || (@location&.neighborhood && location_district)
       if params[:neighborhood_slug]
         city_district_neighborhood_guide_path(params[:city_slug], @district_slug, params[:neighborhood_slug], market)
       else
         city_district_neighborhood_guide_path(@location&.city&.slug, @location&.district&.slug, @location&.neighborhood&.slug, market)
       end
-    elsif @district_slug || @location&.district
+    elsif @district_slug || location_district
       if @district_slug
-        city_district_guide_path(params[:city_slug], @district_slug, market)
+        city_district_guide_path(city_slug, @district_slug, market)
       else
         city_district_guide_path(@location&.city&.slug, @location&.district&.slug, market)
       end
@@ -47,21 +51,24 @@ module ApplicationHelper
   end
 
   def nav_item_child_url(child, parent)
-    if params[:sub_neighborhood_slug] || @location&.sub_neighborhood
+    # As in nav_item_url: a district's city when the address has none, and the city when the neighbourhood has no district.
+    city_slug = params[:city_slug] || @district&.city&.slug || @city&.slug
+    location_district = @location&.district
+    if params[:sub_neighborhood_slug] || (@location&.sub_neighborhood && location_district)
       if params[:sub_neighborhood_slug]
         city_district_nbh_sub_sub_market_guide_path(params[:city_slug], @district_slug, params[:neighborhood_slug], params[:sub_neighborhood_slug], parent.slug, child.slug)
       else
         city_district_nbh_sub_sub_market_guide_path(@location&.city&.slug, @location&.district&.slug, @location&.neighborhood&.slug, @location&.sub_neighborhood&.slug, parent.slug, child.slug)
       end
-    elsif params[:neighborhood_slug] || @location&.neighborhood
+    elsif params[:neighborhood_slug] || (@location&.neighborhood && location_district)
       if params[:neighborhood_slug]
         city_district_neighborhood_sub_market_guide_path(params[:city_slug], @district_slug, params[:neighborhood_slug], parent.slug, child.slug)
       else
         city_district_neighborhood_sub_market_guide_path(@location&.city&.slug, @location&.district&.slug, @location&.neighborhood&.slug, parent.slug, child.slug)
       end
-    elsif @district_slug || @location&.district
+    elsif @district_slug || location_district
       if @district_slug
-        city_district_sub_market_guide_path(params[:city_slug], @district_slug, parent.slug, child.slug)
+        city_district_sub_market_guide_path(city_slug, @district_slug, parent.slug, child.slug)
       else
         city_district_sub_market_guide_path(@location&.city&.slug, @location&.district&.slug, parent.slug, child.slug)
       end
@@ -76,12 +83,15 @@ module ApplicationHelper
 
   def search_url
     @district_slug = params[:district_slug] || params[:district_route]
+    # Short district addresses (/vancouver-westside/business/..., /vancouver/vancouver-westside) have no city in them;
+    # the search link then uses the district's city, as the link can't be built without one.
+    city_slug = params[:city_slug] || @district&.city&.slug || @city&.slug
     @url = if params[:sub_neighborhood_slug]
-        @url = city_district_nbh_sub_search_path(params[:city_slug], @district_slug, params[:neighborhood_slug], params[:sub_neighborhood_slug])
+        @url = city_district_nbh_sub_search_path(city_slug, @district_slug, params[:neighborhood_slug], params[:sub_neighborhood_slug])
       elsif params[:neighborhood_slug]
-        @url = city_district_nbh_search_path(params[:city_slug], @district_slug, params[:neighborhood_slug])
+        @url = city_district_nbh_search_path(city_slug, @district_slug, params[:neighborhood_slug])
       elsif @district_slug
-        @url = city_district_search_path(params[:city_slug], @district_slug)
+        @url = city_district_search_path(city_slug, @district_slug)
       elsif params[:city_slug]
         @url = city_search_path(params[:city_slug])
       elsif params[:municipality_slug]

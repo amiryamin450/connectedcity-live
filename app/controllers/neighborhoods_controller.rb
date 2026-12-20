@@ -1,13 +1,14 @@
 class NeighborhoodsController < ApplicationController
   include PrismicController
 
-  load_and_authorize_resource except:[:neighborhood_page, :sub_neighborhood_page]
+  load_and_authorize_resource find_by: :slug, except:[:neighborhood_page, :sub_neighborhood_page]
+  caches_page_for_visitors :neighborhood_page, :sub_neighborhood_page
 
   PER_PAGE = 20
 
   def index
-    @q = Neighborhood.search(params[:q])
-    @neighborhoods = @q.result(distinct: true)
+    @q = Neighborhood.ransack(params[:q])
+    @neighborhoods = @q.result(distinct: true).includes(:district)
 
   end
 
@@ -15,13 +16,14 @@ class NeighborhoodsController < ApplicationController
   end
 
   def edit
-    @districts = @neighborhood.city.districts
+    set_districts
   end
 
   def update
-    if @neighborhood.update(params[:neighborhood])
+    if @neighborhood.update(neighborhood_params)
       redirect_to neighborhoods_path, notice: 'The Neighborhood was updated successfully.'
     else
+      set_districts
       render action: 'edit'
     end
   end
@@ -40,8 +42,7 @@ class NeighborhoodsController < ApplicationController
     if (@district.present?)
       @neighbourhoods = @district.neighborhoods
       @neighborhood = @neighbourhoods.find { |nbh| nbh.slug == params[:neighborhood_slug] }
-      response = api.query(Prismic::Predicates.at("my.location.uid", key_neighborhood_prismic))
-      @documents = response.results.present? ? response.results[0]["location.slide_images"] : []
+      @documents = LandingSlide.for(key_neighborhood_prismic)
       @city = @district.city
       @municipality = @city.municipality
       @cities = @city.municipality.cities
@@ -86,8 +87,7 @@ class NeighborhoodsController < ApplicationController
     @neighborhood = Neighborhood.find_by_slug(params[:neighborhood_slug])
 
     if (@neighborhood.present?)
-      response = api.query(Prismic::Predicates.at("my.location.uid", key_sub_neighborhood_prismic))
-      @documents = response.results.present? ? response.results[0]["location.slide_images"] : []
+      @documents = LandingSlide.for(key_sub_neighborhood_prismic)
       @district = @neighborhood.district
       @neighbourhoods = @district.neighborhoods
       @city = @district.city
@@ -141,4 +141,15 @@ class NeighborhoodsController < ApplicationController
     "#{key_neighborhood_prismic}-#{params[:sub_neighborhood_slug]}"
   end
 
+
+  # The districts a neighbourhood can be moved to: its city's, or all of them when its city isn't on the site.
+  def set_districts
+    city = @neighborhood.city || @neighborhood.district&.city
+    @districts = city ? city.districts : District.order(:name)
+  end
+
+  # The admin page only moves a neighbourhood into a district.
+  def neighborhood_params
+    params.require(:neighborhood).permit(:district_id)
+  end
 end

@@ -4,6 +4,7 @@ class BusinessImprovementAreasController < ApplicationController
 
   before_action :find_business_improvement_areas, only: [:show]
   load_and_authorize_resource
+  caches_page_for_visitors :show
   # GET /business_improvement_areas
   # GET /business_improvement_areas.json
   def index
@@ -30,8 +31,7 @@ class BusinessImprovementAreasController < ApplicationController
       @sub_neighborhoods = Neighborhood.where(neighborhood_id: @neighborhood.nid)
 
       key_neighborhood_prismic = "#{@city.slug}-#{@district.slug}-#{@neighborhood.slug}"
-      response = api.query(Prismic::Predicates.at("my.location.uid", key_neighborhood_prismic))
-      @documents = response.results.present? ? response.results[0]["location.slide_images"] : []
+      @documents = LandingSlide.for(key_neighborhood_prismic)
 
       @status_updates = @neighborhood.status_updates.where(statusable_type: 'Location')
       @news = @neighborhood.news_articles.where(newsable_type: "Location")

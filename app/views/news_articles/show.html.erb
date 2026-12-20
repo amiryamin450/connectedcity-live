@@ -10,7 +10,7 @@ meta title: @news_article.title.strip,
   <div><%= @news_article.title %></div>
   <h6>Content</h6>
   <div>
-    <%= @news_article.content.html_safe %>
+    <%= rich_text_html(@news_article.content) %>
   </div>
   <% if @news_article.image.exists? %>
     <div class="thumbnail">

@@ -4,9 +4,9 @@
   <h6>Title</h6>
   <p><%= @blog_entry.title %></p>
   <h6>Content</h6>
-  <p>
-    <%= @blog_entry.content.html_safe %>
-  </p>
+  <div>
+    <%= rich_text_html(@blog_entry.content) %>
+  </div>
   <% if @blog_entry.image.present? %>
     <div class="py-3">
       <h6>Image</h6>

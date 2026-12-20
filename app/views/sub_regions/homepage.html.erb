@@ -28,7 +28,7 @@
             </div>
             <div class="span11">
               <div class="name"><%= link_to update.statusable.name, update.statusable %> <span class="time-ago"> <%= "#{time_ago_in_words(update.created_at)} ago" %></span></div>
-              <div><%= update.content %></div>
+              <div><%= rich_text_html(update.content) %></div>
             </div>                
           </div>
           <% end %>
@@ -50,7 +50,7 @@
             </div>
             <div class="span11">
               <div class="name"><%= link_to article.title, [article.newsable,article] %> <span class="time-ago"> <%= "#{time_ago_in_words(article.created_at)} ago" %>. by <%= link_to article.newsable.name, article.newsable %></span></div>
-              <div><%= truncate_html(article.content, :length => 300) %></div>
+              <div><%= truncate(rich_text_plain(article.content), length: 300, separator: ' ') %></div>
 
             </div>                
           </div>

@@ -44,8 +44,11 @@ module Connectbook
 
     # config.eager_load_paths << Rails.root.join("extras")
 
-    config.action_mailer.default_url_options = { :host => Settings.host }
-    Rails.application.routes.default_url_options[:host] = Settings.host
+    # Email links use the app's own domain: CANONICAL_HOST on Heroku (connectedcity.com on live,
+    # staging.connectedcity.com on staging), otherwise the settings file.
+    mail_host = ENV['CANONICAL_HOST'].presence || Settings.host
+    config.action_mailer.default_url_options = { :host => mail_host }
+    Rails.application.routes.default_url_options[:host] = mail_host
 
     config.paths['app/views'] << "app/views/devise"
 

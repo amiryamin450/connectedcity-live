@@ -13,9 +13,9 @@
             </div>
           </div>
           <div class="col-md-6 ">
-            <% content = sanitize(blog.content) %>
             <div class="location-info-popup" style="margin-top: 5px;">
-              <%= render 'locations/location_information', location: blog.bloggable, content: content, claim_business: false, show_neighborhood: true %>
+              <div class="rich-text-content mb-2"><%= rich_text_html(blog.content) %></div>
+              <%= render 'locations/location_information', location: blog.bloggable, content: nil, claim_business: false, show_neighborhood: true %>
 
               <div class="row-fluid">
                 <div class="span12">
