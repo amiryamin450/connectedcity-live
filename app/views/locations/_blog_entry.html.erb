@@ -4,6 +4,7 @@
  <% end %>
 </h4>
 <% if @blog_entries.size > 0 %>
+  <% preload_photos(@blog_entries) %>
   <% @blog_entries.each do |blog| %>
       <article class="teaser">
         <!-- <div class="article-title"><%#= link_to blog.title, [@location, blog] %></div> -->

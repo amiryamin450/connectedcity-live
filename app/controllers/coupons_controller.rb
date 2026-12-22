@@ -127,6 +127,6 @@ class CouponsController < ApplicationController
   end
 
   def coupon_params
-    params.require(:coupon).permit(:description, :expiration, :howmany, :name, :redemptions_count, :code_prefix, :image)
+    params.require(:coupon).permit(:description, :expiration, :howmany, :name, :redemptions_count, :code_prefix, :image, new_photos: [], remove_photo_ids: [])
   end
 end

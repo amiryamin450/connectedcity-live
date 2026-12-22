@@ -70,6 +70,7 @@
 <link rel="stylesheet" type="text/css" href="//cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css"/>
 <script type="text/javascript" src="//cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
 
+<% preload_photos(@status_updates, @events, @news_articles) %>
 <% if @status_updates.size > 0 %>
 <div class="status-updates-modal">
   <% @status_updates.each do |status_update| %>

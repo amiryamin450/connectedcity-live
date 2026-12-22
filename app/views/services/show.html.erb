@@ -1,7 +1,7 @@
 <div class="px-3 pb-3 px-md-5 pb-md-5">
   <h2 class="my-4"><%= @service.name %></h2>
-  <h6>Image</h6>
-  <div><%= image_tag @service.image.url %></div>
+  <h6><%= @service.photos.to_a.any? ? 'Photos' : 'Image' %></h6>
+  <div><%= render 'application/post_photos', post: @service, css_class: 'post-photos-page' %></div>
   <% if user_signed_in? && current_user.can_manage_location?(@location) %>
     <div><strong>SKU:</strong> <%= @service.sku %></div>
   <% end %>

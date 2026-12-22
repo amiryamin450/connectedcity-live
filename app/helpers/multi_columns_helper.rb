@@ -29,6 +29,7 @@ module MultiColumnsHelper
     # Sorted by id, so `first` picks the same record as on an unloaded association.
     preload_associations(locations, :vertical_markets, VerticalMarket.order(:id))
     preload_associations(locations, :vertical_market_categories, VerticalMarketCategory.order(:id))
+    preload_photos(cards) # PostPhotosHelper: the extra photos in the pop-ups
   end
 
   private

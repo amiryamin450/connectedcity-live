@@ -114,6 +114,6 @@ class NewsArticlesController < ApplicationController
   end
 
   def news_article_params
-    params.require(:news_article).permit(:content, :title, :user_id, :slug, :user, :image, :category_id, :latitude, :longitude)
+    params.require(:news_article).permit(:content, :title, :user_id, :slug, :user, :image, :category_id, :latitude, :longitude, new_photos: [], remove_photo_ids: [])
   end
 end

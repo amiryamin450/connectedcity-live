@@ -245,6 +245,7 @@ label.error {
   color: #fff;
   font-weight: 300;
   font-size: 16px;
+  text-decoration: none;
 }
 
 .location-info-popup h2 a {
@@ -1340,4 +1341,97 @@ label.error {
 
 .rich-text-emojis button {
   font-size: 1.5rem;
+}
+
+// Extra photos on posts (application/_post_photos): the post's photo and its extra photos in a slider. Slides keep a
+// steady 4:3 box, so a pop-up doesn't change height between photos, and show the whole photo.
+.post-photos {
+  // The theme's carousels have 500px slides (cc_2.0/css/style.css); these take the photo's height.
+  .carousel-item {
+    height: auto;
+  }
+
+  .carousel-item img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    background: #f2f2f2;
+  }
+
+  // Arrows on a dark disc and dots with a shadow, so they show on light and dark photos alike. The theme's light
+  // grey arrows are !important (cc_2.0/css/style.css), and on business pages its rule for spans in the side tabs
+  // would float and squeeze them.
+  .carousel-control-prev,
+  .carousel-control-next {
+    width: 15%;
+    opacity: 1;
+  }
+
+  .carousel-control-prev-icon,
+  .carousel-control-next-icon {
+    flex: none;
+    margin: 0 !important;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background-color: rgba(0, 0, 0, 0.45) !important;
+    background-size: 55% 55%;
+  }
+
+  .carousel-indicators {
+    margin-bottom: 0.5rem;
+
+    [data-bs-target] {
+      box-shadow: 0 0 2px rgba(0, 0, 0, 0.8);
+    }
+  }
+}
+
+// Full post pages: the slider at a readable size.
+.post-photos-page {
+  max-width: 720px;
+}
+
+// "More photos" on the post forms (application/_photo_picker).
+.photo-picker {
+  .photo-picker-current,
+  .photo-picker-previews {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .photo-picker-current {
+    margin-bottom: 0.5rem;
+  }
+
+  .photo-picker-photo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: normal;
+    cursor: pointer;
+
+    img {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+  }
+
+  .photo-picker-previews img {
+    width: 80px;
+    height: 80px;
+    margin-top: 0.5rem;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+
+  .photo-picker-message:empty,
+  .photo-picker-status:empty {
+    display: none;
+  }
 }

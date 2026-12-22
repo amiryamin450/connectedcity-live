@@ -56,6 +56,7 @@
               <div id="value_address" class="hidden" ></div>
             <% end %>
             <%= f.input :image, as: :file, wrapper_html: { class: 'ms-auto' } %>
+            <%= render 'application/photo_picker', f: f %>
           </div>
         <div class="modal-footer form-actions">
           <input type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-hidden="true" value="Cancel" />

@@ -11,10 +11,10 @@
       <%= link_to "| Send a message", "#", data: { toggle: "modal", target: "#new_message" } %>
     <% end %>
   </div>
-  <% if @event.image.present? %>
+  <% if @event.image.present? || @event.photos.to_a.any? %>
     <div>
-      <h6>Image</h6>
-      <%= image_tag @event.image.url%>
+      <h6><%= @event.photos.any? ? 'Photos' : 'Image' %></h6>
+      <%= render 'application/post_photos', post: @event, css_class: 'post-photos-page' %>
     </div>
   <% end %>
   <div>

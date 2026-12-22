@@ -7,10 +7,10 @@
   <div>
     <%= rich_text_html(@blog_entry.content) %>
   </div>
-  <% if @blog_entry.image.present? %>
+  <% if @blog_entry.image.present? || @blog_entry.photos.to_a.any? %>
     <div class="py-3">
-      <h6>Image</h6>
-      <%= image_tag @blog_entry.image.url, class: 'thumbnail' %>
+      <h6><%= @blog_entry.photos.any? ? 'Photos' : 'Image' %></h6>
+      <%= render 'application/post_photos', post: @blog_entry, image_options: { class: 'thumbnail' }, css_class: 'post-photos-page' %>
     </div>
   <% end %>
   <% if (user_signed_in? and current_user.has_role? :admin) or (user_signed_in? and current_user.can_manage_location? @location) %>

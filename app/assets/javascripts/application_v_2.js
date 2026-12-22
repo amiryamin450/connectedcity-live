@@ -23,4 +23,5 @@
 //= require bootstrap-sprockets
 //= require bootstrap-wysihtml5
 //= require rich_text_editor
+//= require post_photos
 //= require bootstrap-datetimepicker

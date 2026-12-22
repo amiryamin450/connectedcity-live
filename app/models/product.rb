@@ -16,6 +16,7 @@ class Product < ApplicationRecord
                     default_url: "http://placehold.it/50x50"
 
   validates_attachment_content_type :image, :content_type => ["image/jpg", "image/jpeg", "image/png", "image/gif"]
+  include HasPhotos
 
   validates :name, presence: true
   validates :category_id, presence: true

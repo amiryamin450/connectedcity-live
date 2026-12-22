@@ -6,6 +6,7 @@
     <%= f.input :title %>
     <%= f.input :content, input_html: { class: 'wysihtml5', rows: 15, value: rich_text_for_editor(@blog_entry.content) } %>
     <%= f.input :image, as: :logo_preview %>
+    <%= render 'application/photo_picker', f: f %>
   </div>
 
   <div class="form-actions">

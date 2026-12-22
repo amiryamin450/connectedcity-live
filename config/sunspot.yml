@@ -10,6 +10,9 @@ production:
     # open_timeout: 0.5
 
 development:
+  # Off unless SOLR_URL points to a Solr with Sunspot's settings (for example
+  # http://localhost:8983/solr/development): records still save and searches return no results.
+  disabled: <%= ENV['SOLR_URL'].to_s.empty? %>
   solr:
     hostname: solr
     port: 8983

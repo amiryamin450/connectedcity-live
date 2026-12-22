@@ -4,10 +4,10 @@
   <div>
     <%= rich_text_html(@status_update.content) %>
   </div>
-  <% if @status_update.image.present? %>
+  <% if @status_update.image.present? || @status_update.photos.to_a.any? %>
     <div class="py-3">
-      <h6>Image</h6>
-      <%= image_tag @status_update.image.url, class: 'thumbnail' %>
+      <h6><%= @status_update.photos.any? ? 'Photos' : 'Image' %></h6>
+      <%= render 'application/post_photos', post: @status_update, image_options: { class: 'thumbnail' }, css_class: 'post-photos-page' %>
     </div>
   <% end %>
   <div class="py-3">

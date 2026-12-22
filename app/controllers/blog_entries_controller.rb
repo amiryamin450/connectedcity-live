@@ -92,6 +92,6 @@ class BlogEntriesController < ApplicationController
   end
 
   def blog_entry_params
-    params.require(:blog_entry).permit(:content, :title, :user_id, :image)
+    params.require(:blog_entry).permit(:content, :title, :user_id, :image, new_photos: [], remove_photo_ids: [])
   end
 end

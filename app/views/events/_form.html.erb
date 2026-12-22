@@ -53,6 +53,7 @@
 
   <%= f.input :description, input_html: { class: 'input-block-level wysihtml5'} %>
   <%= f.input :image, as: :logo_preview %>
+  <%= render 'application/photo_picker', f: f %>
 </div>
 
 <div class="form-actions">

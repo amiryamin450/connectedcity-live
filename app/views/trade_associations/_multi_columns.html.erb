@@ -61,6 +61,7 @@
   </div></div>
 </div>
 
+<% preload_photos(@status_updates, @events) %>
 <% if @status_updates.size > 0 %>
   <% @status_updates.each do |status_update| %>
     <%= render 'status_updates/modal_content_latest', status_update: status_update %>

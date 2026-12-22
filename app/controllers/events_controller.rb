@@ -70,7 +70,7 @@ class EventsController < ApplicationController
   private
 
   def event_params
-    params.require(:event).permit(:description, :email, :ends_at, :name, :starts_at, :url, :slug, :image, :category_id, :latitude, :longitude)
+    params.require(:event).permit(:description, :email, :ends_at, :name, :starts_at, :url, :slug, :image, :category_id, :latitude, :longitude, new_photos: [], remove_photo_ids: [])
   end
 
   def load_location

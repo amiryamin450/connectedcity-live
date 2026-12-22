@@ -125,7 +125,7 @@ class ProductsController < ApplicationController
 
   def product_params
     params.require(:product).permit(:description, :name, :price, :sku, :slug, :product_id, :quantity, :image,
-      :custom_pricing, :discount, :product_images_attributes, :category_id, :product_image_ids)
+      :custom_pricing, :discount, :product_images_attributes, :category_id, :product_image_ids, new_photos: [], remove_photo_ids: [])
   end
 
   def set_location_and_product

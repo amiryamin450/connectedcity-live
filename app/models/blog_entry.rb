@@ -19,6 +19,7 @@ class BlogEntry < ApplicationRecord
 
   validates_attachment_size :image, less_than: 5.megabytes
   validates_attachment_content_type :image, content_type: /\Aimage\/.*\Z/, message: "Please upload a valid image. Accepted types include jpg, png."
+  include HasPhotos
 
   def self.ransackable_attributes(auth_object = nil)
     ["title", "content"]

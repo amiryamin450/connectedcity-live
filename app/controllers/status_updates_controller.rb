@@ -67,6 +67,6 @@ class StatusUpdatesController < ApplicationController
 
   def status_update_params
     params.require(:status_update).permit(:content, :provider, :district_id, :neighborhood_id, :latitude, :longitude, :city_id, :province_id,
-      :vertical_markets, :vertical_market_categories, :image, :social_profile_ids, :category_id)
+      :vertical_markets, :vertical_market_categories, :image, :social_profile_ids, :category_id, new_photos: [], remove_photo_ids: [])
   end
 end

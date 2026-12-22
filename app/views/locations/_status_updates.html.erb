@@ -15,6 +15,7 @@
 
 <div id="status_updates" class="collapse show">
   <% if @location.status_updates.size > 0 %>
+  <% preload_photos(@status_updates) %>
   <% @status_updates.each do |s| %>
     <div class="row">
         <div class="col-md-2">

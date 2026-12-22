@@ -1,7 +1,7 @@
 <div class="px-3 pb-3 px-md-5 pb-md-5">
   <h2 class="my-4"><%= @coupon.name %></h2>
   <div>
-    <%= image_tag @coupon.image.url, class: 'thumbnail' %>
+    <%= render 'application/post_photos', post: @coupon, image_options: { class: 'thumbnail' }, css_class: 'post-photos-page' %>
   </div>
   <h6>Description</h6>
   <p>

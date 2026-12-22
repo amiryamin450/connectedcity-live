@@ -141,6 +141,7 @@
     <% end %>
 </div>
 
+<% preload_photos(@status_updates, @news_articles, @events, *(is_civic_news ? [] : [@products, @blog_entries, @coupons])) %>
 <% @media_attachments.each do |media_attachment| %>
   <%= render 'layouts/application_v_2/video_popup_basic_version', media_attachment: media_attachment %>
 <% end %>

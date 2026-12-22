@@ -12,9 +12,9 @@ meta title: @news_article.title.strip,
   <div>
     <%= rich_text_html(@news_article.content) %>
   </div>
-  <% if @news_article.image.exists? %>
+  <% if @news_article.image.exists? || @news_article.photos.to_a.any? %>
     <div class="thumbnail">
-      <%= image_tag @news_article.image.url %>
+      <%= render 'application/post_photos', post: @news_article, css_class: 'post-photos-page' %>
     </div>
   <% end %>
   <% if (user_signed_in? and current_user.has_role? :admin) or (user_signed_in? and current_user.can_manage_location? @location) %>
