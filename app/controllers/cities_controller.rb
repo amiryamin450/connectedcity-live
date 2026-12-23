@@ -40,7 +40,7 @@ class CitiesController < ApplicationController
 
   def status_updates
     city = City.find(5915022)
-    status_updates = city.status_updates.where(statusable_type: 'Location').where("created_at < ?", params[:from]).limit(PER_PAGE).order('created_at DESC')
+    status_updates = city.status_updates.where(statusable_type: 'Location').where("status_updates.created_at < ?", params[:from]).limit(PER_PAGE).order('created_at DESC')
     render partial: 'status_updates/market_updates', locals:{ status_updates: status_updates }, layout: false
   end
 

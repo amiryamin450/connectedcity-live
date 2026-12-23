@@ -1,6 +1,9 @@
 class EventsController < ApplicationController
   before_action :load_location
   load_resource :location
+  # Adding, editing and deleting events is for the business's managers and admins (Ability). The actions find events
+  # with Event.unscoped (past events too) instead of through the business, so each event is authorized here.
+  before_action :authorize_event, only: [:new, :create, :edit, :update, :destroy]
   layout "application_v_2"
   # load_and_authorize_resource :event, through: [:location], except: [:show, :edit, :update, :destroy]
 
@@ -75,5 +78,10 @@ class EventsController < ApplicationController
 
   def load_location
     @location = Location.friendly.find(params[:location_id])
+  end
+
+  def authorize_event
+    event = params[:id].present? ? Event.unscoped.friendly.find(params[:id]) : @location.events.new
+    authorize! action_name.to_sym, event
   end
 end

@@ -12,7 +12,8 @@ class User < ApplicationRecord
   has_many :redemptions
   has_many :coupons, through: :redemptions
   has_many :business_improvement_areas
-  has_many :managers
+  # A deleted user's manager rows used to stay behind, and a business's edit page then failed on them.
+  has_many :managers, dependent: :destroy
   has_many :locations, through: :managers
   has_one :citizen_location, class_name: "Location", dependent: :destroy
   # Include default devise modules. Others available are:
@@ -71,8 +72,10 @@ class User < ApplicationRecord
     end
   end
 
+  # For the edit and delete buttons in views: the same rule as Ability, so one of the business's (or personal
+  # profile's) managers, with no claim pending. Admins are checked separately.
   def can_manage_location?(location)
-    self.locations.unscoped.where(id: location.id, claim_pending: 0).exists?
+    location.present? && location.user_can_manage?(self)
   end
 
   def has_locations?

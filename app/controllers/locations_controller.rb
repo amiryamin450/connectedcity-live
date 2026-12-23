@@ -6,7 +6,9 @@ class LocationsController < ApplicationController
   skip_load_and_authorize_resource :location, only: [:show, :edit, :update, :edit_citizen, :show_citizen]
 
   before_action :check_claim_business, only: [:claim, :claim_process]
+  before_action :authorize_editing, only: [:edit, :update, :edit_citizen]
   before_action :check_active_location?, only: [:show, :show_citizen]
+  before_action :profiles_for_members_only, only: [:show, :show_citizen]
   before_action :remember_return_to, only: :show
   caches_page_for_visitors :show
 
@@ -228,7 +230,7 @@ class LocationsController < ApplicationController
       end
     end
 
-    @managers = @location.managers.includes(:user)
+    @managers = @location.managers.joins(:user).includes(:user)
     add_breadcrumb @location.name, "#{@base_path}business/#{@location.slug}"
     add_breadcrumb "Editing #{@location.name}"
   end
@@ -246,7 +248,7 @@ class LocationsController < ApplicationController
         end
       end
 
-      @managers = @location.managers.includes(:user)
+      @managers = @location.managers.joins(:user).includes(:user)
       add_breadcrumb @location.name, "#{@base_path}business/#{@location.slug}"
       add_breadcrumb "Editing #{@location.name}"
 
@@ -620,6 +622,22 @@ class LocationsController < ApplicationController
     @location = Location.unscoped.friendly.find(params[:id])
 
     return redirect_back fallback_location: root_path if @location.present? && @location.in_active?
+  end
+
+  # The edit forms and their saves are for the business's managers and admins only (Ability). These actions load the
+  # business themselves (any slug or id, any status), so load_and_authorize_resource is skipped for them.
+  def authorize_editing
+    @location ||= Location.unscoped.friendly.find(params[:id])
+    authorize! :update, @location
+  end
+
+  # Personal profiles are for signed-in members only, at /business/<slug> as at /citizen/<slug>, and kept out of
+  # search engines (Gary, 2026-12-22). Declared before caches_page_for_visitors, so a stored page can't skip it.
+  def profiles_for_members_only
+    return unless @location&.is_profile
+
+    response.headers['X-Robots-Tag'] = 'noindex'
+    authenticate_user!
   end
 
   def valid_statuses? status

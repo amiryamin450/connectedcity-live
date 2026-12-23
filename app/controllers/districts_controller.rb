@@ -45,7 +45,7 @@ class DistrictsController < ApplicationController
   def homepage
     if !request.fullpath.include? "sitemap.xml"
       @documents = LandingSlide.for(key_district_prismic)
-      @district = District.find_by_slug(params[:district_route])
+      @district = District.find_by_slug!(params[:district_route]) # no such district: "not found", not an error
       @city = @district.city
       @municipality = @city.municipality
       @cities = @city.municipality.cities
