@@ -2133,7 +2133,7 @@ GEM
     sunspot_rails (2.6.0)
       rails (>= 3)
       sunspot (= 2.6.0)
-    sunspot_solr (2.6.0)
+    sunspot_solr (2.7.1)
     temple (0.10.3)
     terrapin (1.0.1)
       climate_control

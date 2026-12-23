@@ -10,15 +10,16 @@ production:
     # open_timeout: 0.5
 
 development:
-  # Off unless SOLR_URL points to a Solr with Sunspot's settings (for example
-  # http://localhost:8983/solr/development): records still save and searches return no results.
+  # Off unless SOLR_URL is set (.env.development): the sunspot_solr gem's own Solr, started with
+  # `bundle exec rake sunspot:solr:start`. When off, records still save and searches return no results.
   disabled: <%= ENV['SOLR_URL'].to_s.empty? %>
   solr:
-    hostname: solr
+    hostname: localhost
     port: 8983
     log_level: INFO
     path: /solr/development
-    solr_home: solr
+    # No solr_home: the default is this project's solr folder as a full path. A relative path makes Solr
+    # open the gem's own empty folder instead, which has no development core.
 
 test:
   solr:

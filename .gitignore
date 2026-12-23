@@ -73,24 +73,15 @@ pickle-email-*.html
 # vim artifacts
 **.swp
 public/assets
-solr/data
-solr/pids
+# Local Solr (bundle exec rake sunspot:solr:start): on the first start the sunspot_solr gem copies its default
+# settings into solr/, and Solr keeps its index and process file there. Nothing in it needs committing.
+/solr/
 
 config/settings.local.yml
 config/settings/*.local.yml
 config/environments/*.local.yml
 
 /public/system
-solr/conf/admin-extra.html
-solr/conf/elevate.xml
-solr/conf/mapping-ISOLatin1Accent.txt
-solr/conf/protwords.txt
-solr/conf/schema.xml
-solr/conf/scripts.conf
-solr/conf/solrconfig.xml
-solr/conf/spellings.txt
-solr/conf/stopwords.txt
-solr/conf/synonyms.txt
 
 .vagrant/
 **.sql
