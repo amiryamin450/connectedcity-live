@@ -1,8 +1,9 @@
-<%= simple_form_for [@location, @service] do |f| %>
+<%= simple_form_for [@location, @service], html: { data: { post_form: true } } do |f| %>
+<%= f.error_notification %>
 <div class="form-inputs">
   <%= f.input :name %>
   <%= f.input :description, input_html: { class: 'input-block-level wysihtml5'} %>
-  <%= f.input :price, as: :string %>
+  <%= f.input :price, as: :string, input_html: { data: { rule_digits: true, rule_maxlength: 10, msg_digits: 'Please enter whole dollars in numbers only, for example 25.' } } %>
   <%= f.input :sku %>
   <%= f.input :image, as: :logo_preview %>
   <%= render 'application/photo_picker', f: f %>

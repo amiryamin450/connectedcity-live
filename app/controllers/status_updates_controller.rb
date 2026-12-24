@@ -1,4 +1,6 @@
 class StatusUpdatesController < ApplicationController
+  include CivicPosts
+
   before_action :location
   load_resource :location, :business_improvement_area
   load_and_authorize_resource :status_update, through: [:location, :business_improvement_area], except: :index
@@ -12,6 +14,7 @@ class StatusUpdatesController < ApplicationController
   def new
     @status_update = location.status_updates.build
     @status_update.social_profile_ids = location.social_profiles.pluck(:id).map(&:to_s)
+    load_civic_fields
   end
 
   def show
@@ -34,7 +37,10 @@ class StatusUpdatesController < ApplicationController
         format.html { redirect_to action: :index }
         format.json { render json: { success: is_success } }
       else
-        format.html { render :new }
+        format.html do
+          load_civic_fields
+          render :new
+        end
         format.json { render json: { success: is_success, errors: @status_update.errors }, status: :unprocessable_entity }
       end
     end

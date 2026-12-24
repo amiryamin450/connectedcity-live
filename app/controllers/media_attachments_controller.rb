@@ -62,7 +62,7 @@ class MediaAttachmentsController < ApplicationController
         render action: :preview
       end      
     else
-      render action: :new
+      render action: media_attachment_params.key?(:attachment) ? :new_youtube_video : :new
     end
   end
 

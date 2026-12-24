@@ -37,6 +37,9 @@ window.RichTextEditor = (function ($) {
       .text(format(length) + ' / ' + format(max))
       .toggleClass('text-danger', length > max)
       .toggleClass('text-muted', length <= max);
+    // A message the form's check put up follows what's typed; post_forms.js checks again on a change. The server's
+    // messages stay: it can refuse a text for reasons only it sees.
+    if ($textarea.parent().find('.post-form-message').length) $textarea[0].dispatchEvent(new Event('change', { bubbles: true }));
   }
 
   // options.max: the most characters a reader may see. options.name: what the text is called in messages,
@@ -46,6 +49,9 @@ window.RichTextEditor = (function ($) {
     if (!$textarea.length || !$.fn.wysihtml5 || editorFor($textarea)) return;
 
     $textarea.data('rich-text-max', options.max).data('rich-text-name', options.name);
+    // For the form's check before sending (post_forms.js). The editor hides the text box, and hidden boxes aren't
+    // checked unless they say so.
+    $textarea.attr({ 'data-check-hidden': '', 'data-rule-richtext': 'true', 'data-msg-required': emptyMessage($textarea) });
     $textarea.wysihtml5({
       toolbar: {
         'fa': true, 'font-styles': false, 'emphasis': { 'small': false }, 'blockquote': false, 'lists': true,
@@ -76,18 +82,18 @@ window.RichTextEditor = (function ($) {
     setInterval(function () { updateCount($textarea); }, 500);
   }
 
-  // Shows a message under the editor and returns false when the text is empty or too long.
-  function check(selector) {
+  function emptyMessage($textarea) {
+    return 'Please write your ' + $textarea.data('rich-text-name') + '.';
+  }
+
+  // What's wrong with the text, in words for the form to show: it's empty or too long. '' when it's fine.
+  function problem(selector) {
     var $textarea = $(selector);
     var max = $textarea.data('rich-text-max');
     var length = visibleLength($textarea);
-    var message = isBlank($textarea) ? 'Please write your ' + $textarea.data('rich-text-name') + '.' :
-      (length > max ? 'Please keep it to ' + format(max) + ' characters (it is ' + format(length) + ' now).' : '');
-    var $error = $textarea.parent().find('.rich-text-error');
-    if (!$error.length) { $error = $('<label class="error rich-text-error"></label>').appendTo($textarea.parent()); }
-    $error.text(message).toggle(message !== '');
-    return message === '';
+    if (isBlank($textarea)) return emptyMessage($textarea);
+    return length > max ? 'Please keep it to ' + format(max) + ' characters (it is ' + format(length) + ' now).' : '';
   }
 
-  return { attach: attach, check: check };
+  return { attach: attach, problem: problem };
 })(jQuery);

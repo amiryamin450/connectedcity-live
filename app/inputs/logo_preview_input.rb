@@ -1,11 +1,16 @@
 class LogoPreviewInput < SimpleForm::Inputs::FileInput
   def input(wrapper_options)
     out = ''
-    # check if there's an uploaded file (eg: edit mode or form not saved)
-    if object.send("#{attribute_name}?")
-      out << "<div>#{template.image_tag(object.send(attribute_name).url(:thumb), :class => 'thumbnail', id: 'logo')}</div>"
+    file = object.send(attribute_name)
+    # check if there's an uploaded file (eg: edit mode)
+    if file.file? && !file.dirty?
+      out << "<div>#{template.image_tag(file.url(:thumb), :class => 'thumbnail', id: 'logo')}</div>"
     end
     # append file input. it will work accordingly with your simple_form wrappers
-    (out << @builder.file_field(attribute_name, input_html_options)).html_safe
+    # (without the green tick for a filled-in field: the box itself always starts empty)
+    out << @builder.file_field(attribute_name, merge_wrapper_options(input_html_options, wrapper_options&.except(:valid_class)))
+    # a form that comes back with a mistake: browsers don't let the page fill the file box in again
+    out << '<div class="invalid-feedback d-block">Please choose the image again.</div>' if file.dirty?
+    out.html_safe
   end
 end

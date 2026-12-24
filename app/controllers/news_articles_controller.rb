@@ -1,4 +1,6 @@
 class NewsArticlesController < ApplicationController
+  include CivicPosts
+
   before_action :news_article, only: [:show, :edit, :update, :destroy]
   before_action :set_location
   load_resource :location
@@ -36,13 +38,7 @@ class NewsArticlesController < ApplicationController
   # GET /news_articles/new
   # GET /news_articles/new.json
   def new
-    @is_location_normal = @location.hall_id.blank? && @location.councillor_id.blank? && @location.commissioner_id.blank?
-    @is_municipality = !@is_location_normal || @location.slug === 'city-of-vancouver'
-    @vertical_market = @location.vertical_market_categories.first.vertical_market if @location.vertical_market_categories.size > 0
-    if [164, 174].include?(@vertical_market.id)
-      names = @vertical_market.id === 164 ? 'Provincial Updates' : 'Federal Updates'
-      @categories_news = Category.where(name: names)
-    end
+    load_civic_fields
     @news_article = @location.news_articles.new(user_id: current_user.id)
 
     respond_to do |format|
@@ -53,13 +49,7 @@ class NewsArticlesController < ApplicationController
 
   # GET /news_articles/1/edit
   def edit
-    @is_location_normal = @location.hall_id.blank? && @location.councillor_id.blank? && @location.commissioner_id.blank?
-    @is_municipality = !@is_location_normal || @location.slug === 'city-of-vancouver'
-    @vertical_market = @location.vertical_market_categories.first.vertical_market if @location.vertical_market_categories.size > 0
-    if [164, 174].include?(@vertical_market.id)
-      names = @vertical_market.id === 164 ? 'Provincial Updates' : 'Federal Updates'
-      @categories_news = Category.where(name: names)
-    end
+    load_civic_fields
   end
 
   # POST /news_articles
@@ -72,7 +62,10 @@ class NewsArticlesController < ApplicationController
         format.html { redirect_to action: :index, notice: 'News article was successfully created.' }
         format.json { render json: @news_article, status: :created, location: @news_article }
       else
-        format.html { render action: "new" }
+        format.html do
+          load_civic_fields
+          render action: "new"
+        end
         format.json { render json: @news_article.errors, status: :unprocessable_entity }
       end
     end
@@ -86,7 +79,10 @@ class NewsArticlesController < ApplicationController
         format.html { redirect_to action: :index, notice: 'News article was successfully updated.' }
         format.json { head :no_content }
       else
-        format.html { render action: "edit" }
+        format.html do
+          load_civic_fields
+          render action: "edit"
+        end
         format.json { render json: @news_article.errors, status: :unprocessable_entity }
       end
     end

@@ -508,6 +508,4 @@ Connectbook::Application.routes.draw do
   get "/:province_slug/:region_slug/:municipality_slug/:city_slug/:district_slug/:neighborhood_slug/", to: 'neighborhoods#neighborhood_page'
   get "/:province_slug/:region_slug/:municipality_slug/:city_slug/:district_slug/:neighborhood_slug/:sub_neighborhood_slug", to: 'neighborhoods#sub_neighborhood_page'
 
-  get 'deeper_categories', to: 'products#deeper_categories'
-  post 'select_category', to: 'products#select_category'
 end

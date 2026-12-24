@@ -9,6 +9,9 @@ class BlogEntry < ApplicationRecord
 
   default_scope { order('created_at DESC') }
 
+  # The title is what people click to open the post.
+  validates :title, presence: true
+
   # Blogs are written in the rich text editor.
   include RichTextContent
   MAX_VISIBLE_CHARACTERS = 10_000

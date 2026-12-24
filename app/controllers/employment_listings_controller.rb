@@ -76,7 +76,7 @@ class EmploymentListingsController < ApplicationController
     @employment_listing = @location.employment_listings.new(employment_listing_params)
 
     respond_to do |format|
-      if @employment_listing.save!
+      if @employment_listing.save
         format.html { redirect_to action: :index, notice: 'Employment listing was successfully created.' }
         format.json { render json: @employment_listing, status: :created, location: @employment_listing }
       else

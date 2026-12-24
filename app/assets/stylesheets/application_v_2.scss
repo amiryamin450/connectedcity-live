@@ -102,32 +102,6 @@ label.error {
   padding-top: 15px;
 }
 
-#new_status_update {
-  .form-inputs {
-    .control-group {
-      display: flex;
-      margin-bottom: 20px;
-      .control-label {
-        margin-right: 10px;
-        min-width: 80px;
-        font-weight: bold;
-      }
-      .controls {
-        label.error {
-          display: block;
-          color: red;
-        }
-      }
-    }
-    .search-box {
-      display: block;
-      label.error {
-        color: red;
-      }
-    }
-  }
-}
-
 .product-view-section {
   .url-wishlist {
     text-decoration: underline;
@@ -1434,4 +1408,14 @@ label.error {
   .photo-picker-status:empty {
     display: none;
   }
+}
+
+// Post forms. The text editor copies the box's width in pixels when it starts; this keeps it inside a phone's screen
+// after the phone is turned. Google's list of addresses has to show above the Market Update pop-up.
+.wysihtml5-sandbox {
+  max-width: 100%;
+}
+
+.pac-container {
+  z-index: 999922;
 }

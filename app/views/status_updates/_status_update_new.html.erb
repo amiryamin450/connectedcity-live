@@ -1,66 +1,22 @@
 <div class='modal fade' id="<%="update-status-#{@location.id}-model"%>">
-  <div class="modal-dialog modal-xl mx-auto" style="max-width: 70%;">
+  <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">What's Happening?</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <%= simple_form_for :status_update, url: location_status_updates_path(@location), :html => { :method => :post, multipart: true, class: 'form-horizontal', id: 'new_status_update', } do |f| %>
+        <%= simple_form_for :status_update, url: location_status_updates_path(@location), :html => { :method => :post, multipart: true, class: 'form-horizontal', id: 'new_status_update', data: { post_form: true } } do |f| %>
           <%= f.error_notification %>
           <div class="form-inputs">
-            <%= f.input :content, as: :text, wrapper_html: {class: 'ms-auto'}, input_html: { class: 'input-block-level wysihtml5 form-control', rows: 7, style: 'width: 550px'} %>
-            <% if @is_municipality || [174, 164, 114].include?(@vertical_market&.id) %>
-              <% hidden = [174, 164].include?(@vertical_market&.id) ? 'display: none' : 'display: flex' %>
-              <div class="control-group string required category" style="<%= hidden %>">
-                <%= f.label :category %>
-                <div class="input-group-prepend search-box ">
-                  <%= select_tag 'status_update[category_id]', options_from_collection_for_select(@categories_news, 'id', 'name'), prompt: 'All Categories', class: 'form-control', style: 'border-color: black;' %>
-                </div>
-              </div>
-            <% end %>
-            <% if [174, 164, 114].include?(@vertical_market&.id) %>
-              <div class="auto-search-wrapper control-group d-flex">
-                <%= label_tag :location_type, 'Location type', class: 'fw-bold pe-3' %>
-
-                <div class="controls pe-3">
-                  <%= radio_button_tag :location_type, 'address', true %>
-                  <%= label_tag :location_type_address, 'Address' %>
-                </div>
-
-                <div class="controls">
-                  <%= radio_button_tag :location_type, 'coordinates' %>
-                  <%= label_tag :location_type_coordinates, 'Coordinates' %>
-                </div>
-              </div>
-
-              <div class="auto-search-wrapper control-group d-flex location-by-address">
-                <%= f.label :location %>
-                <div class="controls">
-                  <input class="p-2 form-control ml-auto" style="min-width: 550px;" type="text" id="location_search" autocomplete="off" placeholder="Enter Address" name="address" />
-                  <label style="display: none;" id="location-error" class="error">This field is required.</label>
-                </div>
-              </div>
-
-              <div class="auto-search-wrapper control-group d-block location-by-coordinates d-none">
-                <div class="d-flex">
-                  <%= f.input :latitude, as: :string, input_html: { class: 'p-2 pe-4 form-control' }, label_html: { class: 'd-flex mb-0 align-items-center', style: "width:195px" }, wrapper_html: { class: "mb-0" } %>
-                  <span class="align-self-center" style="margin-left:-21px">N</span>
-                </div>
-                <div class="d-flex mt-2">
-                  <%= f.input :longitude, as: :string, input_html: { class: 'p-2 pe-4 form-control' }, label_html: { class: 'd-flex mb-0 align-items-center', style: "width:195px" }, wrapper_html: { class: "mb-0" } %>
-                  <span class="align-self-center" style="margin-left:-21px">W</span>
-                </div>
-              </div>
-
-              <div id="value_address" class="hidden" ></div>
-            <% end %>
-            <%= f.input :image, as: :file, wrapper_html: { class: 'ms-auto' } %>
+            <%= f.input :content, as: :text, input_html: { class: 'input-block-level wysihtml5', rows: 7 } %>
+            <%= render 'application/civic_fields', f: f, address_required: true, coordinates: true %>
+            <%= f.input :image, as: :file %>
             <%= render 'application/photo_picker', f: f %>
           </div>
         <div class="modal-footer form-actions">
           <input type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-hidden="true" value="Cancel" />
-          <%= f.button :submit, value: 'Post Market Update', :class => 'btn btn-primary', id: 'status-update-submit' %>
+          <%= f.button :submit, 'Post Market Update', :class => 'btn btn-primary', id: 'status-update-submit' %>
         </div>
         <% end %>
       </div>
@@ -68,130 +24,12 @@
   </div>
 </div>
 
+<%# This form doesn't use this copy of jQuery, but the page's other scripts run on it once it's loaded. %>
 <script type="text/javascript" src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.0/jquery.validate.js"></script>
-<script src="https://maps.googleapis.com/maps/api/js?key=<%= ENV['GOOGLE_API_MAP_KEY'] %>&libraries=places&callback=initMap&sensor=false" async defer></script>
-
-<style> .pac-container { z-index:999922; } </style>
-
 <script type="text/javascript">
-  $(document).on("keydown",function(e){
-    var keyCode = e.which || e.keyCode;
-    if(keyCode == 13 && e.target.name === 'address') {
-      e.preventDefault();
-    }
-  });
-</script>
-
-<script type="text/javascript">
-  $(document).ready(function() {
-    var municipality = "<%= @vertical_market&.id === 114 %>";
-    var valid = "<%= [174, 164, 114].include?(@vertical_market&.id) %>"
-    $("#new_status_update").validate({
-      rules: {
-        'status_update[content]': {
-          required: true,
-        },
-        'status_update[image]': {
-          required: true,
-        },
-        'status_update[category_id]': {
-          required: function(){ return municipality == "true" },
-        },
-        'status_update[latitude]': {
-          required: function(){ return valid === "true" && isBlankLatitude() },
-        },
-        'status_update[longitude]': {
-          required: function(){ return valid === "true" && isBlankLongitude() },
-        }
-      }
-    });
-    var need_category = "<%= [174, 164].include?(@vertical_market&.id) %>"
-    if (need_category === "true") {
-      var value = <%= @categories_news[0]&.id %>
-      $("form#new_status_update select").val(value);
-    }
-    $("form#new_status_update").on('submit', function(e) {
-      if (window.RichTextEditor && !RichTextEditor.check('#status_update_content')) {
-        e.preventDefault()
-        return
-      }
-      if (valid === 'true') {
-        var valueSearch = $('#location_search').val().trim()
-        var valueSearchResult = $("#value_address").val().trim()
-        var inValidSearch = (valueSearch.length === 0 || valueSearch !== valueSearchResult)
-        if (isBlankLatitude() || isBlankLongitude() || ($("#location_type_address").prop('checked') && inValidSearch)) {
-          $("#status_update_latitude").val('')
-          $("#status_update_longitude").val('')
-          $('.auto-search-wrapper.control-group').css('margin-bottom', '40px')
-          $('#location-error').css({'display': 'block', 'height': '0px'});
-          $('#location-error').text('This is required field')
-          e.preventDefault()
-        } else {
-          $('.auto-search-wrapper.control-group').css('margin-bottom', '20px')
-          $('#location-error').css('display', 'none');
-          $('#location-error').text('')
-          if (validForm()) {
-            document.getElementById('status-update-submit').disabled = true;
-          }
-        }
-      } else {
-        var validF = validForm()
-        if (municipality == "true" && $('#status_update_category_id').valid() && validF) {
-          document.getElementById('status-update-submit').disabled = true;
-        }
-        if (municipality == "false" && validF ) {
-          document.getElementById('status-update-submit').disabled = true;
-        }
-      }
-    })
-  });
-
   // The editor starts when the form opens: it doesn't size itself properly while the form is hidden.
   document.getElementById("<%= "update-status-#{@location.id}-model" %>").addEventListener('shown.bs.modal', function() {
     if (window.RichTextEditor) RichTextEditor.attach('#status_update_content', { max: <%= StatusUpdate::MAX_VISIBLE_CHARACTERS %>, name: 'Market Update' })
-  })
-
-  function validForm() {
-    var content = $('#status_update_content').valid()
-    var image = $('#status_update_image').valid()
-    return content && image
-  }
-
-  function isBlankLatitude() {
-    return $("#status_update_latitude").val().trim().length === 0
-  }
-
-  function isBlankLongitude() {
-    return $("#status_update_longitude").val().trim().length === 0
-  }
-
-  function initMap() {
-    var input = document.getElementById('location_search');
-    // Basic data only: Google bills extra for contact and rating fields
-    var options = { componentRestrictions: {country: 'ca'}, fields: ['geometry', 'formatted_address', 'name'] }
-    var autocomplete = new google.maps.places.Autocomplete(input, options);
-    autocomplete.addListener('place_changed', function() {
-      var place = autocomplete.getPlace();
-      if (!place.geometry) {
-        window.alert("Autocomplete's returned place contains no geometry");
-        return;
-      }
-      var location = place.geometry.location
-      $("#status_update_latitude").val(parseFloat(location.lat()))
-      $("#status_update_longitude").val(parseFloat(location.lng()))
-      $("#value_address").val($("#location_search").val())
-    });
-  }
-
-  $("#location_type_address").change(function() {
-    $(".location-by-address").removeClass("d-none");
-    $(".location-by-coordinates").addClass("d-none");
-  })
-
-  $("#location_type_coordinates").change(function() {
-    $(".location-by-address").addClass("d-none");
-    $(".location-by-coordinates").removeClass("d-none");
   })
 </script>

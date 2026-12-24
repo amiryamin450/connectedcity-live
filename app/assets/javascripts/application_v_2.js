@@ -24,4 +24,6 @@
 //= require bootstrap-wysihtml5
 //= require rich_text_editor
 //= require post_photos
+//= require jquery.validate
+//= require post_forms
 //= require bootstrap-datetimepicker

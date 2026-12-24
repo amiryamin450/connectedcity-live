@@ -3,6 +3,7 @@
 // "More photos" on the post forms (application/_photo_picker): checks how many photos are chosen, shows previews,
 // and shrinks big JPEGs to 2000 px on the longest side before upload, so a post with several phone photos saves
 // within Heroku's 30-second limit. GIFs and PNGs are sent as they are. The server checks everything again.
+// The post's main photo is shrunk the same way; post_forms.js checks it.
 //
 // Sliders (application/_post_photos): started when they're shown, so swiping works on phones. Pop-ups are built
 // into the page for every post, so the ones inside a pop-up start when it opens.
@@ -92,19 +93,47 @@
     say(picker, message)
   }
 
-  // The form's submit buttons wait while photos are being shrunk. A <button> without a type is one too.
-  function hold(form, waiting) {
-    if (!form) return
-    var buttons = Array.prototype.filter.call(form.elements, function (el) { return el.type === 'submit' })
-    for (var i = 0; i < buttons.length; i++) {
-      if (waiting && !buttons[i].disabled) {
-        buttons[i].disabled = true
-        buttons[i].setAttribute('data-photo-picker-hold', '')
-      } else if (!waiting && buttons[i].hasAttribute('data-photo-picker-hold')) {
-        buttons[i].disabled = false
-        buttons[i].removeAttribute('data-photo-picker-hold')
+  // The form's submit buttons wait while any of its photos is being shrunk. A <button> without a type is one too.
+  function hold(input, waiting) {
+    input.photosWaiting = waiting
+    if (!input.form) return
+    var fields = Array.prototype.slice.call(input.form.elements)
+    var wait = fields.some(function (el) { return el.photosWaiting })
+    fields.forEach(function (el) {
+      if (el.type !== 'submit') return
+      if (wait && !el.disabled) {
+        el.disabled = true
+        el.setAttribute('data-photo-picker-hold', '')
+      } else if (!wait && el.hasAttribute('data-photo-picker-hold')) {
+        el.disabled = false
+        el.removeAttribute('data-photo-picker-hold')
       }
+    })
+  }
+
+  // Puts smaller versions in the file box, and returns false in browsers that can't replace the chosen files.
+  function replaceFiles(input, files) {
+    try {
+      var transfer = new DataTransfer()
+      files.forEach(function (file) { transfer.items.add(file) })
+      input.files = transfer.files
+      return true
+    } catch (err) {
+      return false
     }
+  }
+
+  function mainPhotoChosen(input) {
+    var file = input.files && input.files[0]
+    var ready = function (result) {
+      if ((input.files && input.files[0]) !== file) return // another one was chosen meanwhile
+      if (result !== file) replaceFiles(input, [result])
+      hold(input, false)
+      input.dispatchEvent(new Event('photo-ready', { bubbles: true }))
+    }
+    if (!file) return ready(file)
+    hold(input, true)
+    shrink(file, ready)
   }
 
   // Photos are shrunk one at a time, so a phone holds only one full-size photo in memory. If the person chooses
@@ -113,7 +142,7 @@
     var picker = box(input)
     var batch = (input.photoPickerBatch || 0) + 1
     input.photoPickerBatch = batch
-    hold(input.form, false)
+    hold(input, false)
     status(picker, '')
     say(picker, '')
     var files = Array.prototype.slice.call(input.files || [])
@@ -125,24 +154,16 @@
     for (var i = 0; i < files.length; i++) {
       if (TYPES.indexOf(files[i].type) < 0) return clear(input, picker, '"' + files[i].name + '" isn\'t a JPG, PNG or GIF.')
     }
-    hold(input.form, true)
+    hold(input, true)
     status(picker, 'Preparing photos…')
     var results = []
     var next = function () {
       if (input.photoPickerBatch !== batch) return
       if (results.length < files.length) return shrink(files[results.length], function (result) { results.push(result); next() })
-      hold(input.form, false)
+      hold(input, false)
       status(picker, '')
       var sent = results
-      if (results.some(function (r, k) { return r !== files[k] })) {
-        try {
-          var transfer = new DataTransfer()
-          results.forEach(function (r) { transfer.items.add(r) })
-          input.files = transfer.files
-        } catch (err) {
-          sent = files // browsers that can't replace the chosen files upload the originals
-        }
-      }
+      if (results.some(function (r, k) { return r !== files[k] }) && !replaceFiles(input, results)) sent = files
       for (var j = 0; j < sent.length; j++) {
         if (sent[j].size > MAX_BYTES) return clear(input, picker, '"' + sent[j].name + '" is over 5 MB.')
       }
@@ -155,6 +176,7 @@
     var el = e.target
     if (!el.matches) return
     if (el.matches('.photo-picker-input')) filesChosen(el)
+    else if (el.matches('form[data-post-form] input[type=file]')) mainPhotoChosen(el)
     if (el.matches('.photo-picker-remove')) {
       var picker = box(el)
       var input = picker.querySelector('.photo-picker-input')

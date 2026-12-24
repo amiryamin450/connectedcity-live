@@ -9,7 +9,7 @@ class NewsArticle < ApplicationRecord
 
   default_scope { order('created_at DESC') }
 
-  validates :title, presence: true, length: { in: 1..100 }
+  validates :title, presence: true, length: { maximum: 100 }
   # News is written in the rich text editor.
   include RichTextContent
   MAX_VISIBLE_CHARACTERS = 1500

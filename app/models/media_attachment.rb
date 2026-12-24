@@ -1,4 +1,7 @@
 class MediaAttachment < ApplicationRecord
+  # A YouTube video's address, however it was copied: from the browser, the Share button, a playlist, a Short or a live
+  # video. The group is the video's id.
+  YOUTUBE_LINK = %r{\A\s*https?://(?:(?:www|m|music)\.)?(?:youtu\.be/|youtube\.com/(?:shorts/|live/|embed/|watch\?(?:\S*&)?v=))([\w-]{11})}
 
   before_save :set_fields, :unless => :stream_video?
 
@@ -7,7 +10,9 @@ class MediaAttachment < ApplicationRecord
   belongs_to :category, optional: true
   has_many :videos, dependent: :destroy
 
-  validates_presence_of :attachment, :unless => :stream_video?
+  validates_presence_of :attachment, :title, :unless => :stream_video?
+  validates_format_of :attachment, with: YOUTUBE_LINK, allow_blank: true, unless: :stream_video?,
+                                   message: "isn't one we recognise. Please copy it from the video's Share button."
 
   default_scope { where(is_draft: false) }
 
@@ -46,23 +51,10 @@ class MediaAttachment < ApplicationRecord
   protected
 
   def set_fields
-    regex = /https?:\/\/(www.)?(youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/watch\?feature=player_embedded&v=)([A-Za-z0-9_-]*)(\&\S+)?(\S)*/
-    youtube_id = attachment.scan(regex)[0][2]
-
-    begin
-      file_data = URI.open("https://www.googleapis.com/youtube/v3/videos?id=#{youtube_id}&key=#{ENV['GOOGLE_API_KEY']}&part=snippet")
-    rescue
-      errors.add(:can_not_get_video_info, "Can not get info of the attached Youtube video!") unless file_data.present?
-    end
-    
-    if file_data.present?
-      json_data = file_data.read
-      self.title ||= JSON.parse(json_data)['items'][0]['snippet']['title']
-      self.thumb_url = "https://img.youtube.com/vi/#{youtube_id}/0.jpg"
-      self.media_source = 'youtube'
-      self.media_source_id = youtube_id
-      self.attachment_html = "<iframe width='853' height='480' src='http://www.youtube.com/embed/#{youtube_id}' frameborder='0' allowfullscreen></iframe>"
-    end
-
+    youtube_id = attachment[YOUTUBE_LINK, 1]
+    self.thumb_url = "https://img.youtube.com/vi/#{youtube_id}/0.jpg"
+    self.media_source = 'youtube'
+    self.media_source_id = youtube_id
+    self.attachment_html = "<iframe width='853' height='480' src='http://www.youtube.com/embed/#{youtube_id}' frameborder='0' allowfullscreen></iframe>"
   end
 end

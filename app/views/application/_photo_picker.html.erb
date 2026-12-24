@@ -3,7 +3,8 @@
     chosen and shrinks big JPEGs before upload; the model checks again. Locals: f (the form builder; its object is
     nil in the Market Update pop-up, which only creates). %>
 <% post = f.object %>
-<% current = post.respond_to?(:photos) ? post.photos.select(&:persisted?) : [] %>
+<% photos = post.respond_to?(:photos) ? post.photos : [] %>
+<% current = photos.select(&:persisted?) %>
 <div class="mb-3 photo-picker" data-max="<%= HasPhotos::MAX_EXTRA_PHOTOS %>">
   <%= f.label :new_photos, 'More photos', class: 'form-label' %>
   <% if current.any? %>
@@ -19,7 +20,7 @@
   <%= f.file_field :new_photos, multiple: true, accept: 'image/jpeg,image/png,image/gif', class: 'form-control photo-picker-input' %>
   <div class="photo-picker-previews"></div>
   <div class="photo-picker-status form-text" aria-live="polite"></div>
-  <div class="photo-picker-message text-danger" role="alert"></div>
+  <div class="photo-picker-message text-danger" role="alert"><%= 'Please choose these photos again.' if photos.any?(&:new_record?) %></div>
   <% if post.respond_to?(:errors) %>
     <% post.errors.full_messages_for(:photos).each do |message| %>
       <div class="text-danger"><%= message %></div>

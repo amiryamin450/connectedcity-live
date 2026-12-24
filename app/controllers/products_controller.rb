@@ -2,8 +2,8 @@ class ProductsController < ApplicationController
   before_action :set_location_and_product, only: [:show, :edit, :destroy, :update]
   before_action :set_location, only: [:new, :index, :specific, :create]
 
-  load_resource :location, except: [:deeper_categories, :select_category]
-  load_and_authorize_resource :product, through: [:location], except: [:deeper_categories, :select_category, :specific]
+  load_resource :location
+  load_and_authorize_resource :product, through: [:location], except: [:specific]
   layout "application_v_2"
 
   def index
@@ -31,28 +31,13 @@ class ProductsController < ApplicationController
     #   flash[:danger] = "Please connect to Stripe before add products"
     # end
     @product = @location.products.new
-    categories_news_ids = @categories_news.ids
-    categories_news_ids += Category.where(name: ["Federal Updates", "Provincial Updates"]).ids
-    @categories = Category.where(parent_id: nil).where.not(id: categories_news_ids).order(:name)
-
-    if params[:category_id].present? && params[:category_id] != 'all'
-      @product.category_id = params[:category_id]
-      category = Category.find(params[:category_id])
-      is_children = category.parent_id.present?
-      if is_children
-        @lv2_categories = Category.where(parent_id: category.parent_id).order(:name)
-        cate_parent = Category.find(category.parent_id)
-        is_still_children = cate_parent.parent_id.present?
-        if is_still_children
-          @lv3_categories = @lv2_categories
-          @lv2_categories = Category.where(parent_id: cate_parent.parent_id).order(:name)
-        end
-      end
-    end
+    @product.category_id = params[:category_id] unless params[:category_id] == 'all'
+    load_categories
   end
 
   def edit
     @product = Product.friendly.find(params[:id])
+    load_categories
   end
 
   def create
@@ -67,9 +52,11 @@ class ProductsController < ApplicationController
       end
       redirect_to [@location], notice: 'Product was successfully created.'
     else
-      @categories = Category.where(parent_id: nil).order(:name)
       respond_to do |format|
-        format.html { render action: "new" }
+        format.html do
+          load_categories
+          render action: "new"
+        end
         format.json { render json: @product.errors, status: :unprocessable_entity }
       end
     end
@@ -82,8 +69,10 @@ class ProductsController < ApplicationController
         format.html { redirect_to [@location, @product], notice: 'Product was successfully updated.' }
         format.json { render json: { files: [@product.product_images.last.to_jq_upload]}, status: :created, product: @product }
       else
-
-        format.html { render action: "edit" }
+        format.html do
+          load_categories
+          render action: "edit"
+        end
         format.json { render json: @product.errors, status: :unprocessable_entity }
       end
     end
@@ -92,15 +81,6 @@ class ProductsController < ApplicationController
   def destroy
     @product.destroy
     redirect_to location_products_url
-  end
-
-  def deeper_categories
-    @lv2_categories = Category.find(params[:id]).children.order(:name)
-    @lv = params[:lv].to_i + 1
-  end
-
-  def select_category
-    @category = Category.find(params[:id])
   end
 
   def product_images_slide param_ids
@@ -122,6 +102,12 @@ class ProductsController < ApplicationController
   end
 
   private
+
+  # Every category a product can have, as [id, name, parent id], for the lists on the form. Civic news has its own.
+  def load_categories
+    news = Category.where(name: ["Federal Updates", "Provincial Updates"]).or(@categories_news)
+    @categories = Category.where.not(id: news).order(:name).pluck(:id, :name, :parent_id)
+  end
 
   def product_params
     params.require(:product).permit(:description, :name, :price, :sku, :slug, :product_id, :quantity, :image,

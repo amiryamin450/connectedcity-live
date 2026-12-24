@@ -20,10 +20,10 @@ class Product < ApplicationRecord
 
   validates :name, presence: true
   validates :category_id, presence: true
-  validates :description, presence: true, length: { in: 100..1500 }
-  validates :quantity, presence: true, numericality: { only_integer: true, minimum: 1, maximum: 1000 }
-  validates :price, presence: true, format: { with: /\A\d+(?:\.\d{0,2})?\z/ },
-                    numericality: { greater_than: 0.1, less_than: 1000000 }
+  validates :description, presence: true, length: { in: 100..1500, allow_blank: true }
+  validates :quantity, presence: true, numericality: { only_integer: true, minimum: 1, maximum: 1000, allow_blank: true }
+  validates :price, presence: true, format: { with: /\A\d+(?:\.\d{0,2})?\z/, allow_blank: true },
+                    numericality: { greater_than: 0.1, less_than: 1000000, allow_blank: true }
   validates :sku, length: { maximum: 25 }
 
   def self.ransackable_attributes(auth_object = nil)

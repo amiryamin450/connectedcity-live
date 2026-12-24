@@ -11,5 +11,5 @@ class EmploymentListing < ApplicationRecord
 
   validates_attachment_content_type :cover_photo, :content_type => ["image/jpg", "image/jpeg", "image/png", "image/gif"]
 
-  default_scope { where("application_deadline >= ?", Date.today) }
+  default_scope { where("application_deadline >= ?", Date.current) }
 end

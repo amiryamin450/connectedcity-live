@@ -31,6 +31,15 @@
 
 en:
   hello: "Hello world"
+  activerecord:
+    attributes:
+      coupon:
+        howmany: "How many"
+      event:
+        starts_at: "Start time"
+        ends_at: "End time"
+      media_attachment:
+        attachment: "YouTube link"
   time:
     formats:
       display: "%b %e, %Y %l:%M %p"

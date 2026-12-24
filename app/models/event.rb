@@ -11,9 +11,11 @@ class Event < ApplicationRecord
     where("ends_at > ?", Time.now - 180.days)
   }
   validates_presence_of :ends_at, :starts_at
-  validates :name, presence: true, length: { in: 1..100 }
-  validates :description, presence: true, length: { in: 1..3000 }
-  validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }, length: { in: 1..300 }
+  # Events stop showing once they end, so one that ends before it starts would never be seen.
+  validates :ends_at, comparison: { greater_than: :starts_at, message: 'must be after the start time' }, if: -> { starts_at && ends_at }
+  validates :name, presence: true, length: { maximum: 100 }
+  validates :description, presence: true, length: { maximum: 3000 }
+  validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }, length: { maximum: 255 }
 
   has_attached_file :image, styles: { thumb: "150x150#", list: "320x200#"},
                     :url => "/system/event/images/:id/:style/:basename.:extension",

@@ -1,4 +1,6 @@
 class EventsController < ApplicationController
+  include CivicPosts
+
   before_action :load_location
   load_resource :location
   # Adding, editing and deleting events is for the business's managers and admins (Ability). The actions find events
@@ -21,26 +23,14 @@ class EventsController < ApplicationController
   end
 
   def new
-    @is_location_normal = @location.hall_id.blank? && @location.councillor_id.blank? && @location.commissioner_id.blank?
-    @is_municipality = !@is_location_normal || @location.slug === 'city-of-vancouver'
-    @vertical_market = @location.vertical_market_categories.first.vertical_market if @location.vertical_market_categories.size > 0
-    if [164, 174].include?(@vertical_market.id)
-      names = @vertical_market.id === 164 ? 'Provincial Updates' : 'Federal Updates'
-      @categories_news = Category.where(name: names)
-    end
+    load_civic_fields
     @event = @location.events.new(starts_at: Time.now, ends_at: Time.now + 1.hour, email: current_user.email )
   end
 
   def edit
     @event = Event.unscoped.friendly.find(params[:id])
     @location = @event.location
-    @is_location_normal = @location.hall_id.blank? && @location.councillor_id.blank? && @location.commissioner_id.blank?
-    @is_municipality = !@is_location_normal || @location.slug === 'city-of-vancouver'
-    @vertical_market = @location.vertical_market_categories.first.vertical_market if @location.vertical_market_categories.size > 0
-    if [164, 174].include?(@vertical_market.id)
-      names = @vertical_market.id === 164 ? 'Provincial Updates' : 'Federal Updates'
-      @categories_news = Category.where(name: names)
-    end
+    load_civic_fields
   end
 
   def create
@@ -48,6 +38,7 @@ class EventsController < ApplicationController
     if @event.save
       redirect_to action: :index, notice: 'Event was successfully created.'
     else
+      load_civic_fields
       render action: :new
     end
   end
@@ -57,6 +48,7 @@ class EventsController < ApplicationController
     if @event.update(event_params)
       redirect_to action: :index, notice: 'Event was successfully updated.'
     else
+      load_civic_fields
       render action: :edit
     end
   end

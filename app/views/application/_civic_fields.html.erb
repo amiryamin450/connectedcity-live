@@ -1,0 +1,46 @@
+<%# Extra fields on posts by governments (vertical markets 114 municipal, 164 provincial, 174 federal): the category
+    people filter by on the civic news pages, and the place the post is about. Google suggests addresses, and the one
+    chosen sets the latitude and longitude (post_forms.js). The province's and the federal government's posts all go
+    in one category, so they aren't asked for it. Locals: f (form builder), address_required (on new posts) and
+    coordinates (whether the place can also be typed as coordinates). %>
+<% market = @vertical_market&.id %>
+<% saved = f.object if f.object&.persisted? %>
+
+<% if [164, 174].include?(market) %>
+  <%= f.hidden_field :category_id, value: @categories_news.first&.id %>
+<% elsif market == 114 || @is_municipality %>
+  <%= f.input :category_id, collection: @categories_news, prompt: 'Choose a category', label: 'Category', required: market == 114, input_html: { data: { msg_required: 'Please choose a category.' } } %>
+<% end %>
+
+<% if [114, 164, 174].include?(market) %>
+  <% if coordinates %>
+    <div class="mb-3">
+      <span class="pe-3">Location type</span>
+      <% %w[address coordinates].each do |type| %>
+        <div class="form-check form-check-inline">
+          <%= radio_button_tag :location_type, type, type == 'address', class: 'form-check-input post-place-type' %>
+          <%= label_tag "location_type_#{type}", type.capitalize, class: 'form-check-label' %>
+        </div>
+      <% end %>
+    </div>
+    <div class="row post-place-coordinates d-none">
+      <%= f.input :latitude, as: :string, label: 'Latitude (N)', required: true, wrapper_html: { class: 'col-6' }, input_html: { data: { rule_number: true } } %>
+      <%= f.input :longitude, as: :string, label: 'Longitude (W)', required: true, wrapper_html: { class: 'col-6' }, input_html: { data: { rule_number: true } } %>
+    </div>
+  <% else %>
+    <%= f.hidden_field :latitude %>
+    <%= f.hidden_field :longitude %>
+  <% end %>
+
+  <% ask = address_required && !saved %>
+  <div class="mb-3 post-place-address">
+    <label class="form-label" for="post_address">Location <% if ask %><abbr title="required">*</abbr><% end %></label>
+    <%= text_field_tag :address, nil, id: 'post_address', class: "form-control #{'required' if ask}", placeholder: 'Enter Address', autocomplete: 'off', data: { rule_place: true, msg_required: 'Please enter an address and choose it from the list.' } %>
+    <% if saved&.latitude %>
+      <div class="form-text">Leave this empty to keep the current place.</div>
+    <% elsif !ask %>
+      <div class="form-text">Leave this empty to use the office's own address.</div>
+    <% end %>
+  </div>
+  <script src="https://maps.googleapis.com/maps/api/js?key=<%= ENV['GOOGLE_API_MAP_KEY'] %>&libraries=places&callback=initPostAddress" async defer></script>
+<% end %>

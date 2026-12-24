@@ -15,9 +15,9 @@ class Coupon < ApplicationRecord
   validates :name, presence: true
   validates :description, presence: true
   validates :expiration, presence: true
-  validates :howmany, presence: true,  numericality: { only_integer: true, greater_than: 0 }
+  validates :howmany, presence: true,  numericality: { only_integer: true, greater_than: 0, allow_blank: true }
 
-  default_scope { where("expiration >= ?", Date.today) }
+  default_scope { where("expiration >= ?", Date.current) }
 
   def current_coupon_code
     "#{code_prefix}-#{location.id}-#{how_many_left}"

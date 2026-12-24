@@ -1,24 +1,11 @@
-<%= simple_form_for([@location, @coupon]) do |f| %>
+<%= simple_form_for([@location, @coupon], html: { data: { post_form: true } }) do |f| %>
   <%= f.error_notification %>
   <div class="form-inputs">
     <%= f.input :name %>
     <%= f.input :code_prefix %>
-    <%= f.input :howmany, as: :string, label: "How many?" %>
+    <%= f.input :howmany, as: :string, label: "How many?", input_html: { data: { rule_digits: true, rule_range: [1, 999_999] } } %>
     <%= f.input :description, input_html: { class: 'input-block-level wysihtml5' }  %>
-
-    <div class="string required coupon_expiration mb-4">
-      <label for="coupon_expiration" class="string form-label required">
-        Expiration
-        <abbr title="required">*</abbr>
-      </label>
-      <div class="input-append" id="datepicker_starts" >
-        <%= f.input_field :expiration, as: :string, data: { format: "yyyy-MM-dd" }, value: @coupon.expiration&.strftime("%Y-%m-%d ") %>
-        <span class='add-on'>
-          <i data-time-icon='icon-time' data-date-icon='icon-calendar'></i>
-        </span>
-      </div>
-    </div>
-
+    <%= f.input :expiration, as: :string, input_html: { type: 'date', value: @coupon.expiration&.iso8601, min: (Date.current.iso8601 if @coupon.new_record?), data: { msg_min: 'Please choose today or a later date.' } } %>
     <%= f.input :image, as: :logo_preview %>
     <%= render 'application/photo_picker', f: f %>
   </div>
