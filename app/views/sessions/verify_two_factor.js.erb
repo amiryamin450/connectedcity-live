@@ -1,12 +1,22 @@
-<% if defined?(@valid_user) && @valid_user %>
-  (function() {
-    var password = $("#user_password").val();
-    $("#new_user").replaceWith('<%= escape_javascript render(partial: 'devise/sessions/form', locals: { otp: true }) %>');
-    $("#user_password").val(password);
-  })();
+<%# The answer to the sign-in form (devise/sessions/new), which stays on the page as it was typed. %>
+<% if @problem == :password %>
+  signInMessage($("#user_password"), "This email and password don't match. Please check them and try again.");
+<% elsif @problem == :no_code %>
+  $(".user-otp").removeClass("d-none");
+  $("#resetPasswordBtn").toggleClass("d-none", <%= !@user.required_otp_for_login %>);
+  $("#showQrCode").toggleClass("d-none", <%= !!@user.required_otp_for_login %>);
+  $("#otp").focus();
   <% unless @user.required_otp_for_login %>
-    $('body').append('<%= escape_javascript render(partial: 'devise/sessions/user_generate_2fa_qr_modal') %>');
-    var qrModal = new bootstrap.Modal($('#generate-2fa-qr'), {keyboard: false});
-    qrModal.show();
+    $("#generate-2fa-qr").remove();
+    $("body").append("<%= j render('devise/sessions/user_generate_2fa_qr_modal') %>");
+    new bootstrap.Modal($("#generate-2fa-qr"), { backdrop: "static", keyboard: false }).show();
+    $("#generate-2fa-qr").on("hidden.bs.modal", function() { $("#otp").focus(); });
   <% end %>
+<% elsif @problem == :code %>
+  $("#otp").val("");
+  signInMessage($("#otp"), "That code isn't right, or it's too old. Please enter the one your app shows now.");
+<% else %>
+  // Hidden again, so the browser offers to save it.
+  $("#user_password").attr("type", "password");
+  $("#new_user").off("submit").submit();
 <% end %>

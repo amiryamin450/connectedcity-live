@@ -2,15 +2,16 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLabel">QR code</h5>
+        <h5 class="modal-title">Connect your authenticator app</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <p>This QR only shows once. Please use Google Authentication app to save your two-factor credential and backup the QR code.</p>
-        <%= image_tag @user.build_qr_code, class: "img_qrcode bg-dark w-100" %>
+        <p>Scan this code with an authenticator app, for example Google Authenticator. Please keep a copy of it: after your first login it isn't shown again.</p>
+        <%= image_tag @user.google_qr_to_base64(400), class: "img_qrcode w-100", alt: 'QR code' %>
+        <p>On your phone? <%= link_to 'Open your authenticator app', @user.authenticator_link %>, or type this key into it: <code class="text-break"><%= @user.google_secret_value.scan(/.{1,4}/).join(' ') %></code></p>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">I have saved. Proceed to login</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">I have saved it. Continue</button>
       </div>
     </div>
   </div>

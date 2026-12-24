@@ -1,21 +1,19 @@
 <%= simple_form_for(resource, as: resource_name, url: new_user_session_path, method: :post, html: {class: 'form-vertical', id: 'new_user' }) do |f| %>
-  <%= f.input :email, autofocus: true, require: true, input_html: { class: "form-control w-100 w-md-50" }, wrapper_html: { class: "col-12 col-md-6" }, label_html: { class: 'fw-bold mt-2' } %>
-  <%= f.input :password, require: true, input_html: { class: "form-control w-100 w-md-50" }, wrapper_html: { class: "col-12 col-md-6" }, label_html: { class: 'fw-bold mt-2' } %>
-  <div class="user-otp col-12 col-md-6 <%= 'd-none' unless defined?(otp) %>">
-    <%= label_tag :otp, 'OTP', class: "form-label fw-bold mt-2" %>
-    <div class="controls">
-      <%= text_field_tag :otp, nil, pattern: '^\d{6}$', maxlength: 6, class: "form-control w-100 w-md-50", require: true %>
-    </div>
-    <% if resource && resource.required_otp_for_login %>
-      <%= link_to 'Reset your authentication code here', '#', id: 'resetPasswordBtn', data: {testda: 'sda'} %>
-    <% end %>
+  <%= f.input :email, autofocus: true, require: true, input_html: { class: "form-control w-100 w-md-50", autocomplete: 'username' }, wrapper_html: { class: "col-12 col-md-6" }, label_html: { class: 'fw-bold mt-2' } %>
+  <%= f.input :password, require: true, input_html: { class: "form-control w-100 w-md-50", autocomplete: 'current-password' }, wrapper_html: { class: "col-12 col-md-6 mb-1" }, label_html: { class: 'fw-bold mt-2' } %>
+  <div class="form-check mb-3">
+    <input type="checkbox" class="form-check-input" id="show_password">
+    <label class="form-check-label" for="show_password">Show password</label>
+  </div>
+  <div class="user-otp col-12 col-md-6 mb-3 d-none">
+    <%= label_tag :otp, 'Code from your authenticator app', class: "form-label fw-bold mt-2" %>
+    <%= text_field_tag :otp, nil, inputmode: 'numeric', autocomplete: 'one-time-code', class: "form-control w-100 w-md-50" %>
   </div>
   <%= f.input :remember_me, as: :boolean, input_html: { class: 'form-check-input' } if devise_mapping.rememberable? %>
-  <%= f.button :submit, "Login", class: 'btn-primary', id: "requestOTP", type: defined?(otp) ? 'submit' : 'button', style: "width:64px" %>
+  <%= f.button :submit, "Login", class: 'btn-primary', id: "requestOTP", style: "width:64px" %>
+  <%# Below the button: next to the code, a second tap on Login would land on them. %>
+  <div class="user-otp d-none">
+    <%= link_to "Can't use your app? Get a reset link by email", '#', id: 'resetPasswordBtn' %>
+    <%= link_to 'Show the QR code again', '#', id: 'showQrCode' %>
+  </div>
 <% end %>
-
-<script>
-  $("#resetPasswordBtn").click(function() {
-    sendAjaxRequest("<%= request_reset_2fa_code_path %>")
-  });
-</script>

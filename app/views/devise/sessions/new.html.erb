@@ -13,26 +13,58 @@
 </div>
 
 <script>
-  function formSubmit() {
-    $("#new_user").submit();
+  // Login checks what's typed while the form stays on the page, so a mistake loses nothing. The server's answer
+  // (sessions/verify_two_factor.js.erb) shows what's wrong, asks for the code, or sends the form.
+  $("#new_user").submit(function() {
+    var code = $("#otp");
+    if (code.is(":visible") && !code.val().trim()) {
+      signInMessage(code, "Please enter the 6-digit code your authenticator app shows.");
+    } else {
+      sendAjaxRequest("<%= verify_two_factor_path %>");
+    }
+    return false;
+  });
+
+  $("#resetPasswordBtn").click(function() {
+    sendAjaxRequest("<%= request_reset_2fa_code_path %>");
+    return false;
+  });
+
+  $("#showQrCode").click(function() {
+    bootstrap.Modal.getInstance($("#generate-2fa-qr")[0]).show();
+    return false;
+  });
+
+  $("#show_password").change(function() {
+    $("#user_password").attr("type", this.checked ? "text" : "password");
+  });
+
+  // The code belongs to one account, so another email starts over.
+  $("#user_email").on("input", function() {
+    $(".user-otp").addClass("d-none");
+    $("#otp").val("");
+  });
+
+  // Shows a message under a field, or removes the last one.
+  function signInMessage(field, message) {
+    $("#new_user").find(".invalid-feedback").remove();
+    $("#new_user").find(".is-invalid").removeClass("is-invalid");
+    if (!message) return;
+    field.addClass("is-invalid").after($('<div class="invalid-feedback d-block" role="alert"></div>').text(message)).focus();
   }
 
-  $("#requestOTP").click(function() {
-    sendAjaxRequest("<%= verify_two_factor_path %>")
-  });
-    
   function sendAjaxRequest(path) {
-    var userEmail = $("#user_email").val();
-    var userPassword = $("#user_password").val();
+    var button = $("#requestOTP").prop("disabled", true);
+    signInMessage();
     $.ajax({
       url: path,
       method: "POST",
       dataType: "script",
-      headers: { 'X-CSRF-Token': $('input[name=authenticity_token]').val() },
-      data: {
-        email: userEmail,
-        password: userPassword
-      }        
-    })
+      data: $("#new_user").serialize()
+    }).fail(function() {
+      signInMessage($("#user_password"), "That didn't work. Please check your connection and try again.");
+    }).always(function() {
+      button.prop("disabled", false);
+    });
   }
 </script>

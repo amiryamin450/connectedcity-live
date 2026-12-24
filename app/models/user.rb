@@ -3,7 +3,9 @@ class User < ApplicationRecord
   rolify
 
   acts_as_messageable
-  acts_as_google_authenticated issuer: 'ConnectedCity'
+  # drift: the code before the one the app shows now still works, because it takes a while to switch apps on a phone and
+  # type it. The next one works too, for phones whose clock is ahead.
+  acts_as_google_authenticated issuer: 'ConnectedCity', drift: 30
 
   has_one :cart, dependent: :destroy
   has_many :locations
@@ -105,9 +107,9 @@ class User < ApplicationRecord
     end
   end
 
-  def build_qr_code
-    self.set_google_secret
-    self.google_qr_uri
+  # What's in the QR code, as a link that opens the authenticator app: a phone can't scan its own screen.
+  def authenticator_link
+    ROTP::TOTP.new(google_secret_value, issuer: google_issuer).provisioning_uri(google_label)
   end
 
   def profile
