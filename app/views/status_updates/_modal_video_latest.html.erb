@@ -30,7 +30,8 @@
           </div>
           <div class="col-md-6">
             <div class="location-info-popup" style="margin-top: 5px;">
-              <%= render 'locations/location_information', location: media_attachment.location, content: media_attachment.description, claim_business: false, show_neighborhood: true %>
+              <div class="rich-text-content mb-2"><%= rich_text_html(media_attachment.description) %></div>
+              <%= render 'locations/location_information', location: media_attachment.location, content: nil, claim_business: false, show_neighborhood: true %>
               <div class="row-fluid">
                 <div class="span12">
                   <div class="pad10 holder" style="margin-top: 1.5em;">

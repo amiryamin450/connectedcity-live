@@ -3,7 +3,7 @@
 <div class="form-inputs">
   <%= f.input :name %>
   <%= f.input :description, input_html: { class: 'input-block-level wysihtml5'} %>
-  <%= f.input :price, as: :string, input_html: { data: { rule_digits: true, rule_maxlength: 10, msg_digits: 'Please enter whole dollars in numbers only, for example 25.' } } %>
+  <%= f.input :price, input_html: { data: { price: true, rule_range: [0, 999_999.99], msg_range: 'Please enter a price up to $999,999.99.' } } %>
   <%= f.input :sku %>
   <%= f.input :image, as: :logo_preview %>
   <%= render 'application/photo_picker', f: f %>

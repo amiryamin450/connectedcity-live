@@ -6,7 +6,7 @@
         <%= f.error_notification %>
         <%= f.input :attachment, as: :url, label: 'YouTube link', required: true, autofocus: true, input_html: { data: { rule_match: 'youtu\.?be', msg: "Please paste the video's YouTube link. Its Share button copies it." } } %>
         <%= f.input :title, required: true, input_html: { data: { rule_maxlength: 100 } } %>
-        <%= f.input :description, as: :text, input_html: { rows: 7, data: { rule_maxlength: 255 } } %>
+        <%= f.input :description, as: :text, input_html: { rows: 7, data: { rule_maxlength: 1500 } } %>
         <%= f.button :submit, 'Add Video', class: 'btn btn-primary' %>
       <% end %>
     </div>

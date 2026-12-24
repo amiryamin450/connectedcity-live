@@ -93,6 +93,9 @@
     })
   }
 
+  // Prices show their cents: 25.5 becomes 25.50.
+  function showCents() { if (this.value) this.value = parseFloat(this.value).toFixed(2) }
+
   function setUp(form) {
     $(form).find(MAIN_PHOTO).attr({
       accept: PHOTO_TYPES.join(), 'data-rule-photo': 'true', 'data-msg-required': 'Please choose a photo.'
@@ -130,6 +133,7 @@
 
     $(form).find('textarea[data-rule-maxlength]').each(function () { addCounter(this) })
     $(form).find('[data-end-field]').each(function () { keepEndAfterStart(this) })
+    $(form).find('[data-price]').each(showCents).on('blur', showCents)
   }
 
   document.addEventListener('DOMContentLoaded', function () {

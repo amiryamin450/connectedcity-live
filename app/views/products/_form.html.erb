@@ -13,7 +13,7 @@
   </div>
   <%= f.hidden_field :product_image_ids, value: '' %>
   <%= f.input :description, input_html: { class: 'input-block-level wysihtml5', data: { rule_minlength: 100, rule_maxlength: 1500 } } %>
-  <%= f.input :price, input_html: { data: { rule_range: [0.11, 999_999.99], msg_range: 'Please enter a price between $0.11 and $999,999.99.' } } %>
+  <%= f.input :price, input_html: { data: { price: true, rule_range: [0.11, 999_999.99], msg_range: 'Please enter a price between $0.11 and $999,999.99.' } } %>
   <%= f.input :sku, input_html: { data: { rule_maxlength: 25 } } %>
   <%= f.input :quantity, input_html: { data: { rule_digits: true, rule_max: 999_999 } } %>
   <%= f.input :image, as: :logo_preview, label: 'Main Image', required: @product.new_record? %>
@@ -28,10 +28,6 @@
 
 <script type="application/json" id="product-categories"><%= raw json_escape(@categories.to_json) %></script>
 <script type="text/javascript">
-  $('#product_price').blur(function() {
-    if (this.value) this.value = parseFloat(this.value).toFixed(2);
-  });
-
   // The category: a list for each level, so the choice always shows. The hidden field sends the last one chosen.
   (function() {
     var field = document.getElementById('product_category_id')

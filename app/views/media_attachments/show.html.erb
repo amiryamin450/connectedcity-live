@@ -25,7 +25,7 @@
           <div id="live">LIVE</div>
         </div>
       <% end %>
-      <div><%= @media_attachment.description %></div>
+      <div><%= rich_text_html(@media_attachment.description) %></div>
       <div class="uploaded-date">Uploaded date: <%= @media_attachment.created_at.strftime('%m/%d/%Y') %></div>
     </div>
   </div>

@@ -16,7 +16,7 @@
     <% @media_attachments.each do |media| %>
         <tr>
           <td><%= media.title %></td>
-          <td><%= media.description %></td>
+          <td><%= truncate(media.description, length: 200, separator: ' ') %></td>
           <td>
           <div class="row-fluid">
             <div class="span6">

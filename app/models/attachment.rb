@@ -6,12 +6,10 @@ class Attachment < ApplicationRecord
 
   belongs_to :attachable, polymorphic: true
 
-  # thumb: the Edit forms; large: the sliders in pop-ups and on full posts. File names keep only letters, digits,
-  # dots and dashes: the table's utf8 columns can't store emoji.
+  # thumb: the Edit forms; large: the sliders in pop-ups and on full posts.
   has_attached_file :image, styles: { thumb: "150x150#", large: "1200x1200>" },
                     url: "/system/attachments/:id/:style/:basename.:extension",
-                    path: ":rails_root/public/system/attachments/:id/:style/:basename.:extension",
-                    restricted_characters: /[^\w.\-]/
+                    path: ":rails_root/public/system/attachments/:id/:style/:basename.:extension"
 
   validates_attachment_presence :image
   validates_attachment_size :image, less_than: MAX_SIZE

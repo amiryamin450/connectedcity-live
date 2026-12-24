@@ -18,7 +18,7 @@
     </div>
     <div class="inner-card-description">
       <div class="content"> <%= sanitize(service.description) %> </div>
-      <p><%= raw "<span class='price' >Price: $#{service.price}</span>" if service.price.present? %></p>
+      <p><%= tag.span("Price: #{number_to_currency(service.price)}", class: 'price') if service.price %></p>
     </div>
   </div>
   <% if service.image? %>

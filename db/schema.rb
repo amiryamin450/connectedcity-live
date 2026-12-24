@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_10_190000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_24_213634) do
   create_table "active_admin_comments", id: :integer, charset: "utf8", collation: "utf8_unicode_ci", force: :cascade do |t|
     t.string "resource_id", null: false
     t.string "resource_type", null: false
@@ -105,7 +105,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_190000) do
   end
 
   create_table "blog_entries", id: :integer, charset: "utf8", collation: "utf8_unicode_ci", force: :cascade do |t|
-    t.string "title"
+    t.string "title", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.text "content", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.integer "user_id"
     t.datetime "created_at", precision: nil, null: false
@@ -343,15 +343,15 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_190000) do
   end
 
   create_table "coupons", id: :integer, charset: "latin1", force: :cascade do |t|
-    t.string "name"
-    t.text "description"
+    t.string "name", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
+    t.text "description", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.date "expiration"
     t.integer "howmany"
     t.integer "redemptions_count", default: 0
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.integer "location_id"
-    t.string "code_prefix"
+    t.string "code_prefix", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.string "image_file_name"
     t.string "image_content_type"
     t.integer "image_file_size"
@@ -398,12 +398,12 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_190000) do
   end
 
   create_table "employment_listings", id: :integer, charset: "latin1", force: :cascade do |t|
-    t.string "title"
-    t.string "number"
-    t.text "locations"
-    t.text "description"
-    t.text "advantages"
-    t.text "qualifications"
+    t.string "title", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
+    t.string "number", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
+    t.text "locations", size: :medium, charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
+    t.text "description", size: :medium, charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
+    t.text "advantages", size: :medium, charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
+    t.text "qualifications", size: :medium, charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.integer "number_of_positions"
     t.date "application_deadline"
     t.datetime "created_at", precision: nil, null: false
@@ -417,12 +417,12 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_190000) do
   end
 
   create_table "events", id: :integer, charset: "utf8", collation: "utf8_unicode_ci", force: :cascade do |t|
-    t.string "name"
-    t.text "description"
+    t.string "name", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
+    t.text "description", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.datetime "starts_at", precision: nil
     t.datetime "ends_at", precision: nil
     t.string "email"
-    t.string "url"
+    t.string "url", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.integer "location_id"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
@@ -500,7 +500,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_190000) do
     t.integer "city_id"
     t.integer "community_id"
     t.integer "region_id"
-    t.string "name"
+    t.string "name", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.string "address"
     t.string "address_1"
     t.string "postal_code"
@@ -524,7 +524,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_190000) do
     t.integer "logo_file_size"
     t.datetime "logo_updated_at", precision: nil
     t.integer "vertical_market_category_id"
-    t.text "content"
+    t.text "content", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.integer "district_id"
     t.string "yp_lid"
     t.string "yp_categories"
@@ -585,15 +585,15 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_190000) do
   end
 
   create_table "mailboxer_conversations", id: :integer, charset: "latin1", force: :cascade do |t|
-    t.string "subject", default: ""
+    t.string "subject", default: "", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
   end
 
   create_table "mailboxer_notifications", id: :integer, charset: "latin1", force: :cascade do |t|
     t.string "type"
-    t.text "body"
-    t.string "subject", default: ""
+    t.text "body", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
+    t.string "subject", default: "", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.integer "sender_id"
     t.string "sender_type"
     t.integer "conversation_id"
@@ -643,18 +643,18 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_190000) do
 #   Unknown type 'geometry' for column 'geom'
 
   create_table "media_attachments", id: :integer, charset: "latin1", force: :cascade do |t|
-    t.text "attachment"
+    t.text "attachment", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.text "attachment_html"
     t.integer "attachable_id"
     t.string "attachable_type"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.string "thumb_url"
-    t.string "title"
+    t.string "title", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.string "media_source_id"
     t.string "media_source"
     t.boolean "is_stream_video", default: false
-    t.string "description"
+    t.text "description", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.boolean "is_draft", default: false
     t.integer "category_id"
     t.float "latitude"
@@ -663,7 +663,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_190000) do
   end
 
   create_table "messages", id: :integer, charset: "utf8", force: :cascade do |t|
-    t.text "body"
+    t.text "body", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.integer "conversation_id"
     t.integer "sender_id"
     t.boolean "has_seen", default: false
@@ -748,7 +748,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_190000) do
   end
 
   create_table "news_articles", id: :integer, charset: "utf8", collation: "utf8_unicode_ci", force: :cascade do |t|
-    t.string "title"
+    t.string "title", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.text "content", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.integer "user_id"
     t.datetime "created_at", precision: nil, null: false
@@ -806,9 +806,9 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_190000) do
   end
 
   create_table "products", id: :integer, charset: "utf8", collation: "utf8_unicode_ci", force: :cascade do |t|
-    t.string "name"
-    t.string "sku"
-    t.text "description"
+    t.string "name", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
+    t.string "sku", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
+    t.text "description", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.decimal "price", precision: 10, scale: 2
     t.string "slug"
     t.integer "location_id"
@@ -1047,10 +1047,10 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_190000) do
   end
 
   create_table "services", id: :integer, charset: "utf8", collation: "utf8_unicode_ci", force: :cascade do |t|
-    t.string "name"
-    t.text "description"
+    t.string "name", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
+    t.text "description", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.integer "location_id"
-    t.string "sku"
+    t.string "sku", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.string "slug"
@@ -1058,7 +1058,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_190000) do
     t.string "image_content_type"
     t.integer "image_file_size"
     t.datetime "image_updated_at", precision: nil
-    t.decimal "price", precision: 10
+    t.decimal "price", precision: 10, scale: 2
     t.index ["location_id"], name: "index_services_on_location_id"
   end
 
@@ -1066,8 +1066,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_190000) do
     t.string "tracking_number"
     t.integer "status", default: 0
     t.integer "delivery_method", default: 0
-    t.string "shipping_name"
-    t.text "shipping_address"
+    t.string "shipping_name", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
+    t.text "shipping_address", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.datetime "shipped_at"
     t.bigint "order_id", null: false
     t.datetime "created_at", null: false
@@ -1166,8 +1166,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_190000) do
     t.string "username"
     t.string "provider"
     t.string "uid"
-    t.string "first_name"
-    t.string "last_name"
+    t.string "first_name", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
+    t.string "last_name", charset: "utf8mb4", collation: "utf8mb4_unicode_ci"
     t.string "stripe_customer_id"
     t.integer "cart_id"
     t.string "phone_number"
