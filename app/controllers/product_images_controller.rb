@@ -1,4 +1,7 @@
 class ProductImagesController < ApplicationController
+  # Photos of the old product gallery. They belong to a product, so to the managers of the product's business.
+  before_action :authorize_product
+
   # GET /product_images
   # GET /product_images.json
   def index
@@ -100,6 +103,11 @@ class ProductImagesController < ApplicationController
   end
 
   private
+
+  def authorize_product
+    product = params[:id] ? ProductImage.find(params[:id]).product : Product.find_by(id: params.dig(:product_image, :product_id))
+    authorize! :update, product
+  end
 
   def product_image_params
     params.require(:product_image).permit(:product_id, :image)

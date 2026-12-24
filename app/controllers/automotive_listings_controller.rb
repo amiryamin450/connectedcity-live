@@ -147,7 +147,7 @@ class AutomotiveListingsController < ApplicationController
     params.require(:automotive_listing).permit(
       :accident, :body, :body_exterior, :convenience_features, :description,
       :drivetrain, :enigine, :entertainment_features, :exterior_color, :interior_color,
-      :lighting_visibility_instruments, :local, :location_id, :make, :mileage, :model,
+      :lighting_visibility_instruments, :local, :make, :mileage, :model,
       :powertrain_specs, :price_cents, :saftey_and_security, :seats_and_trim, :specs,
       :status, :stock_number, :suspension_specs, :title, :transmission, :trim_level, :vehicle_type,
       :year, :price, :accident_description, :main_image, sub_images_attributes: [:image]

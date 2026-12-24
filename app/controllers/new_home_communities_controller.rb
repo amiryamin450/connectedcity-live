@@ -109,7 +109,7 @@ class NewHomeCommunitiesController < ApplicationController
   private
 
   def new_home_community_params
-    params.require(:new_home_community).permit(:city_id, :description, :highlights, :location_id, :name,
+    params.require(:new_home_community).permit(:city_id, :description, :highlights, :name,
       :neighborhood_id, :province_id, :city, :province, :location, :neighborhood, :district_id, :cover_photo,
       :address, :postal_code, :latitude, :longitude, :status_updates_attributes, :logo, :style)
   end

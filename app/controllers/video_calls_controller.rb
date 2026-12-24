@@ -1,4 +1,9 @@
 class VideoCallsController < ActionController::Base
+  # Calls between a member and a business's managers. Everyone in them is signed in, and only sees and changes the
+  # calls they're in themselves.
+  before_action :authenticate_user!
+
+  rescue_from(CanCan::AccessDenied) { head :forbidden }
 
   def get_vonage_token
     session_id = vonage.get_session_id
@@ -19,7 +24,7 @@ class VideoCallsController < ActionController::Base
   end
 
   def call_request 
-    video_calls = VideoCall.where(user_business_id: params[:user_id], status: "request_calling")
+    video_calls = VideoCall.where(user_business_id: current_user.id, status: "request_calling")
     list_call = []
     if video_calls.present?
       # token vonage.generate_broadcast_token(params[:session_id])
@@ -36,7 +41,7 @@ class VideoCallsController < ActionController::Base
 
   def get_status_from_session
     status = []
-    video_calls = VideoCall.where(session_id: params[:session_id])
+    video_calls = own_calls.where(session_id: params[:session_id])
     if video_calls.present?
       status = video_calls.pluck(:status)
     end
@@ -45,14 +50,14 @@ class VideoCallsController < ActionController::Base
   
   def set_status_call
     if params[:session_id].present?
-      VideoCall.where(session_id: params[:session_id]).update_all(status: params[:status])
+      own_calls.where(session_id: params[:session_id]).update_all(status: params[:status])
     elsif params[:accept]
-      video_call = VideoCall.find_by_user_business_id_and_user_call_id(params[:user_business_id], params[:user_call_id])
+      video_call = own_calls.find_by!(user_business_id: params[:user_business_id], user_call_id: params[:user_call_id])
       video_call.update_attribute(:status,params[:status])
       session_id = video_call.session_id
       VideoCall.where(session_id: session_id).where("video_calls.id != ?",video_call.id).update_all(status: "available")
     else
-      video_call = VideoCall.find_by_user_business_id_and_user_call_id(params[:user_business_id], params[:user_call_id])
+      video_call = own_calls.find_by!(user_business_id: params[:user_business_id], user_call_id: params[:user_call_id])
       video_call.update_attribute(:status,params[:status])
     end
    
@@ -75,7 +80,8 @@ class VideoCallsController < ActionController::Base
   end
 
   def set_available_call_location
-    location = Location.find_by_id(params[:location_id])
+    location = Location.find(params[:location_id])
+    authorize! :update, location
     location.update_attribute(:available_call, params[:status_available])
     render json:{status: "success"}
   end
@@ -89,4 +95,10 @@ class VideoCallsController < ActionController::Base
     @vonage ||= VonageService.new
   end
 
+  private
+
+  # The calls this person made or received.
+  def own_calls
+    VideoCall.where(user_call_id: current_user.id).or(VideoCall.where(user_business_id: current_user.id))
+  end
 end

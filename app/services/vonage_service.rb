@@ -21,6 +21,11 @@ class VonageService
     token = opentok.generate_token(session_id, role: :publisher)
   end
 
+  # Watch only: no picture, sound or signals of their own.
+  def generate_viewer_token session_id
+    opentok.generate_token(session_id, role: :subscriber)
+  end
+
   def start_broadcast params
     opts = {
       :maxDuration => params[:max_duration],

@@ -6,8 +6,9 @@ class OrdersController < ApplicationController
 
   rescue_from ActiveRecord::RecordNotFound, with: :order_not_found
 
+  # "My Purchases": your own orders. Admins see everyone's.
   def index
-    @orders = Order.all
+    @orders = current_user.has_role?(:admin) ? Order.all : Order.where(customer_id: current_user.id)
   end
 
   def show
@@ -29,6 +30,7 @@ class OrdersController < ApplicationController
 
     def load_order
       @order ||= Order.find(params[:id])
+      authorize! action_name.to_sym, @order
     end
 
     def order_not_found

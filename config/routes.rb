@@ -1,5 +1,5 @@
 Connectbook::Application.routes.draw do
-  # Photo addresses from before the move to S3, which search engines and old pages still ask for. The files aren't
+  # Photo addresses from before the move to S3, which bots with old links still ask for. The files aren't
   # kept here any more, so answer "not found" straight away, without the database, instead of falling through to
   # the guide pages at the bottom of this file and failing there with an error (about a thousand a day).
   get "/system/*path", to: ->(_env) { [404, { "content-type" => "text/plain", "cache-control" => "public, max-age=86400" }, ["Not Found"]] }

@@ -1,5 +1,9 @@
 class MediaAttachmentsController < ApplicationController
-  before_action :set_location, except: [:vonage_archive_callback, :get_vonage_token, :get_broadcast_token, :get_livestream_token]
+  before_action :set_location, except: [:vonage_archive_callback, :get_livestream_token]
+  # Everything but looking at media is for the business's managers and admins. load_and_authorize_resource can't tell
+  # for the recording and live video actions: their addresses have no media :id, so it only asks about media in
+  # general, and anyone passes that, signed in or not.
+  before_action :authorize_managing, except: [:index, :show, :vonage_archive_callback, :get_livestream_token]
   load_resource :location
   skip_load_resource :location, only: [:vonage_archive_callback, :get_vonage_token, :get_broadcast_token, :get_livestream_token]
   load_and_authorize_resource :media_attachment, through: [:location]
@@ -72,7 +76,7 @@ class MediaAttachmentsController < ApplicationController
   end
 
   def preview
-    @media_attachment = MediaAttachment.find_by_id(params[:media_attachment_id])
+    @media_attachment = @location.media_attachments.find(params[:media_attachment_id])
   end
 
   def destroy
@@ -115,16 +119,16 @@ class MediaAttachmentsController < ApplicationController
   end
 
   def pause_archive
+    video = managed_video(archive_id: params[:archive_id])
     archive = vonage.stop_archive(params)
-    video = Video.find_by_archive_id(params[:archive_id])
     video.update_attribute(:status, "stopped") if video.present?
 
     render json: {media_attachment_id: video.media_attachment.id}, status: :ok
   end
 
   def stop_archive
+    video = managed_video(archive_id: params[:archive_id])
     archive = vonage.stop_archive(params)
-    video = Video.find_by_archive_id(params[:archive_id])
     video.update_attribute(:status, "stopped") if video.present?
 
     render json: {video_id: video.id}, status: :ok
@@ -159,8 +163,8 @@ class MediaAttachmentsController < ApplicationController
   end
 
   def stop_broadcast
+    video = managed_video(broadcast_id: params[:broadcast_id])
     broadcast = vonage.stop_broadcast(params[:broadcast_id])
-    video = Video.find_by_broadcast_id(params[:broadcast_id])
     if video.present?
       archive = vonage.stop_archive({archive_id: video.archive_id})
       video.update(status: 'stopped', livestream: false)
@@ -193,9 +197,10 @@ class MediaAttachmentsController < ApplicationController
     render json: { session_id: session_id, token: token }
   end
 
+  # For anyone watching a live video, signed in or not. The token only lets them watch, and only what's live now.
   def get_livestream_token
-    token = vonage.generate_broadcast_token(params[:session_id])
-    render json: { token: token }
+    video = Video.find_by!(session_id: params[:session_id], livestream: true)
+    render json: { token: vonage.generate_viewer_token(video.session_id) }
   end
 
   def vonage
@@ -208,7 +213,19 @@ class MediaAttachmentsController < ApplicationController
     @location ||= Location.unscoped.friendly.find(params[:location_id])
   end
 
+  def authorize_managing
+    authorize! :update, @location
+  end
+
+  # The recording or live video with this Vonage id. Managing the business in the address isn't enough: the video could
+  # be another business's.
+  def managed_video(vonage_id)
+    video = Video.find_by(vonage_id)
+    authorize! :update, video.media_attachment if video
+    video
+  end
+
   def media_attachment_params
-    params.require(:media_attachment).permit(:attachable_id, :attachable_type, :attachment, :attachment_html, :title, :thumb_url, :media_source_id, :media_source, :is_stream_video, :archive_id, :session_id, :description, :is_draft, :category_id, :latitude, :longitude)
+    params.require(:media_attachment).permit(:attachment, :attachment_html, :title, :thumb_url, :media_source_id, :media_source, :is_stream_video, :archive_id, :session_id, :description, :is_draft, :category_id, :latitude, :longitude)
   end
 end

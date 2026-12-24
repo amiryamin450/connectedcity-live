@@ -126,8 +126,9 @@ class MessagesController < ApplicationController
   end
 
   def send_message
-    @conversation = Conversation.includes(:recipient).find(params[:id])
-    @message = @conversation.messages.create(body: params[:message][:body], sender_id: params[:message][:sender_id])
+    profile = current_user.profile
+    @conversation = Conversation.includes(:recipient).where("recipient_id = :id OR sender_id = :id", id: profile.id).find(params[:id])
+    @message = @conversation.messages.create(body: params[:message][:body], sender_id: profile.id)
 
     respond_to do |format|
       format.js

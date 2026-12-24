@@ -78,6 +78,13 @@ class User < ApplicationRecord
     location.present? && location.user_can_manage?(self)
   end
 
+  # Devise already keeps passwords and its own tokens out of JSON. These are the site's own two-step sign-in secrets,
+  # which nobody should receive, admins included.
+  def serializable_hash(options = nil)
+    options = options.to_h.symbolize_keys
+    super(options.merge(except: Array(options[:except]) | [:google_secret, :reset_code, :verifying_request_id]))
+  end
+
   def has_locations?
     self.locations.size > 0
   end

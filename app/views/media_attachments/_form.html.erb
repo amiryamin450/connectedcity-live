@@ -193,7 +193,7 @@
       function start() {
         async function fetchToken() {
           let vonageData = {};
-          vonageData = await fetch(`/media_attachments/get_vonage_token.json`, {
+          vonageData = await fetch(`/media_attachments/get_vonage_token.json?location_id=${locationSlug}`, {
             method: 'get',
             }).then(function(response) {
             if (response.ok) {

@@ -91,7 +91,7 @@ class ServicesController < ApplicationController
   private
 
   def service_params
-    params.require(:service).permit(:description, :name, :sku, :slug, :location_id, :image, :price, new_photos: [], remove_photo_ids: [])
+    params.require(:service).permit(:description, :name, :sku, :slug, :image, :price, new_photos: [], remove_photo_ids: [])
   end
 
   def load_location

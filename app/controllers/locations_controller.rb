@@ -6,7 +6,7 @@ class LocationsController < ApplicationController
   skip_load_and_authorize_resource :location, only: [:show, :edit, :update, :edit_citizen, :show_citizen]
 
   before_action :check_claim_business, only: [:claim, :claim_process]
-  before_action :authorize_editing, only: [:edit, :update, :edit_citizen]
+  before_action :authorize_editing, only: [:edit, :update, :edit_citizen, :connect_stripe, :disconnect_stripe]
   before_action :check_active_location?, only: [:show, :show_citizen]
   before_action :profiles_for_members_only, only: [:show, :show_citizen]
   before_action :remember_return_to, only: :show
@@ -624,8 +624,9 @@ class LocationsController < ApplicationController
     return redirect_back fallback_location: root_path if @location.present? && @location.in_active?
   end
 
-  # The edit forms and their saves are for the business's managers and admins only (Ability). These actions load the
-  # business themselves (any slug or id, any status), so load_and_authorize_resource is skipped for them.
+  # The edit forms, their saves and the Stripe buttons on them are for the business's managers and admins only
+  # (Ability). load_and_authorize_resource can't check them: the edit actions load the business themselves (any slug or
+  # id, any status), and the Stripe addresses have no :id, so it would only ask about businesses in general.
   def authorize_editing
     @location ||= Location.unscoped.friendly.find(params[:id])
     authorize! :update, @location

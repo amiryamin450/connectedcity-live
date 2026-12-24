@@ -1,7 +1,7 @@
 class UserController < ApplicationController
   before_action :authenticate_user!
 
-  load_and_authorize_resource except: [:release_coupon, :coupons, :favorites]
+  load_and_authorize_resource except: [:release_coupon, :coupons]
 
   # skip_before_action :require_no_authentication, :only => [:new, :create]
   layout "application_v_2", only: [:coupons]
@@ -178,7 +178,7 @@ class UserController < ApplicationController
   end
 
   def release_coupon
-    redemption = Redemption.find(params[:id])
+    redemption = current_user.redemptions.find(params[:id])
     redemption.destroy
     redirect_to coupons_user_path(current_user)
   end

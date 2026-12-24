@@ -97,7 +97,7 @@ class NewHomesController < ApplicationController
   def new_home_params
     params.require(:new_home).permit(:address, :address_suite, :association_fee, :association_fee_period, :bathroom_comment,
       :bathrooms, :bedroom_comment, :bedrooms, :city_id, :country_id, :description, :detail_view_url,
-      :latitude, :living_area, :location_id, :longitude, :neighborhood_id, :postal_code, :province_id, :slug, :title,
-      :virtual_tour_url, :year_built, :new_home_community_id, :list_price, :tax_amount, :cover_photo)
+      :latitude, :living_area, :longitude, :neighborhood_id, :postal_code, :province_id, :slug, :title,
+      :virtual_tour_url, :year_built, :list_price, :tax_amount, :cover_photo)
   end
 end

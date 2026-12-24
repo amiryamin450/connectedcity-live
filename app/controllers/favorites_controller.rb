@@ -11,7 +11,7 @@ class FavoritesController < ApplicationController
   end
 
   def destroy
-    favorite = Favorite.find(params[:id]).destroy
+    favorite = current_user.favorites.find(params[:id]).destroy
     @favorites = current_user.favorites.all
     @location = Location.unscoped.find(favorite.location_id)
     @btn = @location.is_profile ? 'user_follow_button' : 'like_button_v2'

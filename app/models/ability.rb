@@ -81,6 +81,18 @@ class Ability
       can :manage, SocialProfile do |social_profile|
         can? :manage, social_profile.owner
       end
+
+      # An account's page shows its email and phone number, and its newsfeed shows who it follows, so both are only for
+      # the person themselves. What members may see of each other is the personal profile (/citizen/<slug>).
+      cannot :read, User
+      can [:show, :favorites, :update_profile], User, id: user.id
+
+      # An order is for its buyer, and for the managers of the business that sells it, who can also change its status.
+      cannot :read, Order
+      can :show, Order, customer_id: user.id
+      can :manage, Order do |order|
+        can? :manage, order.seller
+      end
     end
   end
 end

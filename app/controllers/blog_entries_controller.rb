@@ -1,8 +1,8 @@
 class BlogEntriesController < ApplicationController
   before_action :load_blog_entry, only: [:show, :edit, :update, :destroy]
   before_action :load_location, only: [:index, :new, :show, :edit, :create, :update, :destroy]
-  load_resource :location, except: [:show, :edit]
-  load_and_authorize_resource :blog_entry, through: [:location], except: [:show, :edit]
+  load_resource :location, except: [:show]
+  load_and_authorize_resource :blog_entry, through: [:location], except: [:show]
   layout "application_v_2"
 
   # GET /blog_entries

@@ -123,7 +123,7 @@ class EmploymentListingsController < ApplicationController
 
   def employment_listing_params
     params.require(:employment_listing).permit(:advantages, :application_deadline, :description, :locations, :number,
-      :number_of_positions, :qualifications, :title, :location_id, :employment_category_id,
+      :number_of_positions, :qualifications, :title, :employment_category_id,
       :cover_photo)
   end
 
