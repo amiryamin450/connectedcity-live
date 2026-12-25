@@ -19,9 +19,7 @@
   <% end %>
   <div>
     <h6>Description</h6>
-    <p>
-      <%= @event.description.html_safe %>
-    </p>
+    <%= description_html(@event.description) %>
   </div>
   <% if (user_signed_in? and current_user.has_role? :admin) or (user_signed_in? and current_user.can_manage_location? @location) %>
     <div style="margin-top: 1.5em">

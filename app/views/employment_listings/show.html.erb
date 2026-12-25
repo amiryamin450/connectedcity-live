@@ -13,19 +13,13 @@ meta title: @employment_listing.title,
   <%= image_tag @employment_listing.cover_photo.url, class: 'thumbnail' %>
 
   <h6>Description</h6>
-  <p>
-    <%= @employment_listing.description.html_safe %>
-  </p>
+  <div class="mb-3"><%= description_html(@employment_listing.description) %></div>
 
   <h6>Advantages:</h6>
-  <p>
-    <%= @employment_listing.advantages.html_safe %>
-  </p>
+  <div class="mb-3"><%= description_html(@employment_listing.advantages) %></div>
 
   <h6>Qualifications:</h6>
-  <p>
-    <%= @employment_listing.qualifications.html_safe %>
-  </p>
+  <div class="mb-3"><%= description_html(@employment_listing.qualifications) %></div>
 
   <div class="mb-3">
     <h6 class="d-inline">Job Number:</h6>

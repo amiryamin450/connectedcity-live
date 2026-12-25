@@ -4,9 +4,7 @@
     <%= render 'application/post_photos', post: @coupon, image_options: { class: 'thumbnail' }, css_class: 'post-photos-page' %>
   </div>
   <h6>Description</h6>
-  <p>
-    <%= @coupon.description.html_safe %>
-  </p>
+  <%= description_html(@coupon.description) %>
   <p>
     <h6 style="display: inline;">Expires On: </h6>
     <span><%= @coupon.expiration.strftime("%m/%d/%Y") %></span>

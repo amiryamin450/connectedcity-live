@@ -29,7 +29,7 @@
               <h4><%= @product.name %></h4>
             </div>
             <div class="product-description">
-              <p><%= @product.description.html_safe %></p>
+              <%= description_html(@product.description) %>
             </div>
             <% if @product.slug === 'test-new-product' %>
             <div class="product-sku mb-2">SKU: <%= 'sku_number_temp' %></div>

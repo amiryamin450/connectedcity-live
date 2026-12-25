@@ -16,6 +16,8 @@ class Event < ApplicationRecord
   validates :name, presence: true, length: { maximum: 100 }
   validates :description, presence: true, length: { maximum: 3000 }
   validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }, length: { maximum: 255 }
+  # The website is a link on the event's page, where "javascript:..." would run as a script.
+  validates :url, format: { with: %r{\Ahttps?://}i, message: 'must start with http:// or https://', allow_blank: true }
 
   has_attached_file :image, styles: { thumb: "150x150#", list: "320x200#"},
                     :url => "/system/event/images/:id/:style/:basename.:extension",

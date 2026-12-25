@@ -1,4 +1,4 @@
-# Showing text from the rich text editor (Market Updates, News and Blogs).
+# Showing the texts of posts: from the rich text editor (Market Updates, News and Blogs) and plain descriptions.
 module RichTextHelper
   # An emoji: a flag (two regional letters) or an emoji character, with its skin tone and joined parts.
   EMOJI = /\p{Regional_Indicator}{2}|(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\u{FE0F})[\u{1F3FB}-\u{1F3FF}]?(?:\u{200D}(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\u{FE0F}?)[\u{1F3FB}-\u{1F3FF}]?)*/
@@ -18,6 +18,12 @@ module RichTextHelper
   def rich_text_preview(content)
     html = rich_text_html(content).to_str.gsub(%r{<br\s*/?>|</?(p|div|ul|ol|li)>}i, ' ').squish
     sanitize(html, tags: %w[b strong i em u span], attributes: %w[class])
+  end
+
+  # A description typed in a plain text box (products, services, events, deals and jobs), with its line breaks. Some old
+  # job posts are HTML: their links, pictures and headings stay, but nothing that can run as a script.
+  def description_html(text)
+    rich_text?(text.to_s) ? sanitize(text) : simple_format(text)
   end
 
   # As plain text, e.g. for previews and sharing.
