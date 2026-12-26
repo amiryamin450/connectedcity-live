@@ -24,10 +24,17 @@ module VerticalMarketCategoryHelper
     return if @preloaded_location_cards[list]
 
     @preloaded_location_cards[list] = true
-    records = list.to_a
+    records = preload_location_images(list)
     ActiveRecord::Associations::Preloader.new(records: records, associations: :city).call
-    ActiveRecord::Associations::Preloader.new(records: records, associations: :vertical_market_categories, scope: VerticalMarketCategory.order(:id)).call
     ActiveRecord::Associations::Preloader.new(records: records, associations: :vertical_markets, scope: VerticalMarket.order(:id)).call
+  end
+
+  # The categories that get_location_image_url needs, loaded for the whole list at once instead of two queries per
+  # business. Returns the businesses, for lists that show only a picture and a name.
+  def preload_location_images(locations)
+    locations.to_a.tap do |records|
+      ActiveRecord::Associations::Preloader.new(records: records, associations: :vertical_market_categories, scope: VerticalMarketCategory.order(:id)).call
+    end
   end
 
   def get_location_image_url(location)
