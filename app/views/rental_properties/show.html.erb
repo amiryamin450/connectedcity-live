@@ -2,11 +2,7 @@
   <div class="pad10 holder clearfix">
     <div class="row-fluid">
       <div class="span12">
-        <% if @rental_property.cover_photo %>
-        <%= image_tag @rental_property.cover_photo.url %>
-        <% else %>
-        <%= image_tag "http://placehold.it/1280x400" %>
-        <% end -%>
+        <%= image_tag @rental_property.cover_photo.url if @rental_property.cover_photo.present? %>
       </div>
 
     </div>
@@ -14,7 +10,7 @@
 
       <div class="span3">
         <div class="thumbnail logo" style="margin-top: 10px;">
-          <%= image_tag @rental_property.location.logo.url %>
+          <%= image_tag @location.logo.url if @location.logo.present? %>
         </div>
       </div>
 
@@ -24,7 +20,7 @@
         
         <div class="address-line">
           <div style="margin-bottom: 10px;">
-           <%= "#{@rental_property.address_1} &middot;".html_safe %> <%= "#{@rental_property.address_2} &middot;".html_safe if @rental_property.address_2.present? %> <%= "#{@rental_property.city.name} #{@rental_property&.province&.abbr}, #{@rental_property.postal_code}" %>
+           <%= @rental_property.address_1 %> &middot; <%= "#{@rental_property.address_2} ·" if @rental_property.address_2.present? %> <%= "#{@rental_property.city&.name} #{@rental_property.province&.abbr}, #{@rental_property.postal_code}" %>
          </div>
 
        </div>
@@ -48,7 +44,7 @@
   <div class="row-fluid">
     <div class="span12">
       <h4>Property Description</h4>
-      <%= @rental_property.description.html_safe %>
+      <%= description_html(@rental_property.description) %>
     </div>
   </div>
   <div class="well" style="margin-top: 10px;">
@@ -80,7 +76,7 @@
   <div class="row-fluid">
     <div class="span12">
       <h4>Neighborhood Description</h4>
-      <%= @rental_property.description.html_safe %>
+      <%= description_html(@rental_property.neighborhood_description) %>
     </div>
   </div>
   <% end -%>
@@ -129,11 +125,13 @@
 
       <% @rental_property.status_updates.each do |s| %>
       <article class="teaser">
-        <div style="float:right">
-          <button type="button" class="close">
-            <%= link_to '×', [s.statusable.location, s.statusable, s], method: :delete, data: { confirm: 'Are you sure?' }, class: 'delete' %>
-          </button>
-        </div>
+        <% if can? :update, @rental_property %>
+          <div style="float:right">
+            <button type="button" class="close">
+              <%= link_to '×', [s.statusable.location, s.statusable, s], method: :delete, data: { confirm: 'Are you sure?' }, class: 'delete' %>
+            </button>
+          </div>
+        <% end %>
         <div class="article-content"><%= truncate(rich_text_plain(s.content), length: 200, separator: ' ') %></div>
         <div class="article-published"><%= "#{time_ago_in_words(s.created_at)} ago" %></div>
       </article>

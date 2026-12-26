@@ -101,9 +101,11 @@
                     </div>
                     <div class="col-md-9">
                       <h4><%= @location.neighborhood.neighborhd %></h4>
-                      <div class="shopping-district-btn">
-                        <%= link_to 'Visit', business_improvement_area_path(@location.neighborhood), class: 'btn btn-primary' %>
-                      </div>
+                      <% if @location.neighborhood.access_link %>
+                        <div class="shopping-district-btn">
+                          <%= link_to 'Visit', @location.neighborhood.access_link, class: 'btn btn-primary' %>
+                        </div>
+                      <% end %>
                     </div>
                   </div>
                 </div>

@@ -4,13 +4,11 @@ class MessagesController < ApplicationController
   def index
     @folder = params[:folder] || "inbox"
 
+    mailboxes = [current_user, *businesses_and_areas].map(&:mailbox)
     @conversations = case @folder
-                     when "inbox"
-                       current_user.mailbox.inbox + current_user.managers.map do |manager| manager.location.mailbox.inbox end.flatten + current_user.business_improvement_areas.map do |bia| bia.mailbox.inbox end.flatten
-                     when "sent"
-                       current_user.mailbox.sentbox + current_user.managers.map do |manager| manager.location.mailbox.sentbox end.flatten + current_user.business_improvement_areas.map do |bia| bia.mailbox.sentbox end.flatten
-                     when "trash"
-                       current_user.mailbox.trash + current_user.managers.map do |manager| manager.location.mailbox.trash end.flatten + current_user.business_improvement_areas.map do |bia| bia.mailbox.trash end.flatten
+                     when "inbox" then mailboxes.flat_map { |mailbox| mailbox.inbox.to_a }
+                     when "sent" then mailboxes.flat_map { |mailbox| mailbox.sentbox.to_a }
+                     when "trash" then mailboxes.flat_map { |mailbox| mailbox.trash.to_a }
                      end
     @conversations = @conversations.sort_by(&:updated_at).reverse unless @conversations.nil?
 
@@ -23,7 +21,7 @@ class MessagesController < ApplicationController
 
     current_manager = current_user
     if !@conversation.is_participant? current_manager
-      current_manager = manager @conversation, current_user.managers.map(&:location) + current_user.business_improvement_areas
+      current_manager = manager @conversation, businesses_and_areas
     end
 
     unless @conversation.is_participant? current_manager
@@ -61,7 +59,7 @@ class MessagesController < ApplicationController
 
       current_manager = current_user
       if !@conversation.is_participant? current_manager
-        current_manager = manager @conversation, current_user.managers.map(&:location) + current_user.business_improvement_areas
+        current_manager = manager @conversation, businesses_and_areas
       end
 
       unless @conversation.is_participant? current_manager
@@ -97,7 +95,7 @@ class MessagesController < ApplicationController
       end
     end
 
-    current_manager = manager conversation, current_user.managers.map(&:location) + current_user.business_improvement_areas
+    current_manager = manager conversation, businesses_and_areas
     if current_manager
       if conversation.is_trashed? current_manager
         current_manager.mark_as_deleted conversation
@@ -149,6 +147,11 @@ class MessagesController < ApplicationController
   end
 
   private
+    # The businesses and neighbourhoods whose messages you see. A business can have been deleted since.
+    def businesses_and_areas
+      current_user.managers.includes(:location).filter_map(&:location) + current_user.business_improvement_areas
+    end
+
     def setup_recipients_and_path
       if params[:location_id]
         location = Location.find(params[:location_id])

@@ -20,9 +20,10 @@ module ApplicationHelper
   def nav_item_url(item)
     market = item.slug == 'civic-news' ? 'news' : item.slug
     # These links can't be built with a part missing: short district addresses have no city in them (use the
-    # district's), and some businesses' neighbourhoods are in no district (go up to the city instead).
+    # district's), and some businesses' neighbourhoods are in no district (go up to the city instead) or have a district
+    # but no city (no area then).
     city_slug = params[:city_slug] || @district&.city&.slug || @city&.slug
-    location_district = @location&.district
+    location_district = @location&.district if @location&.city
     if params[:sub_neighborhood_slug] || (@location&.sub_neighborhood && location_district)
       if params[:sub_neighborhood_slug]
         city_district_nbh_sub_guide_path(params[:city_slug], @district_slug, params[:neighborhood_slug], params[:sub_neighborhood_slug], market)
@@ -53,7 +54,7 @@ module ApplicationHelper
   def nav_item_child_url(child, parent)
     # As in nav_item_url: a district's city when the address has none, and the city when the neighbourhood has no district.
     city_slug = params[:city_slug] || @district&.city&.slug || @city&.slug
-    location_district = @location&.district
+    location_district = @location&.district if @location&.city
     if params[:sub_neighborhood_slug] || (@location&.sub_neighborhood && location_district)
       if params[:sub_neighborhood_slug]
         city_district_nbh_sub_sub_market_guide_path(params[:city_slug], @district_slug, params[:neighborhood_slug], params[:sub_neighborhood_slug], parent.slug, child.slug)

@@ -1,6 +1,7 @@
 class VerticalMarketCategoriesController < ApplicationController
   layout :resolve_layout
   load_and_authorize_resource find_by: :slug, except: [:show_auto_listing_makers, :show]
+  before_action :put_city_first, only: :show
 
   def resolve_layout
     case action_name
@@ -33,19 +34,15 @@ class VerticalMarketCategoriesController < ApplicationController
     set_city
     set_district
     set_neighborhood
-    set_bia
-   
+
     @vertical_market_category = VerticalMarketCategory.friendly.find(params[:id])
-    @vertical_market = @vertical_market_category.vertical_market
+    # Some old categories, like the car makes, were in a channel that's gone.
+    @vertical_market = @vertical_market_category.vertical_market or raise ActiveRecord::RecordNotFound
 
     add_breadcrumb '<i class="icon-home"></i> Home'.html_safe, root_path
 
-    if @bia
-      add_breadcrumb @bia.district.name, district_guide_path(@bia.district) if @bia.district
-      add_breadcrumb @bia.name, url_for(@bia)
-    end
     @municipality = params[:municipality_slug] ? Municipality.find_by_slug(params[:municipality_slug]) : nil
-    @city = params[:city_slug] ? City.find_by_slug(params[:city_slug]) : nil
+    @city = nil if @municipality # otherwise the city of the address, or Vancouver (set_up)
     @district = params[:district_slug] ? District.find_by_slug(params[:district_slug]) : nil
     @neighborhood = params[:neighborhood_slug] ? Neighborhood.find_by_slug(:neighborhood_slug) : nil
     @sub_neighborhood = params[:sub_neighborhood_slug] ? Neighborhood.find_by_slug(:sub_neighborhood_slug) : nil
@@ -63,10 +60,10 @@ class VerticalMarketCategoriesController < ApplicationController
 
   def show_auto_listing_makers
     unless params[:make].in? AutomotiveListing.available_in(@municipality.try(:id), @city.id, @district.try(:id), @neighborhood.try(:id), @sub_neigborhood.try(:id)).pluck("DISTINCT make")
-      raise Exception.new("AutoMake #{params[:make]} have not appeared in current local yet, city_id: #{@city.id}, district_id: #{@district.try(:id)}, neighborhood_id: #{@neighborhood.try(:id)}")
+      raise ActiveRecord::RecordNotFound.new("AutoMake #{params[:make]} have not appeared in current local yet, city_id: #{@city.id}, district_id: #{@district.try(:id)}, neighborhood_id: #{@neighborhood.try(:id)}")
     end
 
-    @vertical_market = VerticalMarket.where(name: 'Auto Listings').first
+    @vertical_market = VerticalMarket.find_by!(name: 'Auto Listings')
     authorize! :show, @vertical_market
     unless @vertical_market_category = @vertical_market.vertical_market_categories.where(name: params[:make]).first
       @vertical_market_category = @vertical_market.vertical_market_categories.create(name: params[:make], slug: params[:make].strip.gsub(' ', '_').downcase)

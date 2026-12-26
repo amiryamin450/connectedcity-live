@@ -1,9 +1,6 @@
 class RentalPropertiesController < ApplicationController
-
-  before_action do
-    @rental_property = RentalProperty.find(params[:rental_property_id]) if params[:rental_property_id]
-  end
-
+  before_action :load_location
+  before_action :load_rental_property, except: [:index, :new, :create]
   load_and_authorize_resource :location
   load_and_authorize_resource :rental_property, through: [:location]
 
@@ -46,7 +43,6 @@ class RentalPropertiesController < ApplicationController
   # GET /rental_properties/new.json
   def new
     @rental_property = @location.rental_properties.new
-    @rental_property_styles = RentalProperty::STYLES
 
     respond_to do |format|
       format.html 
@@ -56,8 +52,6 @@ class RentalPropertiesController < ApplicationController
 
   # GET /rental_properties/1/edit
   def edit
-    @rental_property_styles = RentalProperty::STYLES
-    @selected_rental_property_styles = @rental_property.style 
   end
 
   # POST /rental_properties
@@ -79,8 +73,6 @@ class RentalPropertiesController < ApplicationController
   # PUT /rental_properties/1
   # PUT /rental_properties/1.json
   def update
-    @rental_property = RentalProperty.find(params[:id])
-
     respond_to do |format|
       if @rental_property.update(rental_property_params)
         format.html { redirect_to [@location, @rental_property], notice: 'Rental property was successfully updated.' }
@@ -95,23 +87,29 @@ class RentalPropertiesController < ApplicationController
   # DELETE /rental_properties/1
   # DELETE /rental_properties/1.json
   def destroy
-    @rental_property = RentalProperty.find(params[:id])
     @rental_property.destroy
 
     respond_to do |format|
-      format.html { redirect_to rental_properties_url }
+      format.html { redirect_to location_rental_properties_path(@location) }
       format.json { head :no_content }
     end
   end
 
   def destroy_status_update
-    @status_update = StatusUpdate.find(params[:id])
-    @status_update.destroy
-
-    redirect_back
+    @rental_property.status_updates.find(params[:id]).destroy
+    redirect_to [@location, @rental_property]
   end
 
   private
+
+  # The addresses have names in them, and CanCan only finds records by their number.
+  def load_location
+    @location = Location.friendly.find(params[:location_id])
+  end
+
+  def load_rental_property
+    @rental_property = @location.rental_properties.friendly.find(params[:rental_property_id] || params[:id])
+  end
 
   def rental_property_params
     params.require(:rental_property).permit(:active, :address_1, :address_2, :city_id, :description,

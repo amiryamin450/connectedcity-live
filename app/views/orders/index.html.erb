@@ -14,9 +14,9 @@
       <% @orders.find_each do |order| %>
         <div class="order-item">
           <div class="order-business">
-            <div class="business-name"> <%= order.seller.name %> </div>
+            <div class="business-name"> <%= order.seller_name %> </div>
             <div class="business-image">
-              <% if order.seller.cover_photo.present? %>
+              <% if order.seller&.cover_photo.present? %>
                 <%= image_tag order.seller.cover_photo.url, alt: "business-cover" %>
               <% end %>
             </div>

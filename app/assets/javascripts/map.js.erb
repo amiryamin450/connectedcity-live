@@ -25,7 +25,7 @@ function showMap(el) {
     var bounds = new L.LatLngBounds();
 
     //for(var i = 0; i < categories.length; i++) {
-    var locations = window.locations; //categories[i]['locations'];
+    var locations = window.locations || []; // the Classifieds page has a map without places
     for (var x = 0; x < locations.length; x++) {
       var location = locations[x];
 
@@ -142,13 +142,15 @@ function showMap(el) {
       map.fitBounds(bounds);
     }
   }
-
-  if ($("#profile-map").length > 0) {
-    Window.helpers.initMap($("#profile-map")[0]);
-  }
 }
 
 $(document).ready(function () {
+  // The one place of a listing, rental or new home. The old layout loads these scripts twice, and a map is made once.
+  var place = $("#profile-map")[0];
+  if (place && !place._leaflet) {
+    Window.helpers.initMap(place);
+  }
+
   if ($("#map").is(":visible") > 0) {
     showMap("map");
   }

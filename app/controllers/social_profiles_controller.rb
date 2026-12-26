@@ -1,13 +1,12 @@
 class SocialProfilesController < ApplicationController
-  before_action :load_location, only: [:index, :new, :create]
-  load_resource :location, instance_name: :owner, class: "Location"
+  before_action :load_location
   load_and_authorize_resource :social_profile, through: :owner, except: [:show]
   load_resource :social_profile, through: :owner, only: [:show]
-  skip_load_and_authorize_resource :location, only: [:index, :new, :create]
 
   # GET /owner_class/:id/social-profiles
   def index
-    @social_profiles = @owner.social_profiles unless @social_profiles
+    authorize! :manage, @owner
+    @social_profiles = @owner.social_profiles
 
     add_breadcrumb @owner.name, url_for(@owner)
     add_breadcrumb "Social Profiles"
@@ -186,7 +185,9 @@ class SocialProfilesController < ApplicationController
     #                 end
     #               end
     # end
-    redirect_to action: :index
+
+    # The networks' messages aren't loaded any more. The list of a business's profiles is only for its managers.
+    can?(:manage, @owner) ? redirect_to(action: :index) : redirect_to(@owner)
   end
 
   private

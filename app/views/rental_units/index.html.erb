@@ -12,16 +12,18 @@
 
   <% @rental_units.each do |rental_unit| %>
   <tr>
-    <td><%= rental_unit.availability %></td>
+    <td><%= rental_unit.unit_number %></td>
     <td><%= rental_unit.bathrooms %></td>
     <td><%= rental_unit.bedrooms %></td>
-    <td><%= rental_unit.rental_property_id %></td>
+    <td><%= rental_unit.availability == 1 ? 'Available' : 'Not available' %></td>
     <td><%= rental_unit.date_available %></td>
     <td>
       <div class="btn-group">
         <%= link_to 'show', [@location, @rental_property, rental_unit], class: 'btn btn-mini' %>
-        <%= link_to 'edit', edit_location_rental_property_rental_unit_path(@location, @rental_property, rental_unit), class: 'btn btn-mini' %>
-        <%= link_to 'delete', [@location, @rental_property, rental_unit], method: :delete, data: {confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
+        <% if can? :update, rental_unit %>
+          <%= link_to 'edit', edit_location_rental_property_rental_unit_path(@location, @rental_property, rental_unit), class: 'btn btn-mini' %>
+          <%= link_to 'delete', [@location, @rental_property, rental_unit], method: :delete, data: {confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
+        <% end %>
       </div>
     </td>
   </tr>
@@ -30,4 +32,4 @@
 
 <br />
 
-<%= link_to 'New Rental Unit', new_location_rental_property_rental_unit_path, class: 'btn btn-primary' %>
+<%= link_to 'New Rental Unit', new_location_rental_property_rental_unit_path(@location, @rental_property), class: 'btn btn-primary' if can? :create, RentalUnit %>

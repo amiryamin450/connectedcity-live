@@ -1,11 +1,11 @@
 class NewHomesController < ApplicationController
-  load_resource :new_home_community
+  before_action :load_new_home_community
+  before_action :load_new_home, only: [:show, :edit, :update, :destroy]
   load_and_authorize_resource :new_home, through: [:new_home_community]
 
   # GET /new_homes
   # GET /new_homes.json
   def index
-    @location = @new_home_community.location
     @new_homes = @new_home_community.new_homes
     respond_to do |format|
       format.html
@@ -16,7 +16,6 @@ class NewHomesController < ApplicationController
   # GET /new_homes/1
   # GET /new_homes/1.json
   def show
-    @location = @new_home_community.location
     @vertical_market = @location.vertical_market_categories.first.vertical_market
 
     add_breadcrumb @district.name, district_guide_path(@district) if @district
@@ -45,7 +44,6 @@ class NewHomesController < ApplicationController
 
   # GET /new_homes/1/edit
   def edit
-    @new_home = NewHome.find(params[:id])
   end
 
   # POST /new_homes
@@ -67,8 +65,6 @@ class NewHomesController < ApplicationController
   # PUT /new_homes/1
   # PUT /new_homes/1.json
   def update
-    @new_home = NewHome.find(params[:id])
-
     respond_to do |format|
       if @new_home.update(new_home_params)
         format.html { redirect_to new_home_community_new_homes_path(@new_home_community), notice: 'New home was successfully updated.' }
@@ -83,16 +79,25 @@ class NewHomesController < ApplicationController
   # DELETE /new_homes/1
   # DELETE /new_homes/1.json
   def destroy
-    @new_home = NewHome.find(params[:id])
     @new_home.destroy
 
     respond_to do |format|
-      format.html { redirect_to new_homes_url }
+      format.html { redirect_to new_home_community_new_homes_path(@new_home_community) }
       format.json { head :no_content }
     end
   end
 
   private
+
+  # The addresses have names in them, and CanCan only finds records by their number.
+  def load_new_home_community
+    @new_home_community = NewHomeCommunity.friendly.find(params[:new_home_community_id])
+    @location = @new_home_community.location
+  end
+
+  def load_new_home
+    @new_home = @new_home_community.new_homes.friendly.find(params[:id])
+  end
 
   def new_home_params
     params.require(:new_home).permit(:address, :address_suite, :association_fee, :association_fee_period, :bathroom_comment,

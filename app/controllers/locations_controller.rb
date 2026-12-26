@@ -73,7 +73,7 @@ class LocationsController < ApplicationController
     end
 
     @vertical_market = @location.vertical_market_categories.first.vertical_market if @location.vertical_market_categories.size > 0
-    if [164, 174].include?(@vertical_market.id)
+    if [164, 174].include?(@vertical_market&.id)
       names = @vertical_market.id === 164 ? 'Provincial Updates' : 'Federal Updates'
       @categories_news = Category.where(name: names)
     end
@@ -85,7 +85,7 @@ class LocationsController < ApplicationController
     add_breadcrumb @location.neighborhood.name if @location.neighborhood
     add_breadcrumb @location.sub_neighborhood.name if @location.sub_neighborhood
 
-    @vertical_market.ancestors.each do |ancestor|
+    @vertical_market&.ancestors&.each do |ancestor|
       add_breadcrumb ancestor.name, "#{@base_path}guide/#{ancestor.slug}"
     end
 
@@ -143,7 +143,7 @@ class LocationsController < ApplicationController
     end
 
     @vertical_market = @location.vertical_market_categories.first.vertical_market if @location.vertical_market_categories.size > 0
-    if [164, 174].include?(@vertical_market.id)
+    if [164, 174].include?(@vertical_market&.id)
       names = @vertical_market.id === 164 ? 'Provincial Updates' : 'Federal Updates'
       @categories_news = Category.where(name: names)
     end
@@ -155,7 +155,7 @@ class LocationsController < ApplicationController
     add_breadcrumb @location.neighborhood.name if @location.neighborhood
     add_breadcrumb @location.sub_neighborhood.name if @location.sub_neighborhood
 
-    @vertical_market.ancestors.each do |ancestor|
+    @vertical_market&.ancestors&.each do |ancestor|
       add_breadcrumb ancestor.name, "#{@base_path}guide/#{ancestor.slug}"
     end
 
@@ -464,22 +464,15 @@ class LocationsController < ApplicationController
   end
 
   def import
-    @location = ImportRequest.new kind: "businesses"
+    @import_request = ImportRequest.new kind: "businesses"
   end
 
   def do_import
-    request = ImportRequest.new params[:import_request]
+    @import_request = ImportRequest.new(params[:import_request] || {})
+    return render action: :import unless @import_request.valid?
 
-    unless request.valid?
-      @location = request
-      return render action: :import
-    end
-
-    @response = ImportService.new(request).import!
-    if !@response.success?
-      @location = request
-      render action: "import"
-    end
+    @response = ImportService.new(@import_request).import!
+    render action: :import unless @response.success?
   end
 
   def export

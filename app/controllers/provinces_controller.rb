@@ -1,11 +1,10 @@
 class ProvincesController < ApplicationController
-  load_and_authorize_resource
-  layout "admin"
+  load_and_authorize_resource find_by: :slug
 
-  # GET /state_or_provinces
-  # GET /state_or_provinces.json
+  # GET /provinces
+  # GET /provinces.json
   def index
-    @provinces = StateOrProvince.all
+    @provinces = Province.all
 
     respond_to do |format|
       format.html
@@ -13,21 +12,19 @@ class ProvincesController < ApplicationController
     end
   end
 
-  # GET /state_or_provinces/1
-  # GET /state_or_provinces/1.json
+  # GET /provinces/1
+  # GET /provinces/1.json
   def show
-    @province = StateOrProvince.find(params[:id])
-
     respond_to do |format|
       format.html
       format.json { render json: @province }
     end
   end
 
-  # GET /state_or_provinces/new
-  # GET /state_or_provinces/new.json
+  # GET /provinces/new
+  # GET /provinces/new.json
   def new
-    @province = StateOrProvince.new
+    @province = Province.new
 
     respond_to do |format|
       format.html 
@@ -35,15 +32,14 @@ class ProvincesController < ApplicationController
     end
   end
 
-  # GET /state_or_provinces/1/edit
+  # GET /provinces/1/edit
   def edit
-    @province = StateOrProvince.find(params[:id])
   end
 
-  # POST /state_or_provinces
-  # POST /state_or_provinces.json
+  # POST /provinces
+  # POST /provinces.json
   def create
-    @province = StateOrProvince.new(province_params)
+    @province = Province.new(province_params)
 
     respond_to do |format|
       if @province.save
@@ -56,11 +52,9 @@ class ProvincesController < ApplicationController
     end
   end
 
-  # PUT /state_or_provinces/1
-  # PUT /state_or_provinces/1.json
+  # PUT /provinces/1
+  # PUT /provinces/1.json
   def update
-    @province = StateOrProvince.find(params[:id])
-
     respond_to do |format|
       if @province.update(province_params)
         format.html { redirect_to @province, notice: 'State or province was successfully updated.' }
@@ -72,14 +66,13 @@ class ProvincesController < ApplicationController
     end
   end
 
-  # DELETE /state_or_provinces/1
-  # DELETE /state_or_provinces/1.json
+  # DELETE /provinces/1
+  # DELETE /provinces/1.json
   def destroy
-    @province = StateOrProvince.find(params[:id])
     @province.destroy
 
     respond_to do |format|
-      format.html { redirect_to state_or_provinces_url }
+      format.html { redirect_to provinces_url, alert: @province.errors.full_messages.to_sentence.presence }
       format.json { head :no_content }
     end
   end
@@ -87,6 +80,6 @@ class ProvincesController < ApplicationController
   private
 
   def province_params
-    params.require(:province).permit(:name, :abbr, :country_code, :country_name, :province_code)
+    params.require(:province).permit(:name, :abbr, :country_id, :country_code, :country_name, :province_code)
   end
 end

@@ -1,5 +1,5 @@
 class RegionsController < ApplicationController
-  load_and_authorize_resource
+  load_and_authorize_resource find_by: :slug
   
   # GET /regions
   # GET /regions.json
@@ -15,8 +15,6 @@ class RegionsController < ApplicationController
   # GET /regions/1
   # GET /regions/1.json
   def show
-    @region = Region.find_by_subdomain(request.subdomain)
-
     respond_to do |format|
       format.html
       format.json { render json: @region }
@@ -43,13 +41,12 @@ class RegionsController < ApplicationController
 
   # GET /regions/1/edit
   def edit
-    @region = Region.find(params[:id])
   end
 
   # POST /regions
   # POST /regions.json
   def create
-    @region = Region.new(params[:region])
+    @region = Region.new(region_params)
 
     respond_to do |format|
       if @region.save
@@ -65,10 +62,8 @@ class RegionsController < ApplicationController
   # PUT /regions/1
   # PUT /regions/1.json
   def update
-    @region = Region.find(params[:id])
-
     respond_to do |format|
-      if @region.update(params[:region])
+      if @region.update(region_params)
         format.html { redirect_to @region, notice: 'Region was successfully updated.' }
         format.json { head :no_content }
       else
@@ -81,11 +76,10 @@ class RegionsController < ApplicationController
   # DELETE /regions/1
   # DELETE /regions/1.json
   def destroy
-    @region = Region.find(params[:id])
     @region.destroy
 
     respond_to do |format|
-      format.html { redirect_to regions_url }
+      format.html { redirect_to regions_url, alert: @region.errors.full_messages.to_sentence.presence }
       format.json { head :no_content }
     end
   end

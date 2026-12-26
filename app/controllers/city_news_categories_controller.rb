@@ -17,7 +17,7 @@ class CityNewsCategoriesController < ApplicationController
     # @city_news_category = CityNewsCategory.find(params[:id])
 
     add_breadcrumb '<i class="icon-home"></i> Home'.html_safe, root_path
-    add_breadcrumb 'City News', city_news_guide_path
+    add_breadcrumb 'City News', city_guide_path('vancouver', 'news')
     add_breadcrumb @city_news_category.name
 
     respond_to do |format|

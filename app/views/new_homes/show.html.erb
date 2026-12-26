@@ -3,7 +3,7 @@
     <div class="row-fluid">
       <div class="span12">
 
-        <%= image_tag @new_home.cover_photo.url %>
+        <%= image_tag @new_home.cover_photo.url if @new_home.cover_photo.present? %>
       </div>
      
     </div>
@@ -11,7 +11,7 @@
 
       <div class="span3">
         <div class="thumbnail logo" style="margin-top: 10px;">
-          <%= image_tag @new_home.new_home_community.location.logo.url %>
+          <%= image_tag @location.logo.url if @location.logo.present? %>
         </div>
       </div>
 
@@ -21,7 +21,7 @@
         
         <div class="address-line">
           <div style="margin-bottom: 10px;">
-             <%= "#{@new_home.address} &middot;".html_safe %> <%= "#{@new_home.address_suite} &middot;".html_safe if @new_home.address_suite.present? %> <%= "#{@new_home.city.name} #{@new_home&.province&.abbr}, #{@new_home.postal_code}" %>
+             <%= @new_home.address %> &middot; <%= "#{@new_home.address_suite} ·" if @new_home.address_suite.present? %> <%= "#{@new_home.city&.name} #{@new_home.province&.abbr}, #{@new_home.postal_code}" %>
           </div>
           <div>
             <% if @new_home.year_built %>
@@ -33,9 +33,9 @@
             <%= @new_home.style %> &middot; 
             <%= "#{pluralize(@new_home.bedrooms, 'Bedroom')}" %> &middot; <%= "#{pluralize(@new_home.bathrooms, 'Bathroom')}" %> &middot; <%= @new_home.living_area %> Sq Ft &middot;  
           
-            <%= link_to("More Info", @new_home.detail_view_url, target: :_blank) if @new_home.detail_view_url.present? %>
-            <%= " &middot; ".html_safe if @new_home.detail_view_url.present?  %>
-            <%= link_to("Virtual Tour", @new_home.virtual_tour_url, target: :_blank) if @new_home.virtual_tour_url.present? %>
+            <%= link_to("More Info", @new_home.detail_view_url, target: :_blank) if @new_home.detail_view_url.to_s.match?(%r{\Ahttps?://}i) %>
+            <%= " &middot; ".html_safe if @new_home.detail_view_url.to_s.match?(%r{\Ahttps?://}i)  %>
+            <%= link_to("Virtual Tour", @new_home.virtual_tour_url, target: :_blank) if @new_home.virtual_tour_url.to_s.match?(%r{\Ahttps?://}i) %>
           </div>
           <div>
             <% if @new_home.association_fee.present? %>
@@ -60,14 +60,14 @@
     <div class="row-fluid">
       <div class="span12">
         <h4>Comments</h4>
-        <%= @new_home.description.html_safe %>
+        <%= description_html(@new_home.description) %>
       </div>
     </div>
     <% if @new_home.bedroom_comment.present? %>
     <div class="row-fluid">
       <div class="span12">
         <h4>Bedroom Comments</h4>
-        <%= @new_home.bedroom_comment.html_safe %>
+        <%= description_html(@new_home.bedroom_comment) %>
       </div>
     </div>
     <% end -%>
@@ -75,7 +75,7 @@
     <div class="row-fluid">
       <div class="span12">
         <h4>Bathroom Comments</h4>
-        <%= @new_home.bathroom_comment.html_safe %>
+        <%= description_html(@new_home.bathroom_comment) %>
       </div>
     </div>
     <% end -%>
@@ -99,6 +99,6 @@
 
     <% ## TODO Limit the number of locations returned  %>
 
-    Window.profile_marker = <%#raw @new_home.geo_location.to_json() %>
+    Window.profile_marker = <%= raw @new_home.geo_location.to_json() %>
 <% end %>
 

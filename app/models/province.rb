@@ -2,8 +2,8 @@ class Province < ApplicationRecord
   extend FriendlyId
   friendly_id :name, use: [:slugged, :history]
 
-  has_many :regions
-  has_many :municipalities
+  has_many :regions, dependent: :restrict_with_error
+  has_many :municipalities, dependent: :restrict_with_error
   belongs_to :country
 
   has_many :cities, foreign_key: "pruid"

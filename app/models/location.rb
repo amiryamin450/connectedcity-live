@@ -147,8 +147,9 @@ class Location < ApplicationRecord
     end
   end
 
+  # Only the parts it has: some businesses have no city, province or postal code.
   def short_address
-    "#{address}, #{city.name}, #{province.abbr} #{postal_code}"
+    [address, city&.name, province&.abbr, postal_code].map { |part| part.to_s.squish }.compact_blank.join(', ')
   end
 
   def geo_location
@@ -195,6 +196,14 @@ class Location < ApplicationRecord
     integer :neighborhood_id
     integer :sub_neighborhood_id
     integer :municipality_id
+  end
+
+  # The address of its area: the links to that area's channels start with it. Where a business has no city, district or
+  # neighbourhood, it stops at the area above it.
+  def area_path
+    places = [city, district, neighborhood, sub_neighborhood].map { |place| place&.slug }.take_while(&:present?)
+    places = ['metro', municipality.slug] if places.empty? && municipality
+    places.map { |slug| "/#{slug}" }.join
   end
 
   def full_address

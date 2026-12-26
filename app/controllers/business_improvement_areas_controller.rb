@@ -19,7 +19,9 @@ class BusinessImprovementAreasController < ApplicationController
   # GET /business_improvement_areas/1
   # GET /business_improvement_areas/1.json
   def show
-    @neighborhood = Neighborhood.find_by_slug(params[:id])
+    @neighborhood = @business_improvement_area.neighborhood
+    # Gastown, Yaletown, Coal Harbour and Granville Island are now part of another neighbourhood, with a page of their own.
+    return redirect_to_neighborhood(@neighborhood.slug) if @neighborhood.neighborhood_id
 
     if @neighborhood.present?
       @district = @neighborhood.district
@@ -138,5 +140,7 @@ class BusinessImprovementAreasController < ApplicationController
 
   def find_business_improvement_areas
     @business_improvement_area = BusinessImprovementArea.friendly.find(params[:id])
+  rescue ActiveRecord::RecordNotFound
+    redirect_to_neighborhood(params[:id])
   end
 end

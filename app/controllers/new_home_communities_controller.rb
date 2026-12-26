@@ -1,16 +1,13 @@
 class NewHomeCommunitiesController < ApplicationController
-  before_action do
-    @new_home_community = NewHomeCommunity.find(params[:new_home_community_id]) if params[:new_home_community_id]
-  end
+  before_action :load_location
+  before_action :load_new_home_community, except: [:index, :new, :create]
+  load_and_authorize_resource :new_home_community, through: [:location], except: :index
 
-  load_resource :location
-  load_and_authorize_resource :new_home_community, through: [:location]
-
-  # GET /new_home_communities
-  # GET /new_home_communities.json
-
+  # GET /new_home_communities, all of them, and /business/<name>/new_home_communities, those of a business
   def index
-    @new_home_communities = @location.new_home_communities
+    authorize! :index, NewHomeCommunity
+    communities = @location ? @location.new_home_communities : NewHomeCommunity.all
+    @new_home_communities = communities.includes(:city, :province, :district, :location).order(:name)
 
     respond_to do |format|
       format.html
@@ -40,8 +37,7 @@ class NewHomeCommunitiesController < ApplicationController
   # GET /new_home_communities/new.json
   def new
     @new_home_community = @location.new_home_communities.new
-    @new_home_community_styles = NewHomeCommunity::STYLES
-    
+
     respond_to do |format|
       format.html 
       format.json { render json: @new_home_community }
@@ -50,9 +46,6 @@ class NewHomeCommunitiesController < ApplicationController
 
   # GET /new_home_communities/1/edit
   def edit
-    @new_home_community = NewHomeCommunity.find(params[:id])
-    @new_home_community_styles = NewHomeCommunity::STYLES
-    @selected_new_home_community_styles = @new_home_community.style
   end
 
   # POST /new_home_communities
@@ -74,8 +67,6 @@ class NewHomeCommunitiesController < ApplicationController
   # PUT /new_home_communities/1
   # PUT /new_home_communities/1.json
   def update
-    @new_home_community = NewHomeCommunity.find(params[:id])
-
     respond_to do |format|
       if @new_home_community.update(new_home_community_params)
         format.html { redirect_to [@location, @new_home_community], notice: 'New home community was successfully updated.' }
@@ -90,23 +81,29 @@ class NewHomeCommunitiesController < ApplicationController
   # DELETE /new_home_communities/1
   # DELETE /new_home_communities/1.json
   def destroy
-    @new_home_community = NewHomeCommunity.find(params[:id])
     @new_home_community.destroy
 
     respond_to do |format|
-      format.html { redirect_to new_home_communities_url }
+      format.html { redirect_to location_new_home_communities_path(@location) }
       format.json { head :no_content }
     end
   end
 
   def destroy_status_update
-    @status_update = StatusUpdate.find(params[:id])
-    @status_update.destroy
-
-    redirect_back
+    @new_home_community.status_updates.find(params[:id]).destroy
+    redirect_to [@location, @new_home_community]
   end
 
   private
+
+  # The addresses have names in them, and CanCan only finds records by their number.
+  def load_location
+    @location = Location.friendly.find(params[:location_id]) if params[:location_id]
+  end
+
+  def load_new_home_community
+    @new_home_community = @location.new_home_communities.friendly.find(params[:new_home_community_id] || params[:id]) if @location
+  end
 
   def new_home_community_params
     params.require(:new_home_community).permit(:city_id, :description, :highlights, :name,

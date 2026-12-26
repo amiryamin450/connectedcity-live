@@ -4,7 +4,7 @@ class Country < ApplicationRecord
   
   default_scope { where(country_code: 'CA') }
 
-  has_many :provinces
+  has_many :provinces, dependent: :restrict_with_error
   has_many :locations
 
   validates_presence_of :country_code, :name

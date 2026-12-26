@@ -6,7 +6,7 @@ meta title: "#{@neighborhood.try(:name) || @district.try(:name) || @city.try(:na
 
 %>
 
-<h1>Classifieds - <%= @city_news_category.name %> </h1>
+<h1>City News - <%= @city_news_category.name %> </h1>
 
 <% if @city_news_category.city_news_articles.size > 0 %>
 <div class="row-fluid classified-category">

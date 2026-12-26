@@ -118,10 +118,6 @@ Connectbook::Application.routes.draw do
       resources :managers, only: [:new, :create, :destroy]
       resources :messages, only: [:new, :create]
 
-      resources :real_estate_listings, path: 'listings', except: [:show] do
-        resources :real_estate_listings_images, only: [:destroy]
-      end
-
       member do
         get 'claim', action: :claim, as: :claim
         put 'claim', action: :claim_process
@@ -382,6 +378,11 @@ Connectbook::Application.routes.draw do
 
   resources 'contacts', only: [:new, :create]
 
+  # The channels had "guide" in their address until April 2024. Search engines still visit those (about 100 a day).
+  get 'guide/*channel', to: redirect('/channel/%{channel}')
+  # Only for the names of areas: with anything allowed, /%2Fexample.com/guide/x would lead to another website.
+  get '*area/guide/*channel', to: redirect('/%{area}/channel/%{channel}'), constraints: { area: %r{[\w-]+(?:/[\w-]+)*} }
+
   get '/metro/:municipality_slug/channel/:market/:sub_market' => 'vertical_markets#guide', as: :municipality_sub_market_guide
   get '/metro/:municipality_slug/channel/:market' => 'vertical_markets#guide', as: :municipality_guide
 
@@ -418,7 +419,7 @@ Connectbook::Application.routes.draw do
 
   get 'employment-opportunities' => 'employment_listings#guide', as: :employment_opportunity
   get 'classifieds' => 'classified_listings#guide', as: :classifieds
-  get 'neighbourhoods/:business_improment_area_id/category/:id' => 'vertical_market_categories#show', as: :business_improvement_area_vertical_market_category
+  get 'neighbourhoods/:business_improment_area_id/category/:id', to: redirect('/category/%{id}') # an old address
 
   get 'category/auto_makes/:make' => 'vertical_market_categories#show_auto_listing_makers', as: :auto_make_show
   get '/metro/:municipality_slug/category/:id' => 'vertical_market_categories#show', as: :municipality_category_show

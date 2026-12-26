@@ -15,38 +15,15 @@ class CityNewsArticlesController < ApplicationController
     end
   end
 
+  # Since 2022 the news of an area is a channel, Civic News. Its old addresses lead there.
   def guide
-    # determine_area
-    # if @area.present?
-    #   @city_news_categories = CityNewsCategory.includes(:city_news_articles).where("city_news_articles.#{@area.class.name.downcase}_id = ?", @area.id).all
-    # else
-    #   @city_news_categories = CityNewsCategory.includes(:city_news_articles).all
-    # end
-    # districts
-    # category_news
-    # user_signed_in? ? @favorites = current_user.favorites.all : @favorites = []
-    # results = VerticalMarket.order(:name).at_depth 0
-    # @vertical_market_news = VerticalMarket.find_by_slug('civic-news')
-    # @vertical_markets_all = results.reject{|i| ['civic-news', 'employment-opportunities', 'classifieds'].include?(i.slug)}
+    district = District.find_by_slug!(params[:district_route] || params[:district_id])
+    neighborhood = district.neighborhoods.find_by_slug!(params[:neighborhood_route]) if params[:neighborhood_route]
+    raise ActiveRecord::RecordNotFound unless district.city
 
-    # media = []
-    # events_temp = []
-    # news_temp = []
-    # status_updates_temp = []
-    # locations_manicipality.each do |i|
-    #   media << i.media_attachments if i.media_attachments.size > 0
-    #   events_temp << i.events if i.events.size > 0
-    #   news_temp << i.news_articles if i.news_articles.size > 0
-    #   status_updates_temp << i.status_updates if i.status_updates.size > 0
-    # end
-    # @media_attachments = media.flatten.sort_by(&:created_at).reverse
-    # @events = events_temp.flatten.sort_by(&:created_at).reverse
-    # @news_articles = news_temp.flatten.sort_by(&:created_at).reverse
-    # @status_updates = status_updates_temp.flatten.sort_by(&:created_at).reverse
-
-    # render layout: "application_v_2"
+    area = [district.city, district, neighborhood].compact.map(&:slug).join('/')
+    redirect_to "/#{area}/channel/news", status: :moved_permanently
   end
-
 
   def get_districts
     if params[:city_slug].present?
@@ -183,7 +160,7 @@ class CityNewsArticlesController < ApplicationController
     # @city_news_article = CityNewsArticle.find(params[:id])
 
     add_breadcrumb '<i class="icon-home"></i> Home'.html_safe, root_path
-    add_breadcrumb 'City News', city_news_guide_path
+    add_breadcrumb 'City News', city_guide_path('vancouver', 'news')
     add_breadcrumb @city_news_article.city_news_category.name, city_news_category_path(@city_news_article.city_news_category)
     add_breadcrumb @city_news_article.title
 

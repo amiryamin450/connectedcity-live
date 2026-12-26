@@ -1,7 +1,6 @@
 class RentalUnitsController < ApplicationController
-  load_and_authorize_resource :location
-  load_and_authorize_resource :rental_property
-  load_and_authorize_resource :rental_unit
+  before_action :load_rental_property
+  load_and_authorize_resource :rental_unit, through: [:rental_property]
 
   # GET /rental_units
   # GET /rental_units.json
@@ -50,7 +49,6 @@ class RentalUnitsController < ApplicationController
 
   # GET /rental_units/1/edit
   def edit
-    @rental_unit = RentalUnit.find(params[:id])
   end
 
   # POST /rental_units
@@ -72,8 +70,6 @@ class RentalUnitsController < ApplicationController
   # PUT /rental_units/1
   # PUT /rental_units/1.json
   def update
-    @rental_unit = RentalUnit.find(params[:id])
-
     respond_to do |format|
       if @rental_unit.update(rental_unit_params)
         format.html { redirect_to [@location, @rental_property, @rental_unit], notice: 'Rental unit was successfully updated.' }
@@ -88,16 +84,21 @@ class RentalUnitsController < ApplicationController
   # DELETE /rental_units/1
   # DELETE /rental_units/1.json
   def destroy
-    @rental_unit = RentalUnit.find(params[:id])
     @rental_unit.destroy
 
     respond_to do |format|
-      format.html { redirect_to rental_units_url }
+      format.html { redirect_to location_rental_property_rental_units_path(@location, @rental_property) }
       format.json { head :no_content }
     end
   end
 
   private
+
+  # The addresses have names in them, and CanCan only finds records by their number.
+  def load_rental_property
+    @location = Location.friendly.find(params[:location_id])
+    @rental_property = @location.rental_properties.friendly.find(params[:rental_property_id])
+  end
 
   def rental_unit_params
     params.require(:rental_unit).permit(:availability, :bathrooms, :bedrooms, :date_available, :description,

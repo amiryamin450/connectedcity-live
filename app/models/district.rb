@@ -29,6 +29,6 @@ class District < ApplicationRecord
   end
 
   def access_link
-    "#{city.access_link}/#{slug}"
+    "#{city.access_link}/#{slug}" if city && slug.present?
   end
 end

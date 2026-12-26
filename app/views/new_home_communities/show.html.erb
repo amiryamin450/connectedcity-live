@@ -2,11 +2,7 @@
   <div class="pad10 holder clearfix">
     <div class="row-fluid">
       <div class="span12">
-        <% if @new_home_community.cover_photo %>
-        <%= image_tag @new_home_community.cover_photo.url %>
-        <% else %>
-        <%= image_tag "http://placehold.it/1280x400" %>
-        <% end -%>
+        <%= image_tag @new_home_community.cover_photo.url if @new_home_community.cover_photo.present? %>
       </div>
 
     </div>
@@ -14,7 +10,7 @@
 
       <div class="span3">
         <div class=" logo" style="margin-top: 10px;">
-          <%= image_tag @location.logo.url %>
+          <%= image_tag @location.logo.url if @location.logo.present? %>
           
         </div>
       </div>
@@ -25,7 +21,7 @@
         
         <div class="address-line">
           <div style="margin-bottom: 10px;">
-            <%= "#{@new_home_community.address} &middot; #{@new_home_community.city.name}, #{@new_home_community.province.abbr} #{@new_home_community.postal_code}".html_safe %>
+            <%= @new_home_community.address %> &middot; <%= "#{@new_home_community.city&.name}, #{@new_home_community.province&.abbr} #{@new_home_community.postal_code}" %>
           </div>
 
         </div>
@@ -56,7 +52,7 @@
   <div class="row-fluid">
     <div class="span12">
       <h4>Description</h4>
-      <%= @new_home_community.description.html_safe %>
+      <%= description_html(@new_home_community.description) %>
     </div>
   </div>
   <div class="well" style="margin-top: 10px;">
@@ -101,11 +97,13 @@
 
       <% @new_home_community.status_updates.each do |s| %>
       <article class="teaser">
-        <div style="float:right">
-            <button type="button" class="close">
-                <%= link_to '×', [s.statusable.location, s.statusable, s], method: :delete, data: { confirm: 'Are you sure?' }, class: 'delete' %>
-            </button>
-        </div>
+        <% if can? :update, @new_home_community %>
+          <div style="float:right">
+              <button type="button" class="close">
+                  <%= link_to '×', [s.statusable.location, s.statusable, s], method: :delete, data: { confirm: 'Are you sure?' }, class: 'delete' %>
+              </button>
+          </div>
+        <% end %>
         <div class="article-content"><%= truncate(rich_text_plain(s.content), length: 200, separator: ' ') %></div>
         <div class="article-published"><%= "#{time_ago_in_words(s.created_at)} ago" %></div>
       </article>

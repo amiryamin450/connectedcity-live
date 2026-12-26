@@ -87,9 +87,11 @@ class VerticalMarket < ApplicationRecord
     status_updates = status_updates.order("`status_updates`.`created_at` DESC").limit(200) if status_updates.exists?
 
     if [17, 18, 19, 20].include? self.id
+      # A market update knows its city, not its metro area.
+      area = municipality.present? ? { city_id: municipality.city_ids } : location_params(nil, city, district, neighborhood)
       status_updates += StatusUpdate
                           .where(statusable_type: ["RealEstateListing", "NewHomeCommunity", "RentalProperty"], vertical_markets: self.subtree_ids)
-                          .where(location_params(municipality, city, district, neighborhood))
+                          .where(area)
                           .order("`status_updates`.`created_at` DESC")
                           .limit(10)
 

@@ -19,7 +19,7 @@ metamagic title: "#{guide}".strip,
   # neighborhoods = @facets['neighborhoods']
   # brands = @facets['brands']
   markers = []
-  locations = @vertical_market_category.get_locations_paged(@municipality, @city, @district, @neighborhood, @sub_neighborhood, params[:page], @bia).ransack(name_or_website_url_or_content_cont: params[:search]).result
+  locations = @vertical_market_category.get_locations_paged(@municipality, @city, @district, @neighborhood, @sub_neighborhood, params[:page]).ransack(name_or_website_url_or_content_cont: params[:search]).result
   markers |= locations
   # has_filters = (request.parameters[:category].present? or request.parameters[:neighborhood].present? or request.parameters[:brand].present?) ? true : false
 %>
@@ -80,7 +80,7 @@ metamagic title: "#{guide}".strip,
       <% elsif @municipality %>
         <li class="breadcrumb-item"><a href="<%= municipality_guide_path(@municipality&.slug,  @vertical_market.slug)%>" style="margin-left: 10px;"><%= @vertical_market.name%></a></li>
       <%else%>
-        <li class="breadcrumb-item"><a href=<%="#"%> style="margin-left: 10px;"><%=ancestor.name%></a></li>
+        <li class="breadcrumb-item"><a href=<%="#"%> style="margin-left: 10px;"><%= @vertical_market.name%></a></li>
       <% end %>
     <% end %>
   </ol>

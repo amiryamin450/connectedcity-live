@@ -2,9 +2,9 @@ class NewHomeCommunity < ApplicationRecord
 
   belongs_to :city
   belongs_to :province
-  belongs_to :neighborhood
+  belongs_to :neighborhood, optional: true
   belongs_to :location
-  belongs_to :district
+  belongs_to :district, optional: true
 
   has_many :new_homes
   has_many :status_updates, as: :statusable, dependent: :destroy
@@ -23,6 +23,8 @@ class NewHomeCommunity < ApplicationRecord
   has_attached_file :logo, :styles => { :thumb => "70x55", :list => "168x80", :bia_display => "250x100"},
   :url => "/system/new_home_communities/logo/:id/:style/:basename.:extension",
   :path => ":rails_root/public/system/new_home_communities/logo/:id/:style/:basename.:extension"
+
+  validates_attachment_content_type :cover_photo, :logo, content_type: %w[image/jpeg image/png image/gif image/webp image/bmp], message: 'must be a picture (JPG, PNG, GIF or WebP)'
 
   STYLES = %w(Condominiums Houses Townhomes)
 

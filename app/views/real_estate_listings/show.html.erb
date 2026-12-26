@@ -2,7 +2,7 @@
   <div class="pad10 holder clearfix">
     <div class="row-fluid">
       <div class="span12">
-        <%= image_tag @real_estate_listing.main_image.url %>
+        <%= image_tag @real_estate_listing.main_image.url if @real_estate_listing.main_image.present? %>
       </div>
 
     </div>
@@ -10,7 +10,7 @@
 
       <div class="span3">
         <div class="thumbnail logo" style="margin-top: 10px;">
-          <%= image_tag @real_estate_listing.location.logo.url %>
+          <%= image_tag @location.logo.url if @location.logo.present? %>
         </div>
       </div>
 
@@ -20,7 +20,7 @@
         
         <div class="address-line">
           <div style="margin-bottom: 10px;">
-           <%= "#{@real_estate_listing.address} &middot;".html_safe if @real_estate_listing.address_visible %> <%= "#{@real_estate_listing.address_suite} &middot;".html_safe if @real_estate_listing.address_suite.present? %> <%= "#{@real_estate_listing.city.name} #{@real_estate_listing&.province&.abbr}, #{@real_estate_listing.postal_code}" %>
+           <%= "#{@real_estate_listing.address} ·" if @real_estate_listing.address_visible %> <%= "#{@real_estate_listing.address_suite} ·" if @real_estate_listing.address_suite.present? %> <%= "#{@real_estate_listing.city&.name} #{@real_estate_listing.province&.abbr}, #{@real_estate_listing.postal_code}" %>
          </div>
          <div>
           <% if @real_estate_listing.year_built %>
@@ -32,9 +32,9 @@
           <%= @real_estate_listing.style %> &middot; 
           <%= "#{pluralize(@real_estate_listing.bedrooms, 'Bedroom')}" %> &middot; <%= "#{pluralize(@real_estate_listing.bathrooms, 'Bathroom')}" %> &middot; <%= @real_estate_listing.living_area %> Sq Ft &middot;  
           
-          <%= link_to("More Info", @real_estate_listing.detail_view_url, target: :_blank) if @real_estate_listing.detail_view_url.present? %>
-          <%= " &middot; ".html_safe if @real_estate_listing.detail_view_url.present?  %>
-          <%= link_to("Virtual Tour", @real_estate_listing.virtual_tour_url, target: :_blank) if @real_estate_listing.virtual_tour_url.present? %>
+          <%= link_to("More Info", @real_estate_listing.detail_view_url, target: :_blank) if @real_estate_listing.detail_view_url.to_s.match?(%r{\Ahttps?://}i) %>
+          <%= " &middot; ".html_safe if @real_estate_listing.detail_view_url.to_s.match?(%r{\Ahttps?://}i)  %>
+          <%= link_to("Virtual Tour", @real_estate_listing.virtual_tour_url, target: :_blank) if @real_estate_listing.virtual_tour_url.to_s.match?(%r{\Ahttps?://}i) %>
         </div>
         <div>
           <% if @real_estate_listing.association_fee.present? %>
@@ -59,14 +59,14 @@
   <div class="row-fluid">
     <div class="span12">
       <h4>Comments</h4>
-      <%= @real_estate_listing.description.html_safe %>
+      <%= description_html(@real_estate_listing.description) %>
     </div>
   </div>
   <% if @real_estate_listing.bedroom_comment.present? %>
   <div class="row-fluid">
     <div class="span12">
       <h4>Bedroom Comments</h4>
-      <%= @real_estate_listing.bedroom_comment.html_safe %>
+      <%= description_html(@real_estate_listing.bedroom_comment) %>
     </div>
   </div>
   <% end -%>
@@ -74,7 +74,7 @@
   <div class="row-fluid">
     <div class="span12">
       <h4>Bathroom Comments</h4>
-      <%= @real_estate_listing.bathroom_comment.html_safe %>
+      <%= description_html(@real_estate_listing.bathroom_comment) %>
     </div>
   </div>
   <% end -%>
@@ -97,7 +97,7 @@
   <div class="row-fluid">
     <div class="span12">
       <h4>Garage Comments</h4>
-      <%= @real_estate_listing.garage_comment.html_safe %>
+      <%= description_html(@real_estate_listing.garage_comment) %>
     </div>
   </div>
   <% end -%>
@@ -114,7 +114,7 @@
 
      <div class="pad10 holder">
        <h4>Property Images</h4>
-       <% @real_estate_listing.real_estate_listing_images.in_groups_of(4) do |group| %>
+       <% @real_estate_listing.real_estate_listing_images.in_groups_of(4, false) do |group| %>
           <div class="row-fluid">
             <% group.each do |item| %>
             <div class="span3"><%= image_tag item.image.url :display %></div>

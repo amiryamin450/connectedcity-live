@@ -4,8 +4,8 @@
   <div class="form-inputs">
     <%= f.input :name %>
     <%= f.input :style do %>
-      <select id="rental_unit_style", name="rental_property[style]">
-        <%= options_for_select(@rental_property_styles, @selected_rental_property_styles) %>
+      <select id="rental_property_style" class="form-select" name="rental_property[style]">
+        <%= options_for_select(RentalProperty::STYLES, @rental_property.style) %>
       </select>
     <% end %>
     <%= f.input :tag_line %>

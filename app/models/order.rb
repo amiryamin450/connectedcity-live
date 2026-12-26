@@ -23,6 +23,11 @@ class Order < ApplicationRecord
     self.number = Order.maximum(:number).to_i + 1
   end
 
+  # The business can have been deleted since the order.
+  def seller_name
+    seller&.name || 'This business is no longer on Connected City'
+  end
+
   def display_number
     number.to_s.rjust(DEFAULT_NUMBER_LENGTH, '0')
   end

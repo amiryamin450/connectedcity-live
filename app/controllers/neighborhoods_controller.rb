@@ -39,9 +39,11 @@ class NeighborhoodsController < ApplicationController
 
   def neighborhood_page
     @district = District.find_by_slug(params[:district_slug])
+    @neighborhood = @district&.neighborhoods&.find { |nbh| nbh.slug == params[:neighborhood_slug] }
+    return redirect_to_neighborhood(params[:neighborhood_slug]) unless @neighborhood
+
     if (@district.present?)
       @neighbourhoods = @district.neighborhoods
-      @neighborhood = @neighbourhoods.find { |nbh| nbh.slug == params[:neighborhood_slug] }
       @documents = LandingSlide.for(key_neighborhood_prismic)
       @city = @district.city
       @municipality = @city.municipality
@@ -85,6 +87,8 @@ class NeighborhoodsController < ApplicationController
 
   def sub_neighborhood_page
     @neighborhood = Neighborhood.find_by_slug(params[:neighborhood_slug])
+    @sub_neighborhood = @neighborhood&.sub_neighborhoods&.find { |sub| sub.slug == params[:sub_neighborhood_slug] }
+    return redirect_to_neighborhood(params[:sub_neighborhood_slug]) unless @sub_neighborhood && @neighborhood.district
 
     if (@neighborhood.present?)
       @documents = LandingSlide.for(key_sub_neighborhood_prismic)
@@ -95,7 +99,6 @@ class NeighborhoodsController < ApplicationController
       @cities = @city.municipality.cities
       @districts = @city.districts
       @sub_neighborhoods = Neighborhood.where(neighborhood_id: @neighborhood.nid)
-      @sub_neighborhood = @sub_neighborhoods.find{|sub| sub.slug == params[:sub_neighborhood_slug]}
 
       @status_updates = @sub_neighborhood.status_updates.where(statusable_type: 'Location')
       @news = @sub_neighborhood.news_articles.where(newsable_type: "Location")

@@ -358,7 +358,8 @@
             }
           }
 
-          $('.items').slick({
+          // The slider's script comes with the pages that have one.
+          if ($.fn.slick) $('.items').slick({
             infinite: true,
             lazyLoad: 'ondemand',
             slidesToShow: 6,

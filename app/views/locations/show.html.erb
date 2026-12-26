@@ -15,13 +15,13 @@
       <li class="breadcrumb-item"><a href="<%=root_path%>">Home</a></li>
       <% if @location.municipality %>
         <% region = @location.municipality.region %>
-        <% url = "/#{@location.province.slug}/#{region.slug}/#{@location.municipality.slug}" %>
+        <% url = "/#{region.province.slug}/#{region.slug}/#{@location.municipality.slug}" %>
         <li class="breadcrumb-item"><a href="<%= url %>"><%= @location.municipality.name%></a></li>
       <% end %>
       <% if @location.city %>
         <% municipality = @location.city.municipality %>
         <% region = municipality.region %>
-        <% url = "/#{@location.province.slug}/#{region.slug}/#{municipality.slug}/#{@location.city.slug}" %>
+        <% url = "/#{region.province.slug}/#{region.slug}/#{municipality.slug}/#{@location.city.slug}" %>
         <li class="breadcrumb-item"><a href="<%= url %>"><%= @location.city.name%></a></li>
       <% end %>
       <% if @location.district && @location.city%>
@@ -48,33 +48,11 @@
           </a>
         </li>
       <% end %>
-      <% @vertical_market.ancestors.each do |ancestor| %>
-        <% if @location&.sub_neighborhood && @location&.district %>
-          <li class="breadcrumb-item"><a href="<%=city_district_nbh_sub_guide_path(@location&.city&.slug, @location&.district&.slug, @location&.neighborhood&.slug, @location&.sub_neighborhood&.slug, ancestor.slug)%>"><%=ancestor.name%></a></li>
-        <% elsif @location&.neighborhood && @location&.district %>
-          <li class="breadcrumb-item"><a href="<%=city_district_neighborhood_guide_path(@location&.city&.slug, @location&.district&.slug, @location&.neighborhood&.slug, ancestor.slug)%>"><%=ancestor.name%></a></li>
-        <% elsif @location&.district%>
-          <li class="breadcrumb-item"><a href="<%=city_district_guide_path(@location&.city&.slug, @location&.district&.slug, ancestor.slug)%>"><%=ancestor.name%></a></li>
-        <% elsif @location&.city%>
-          <li class="breadcrumb-item"><a href="<%=city_guide_path(@location&.city&.slug, ancestor.slug)%>"><%=ancestor.name%></a></li>
-        <% elsif @location&.municipality%>
-          <li class="breadcrumb-item"><a href="<%=municipality_guide_path(@location&.municipality&.slug, ancestor.slug)%>"><%=ancestor.name%></a></li>
-        <%else%>
-          <li class="breadcrumb-item"><a href=<%="#"%>><%=ancestor.name%></a></li>
+      <% if @vertical_market %>
+        <% @vertical_market.ancestors.each do |ancestor| %>
+          <li class="breadcrumb-item"><a href="<%= @location.area_path %>/channel/<%= ancestor.slug %>"><%= ancestor.name %></a></li>
         <% end %>
-      <% end %>
-      <% if @location&.sub_neighborhood && @location&.district %>
-        <li class="breadcrumb-item"><a href="<%=city_district_nbh_sub_sub_market_guide_path(@location&.city&.slug, @location&.district&.slug, @location&.neighborhood&.slug, @location&.sub_neighborhood&.slug, @vertical_market.parent&.slug, @vertical_market.slug)%>"><%=@vertical_market.name%></a></li>
-      <% elsif @location&.neighborhood && @location&.district %>
-        <li class="breadcrumb-item"><a href="<%=city_district_neighborhood_sub_market_guide_path(@location&.city&.slug, @location&.district&.slug, @location&.neighborhood&.slug, @vertical_market.parent&.slug, @vertical_market.slug)%>"><%=@vertical_market.name%></a></li>
-      <% elsif @location&.district%>
-        <li class="breadcrumb-item"><a href="<%=city_district_sub_market_guide_path(@location&.city&.slug, @location&.district&.slug, @vertical_market.parent&.slug, @vertical_market.slug)%>"><%=@vertical_market.name%></a></li>
-      <% elsif @location&.city%>
-        <li class="breadcrumb-item"><a href="<%=city_sub_market_guide_path(@location&.city&.slug, @vertical_market.parent&.slug, @vertical_market.slug)%>"><%=@vertical_market.name%></a></li>
-      <% elsif @location&.municipality%>
-        <li class="breadcrumb-item"><a href="<%=municipality_sub_market_guide_path(@location&.municipality&.slug, @vertical_market.parent&.slug, @vertical_market.slug)%>"><%=@vertical_market.name%></a></li>
-      <%else%>
-        <li class="breadcrumb-item"><a href=<%="#"%>><%=''%></a></li>
+        <li class="breadcrumb-item"><a href="<%= @location.area_path %>/channel/<%= [@vertical_market.parent&.slug, @vertical_market.slug].compact.join('/') %>"><%= @vertical_market.name %></a></li>
       <% end %>
       <% if  @location.broker.present? %>
         <li class="breadcrumb-item"><a href=<%="/business/#{@location.broker.slug}" %>><%= @location.broker.name %></a></li>
@@ -240,9 +218,11 @@
                     </div>
                     <div class="col-md-9">
                       <h4><%= @location.neighborhood.neighborhd %></h4>
-                      <div class="shopping-district-btn">
-                        <%= link_to 'Visit', business_improvement_area_path(@location.neighborhood), class: 'btn btn-primary' %>
-                      </div>
+                      <% if @location.neighborhood.access_link %>
+                        <div class="shopping-district-btn">
+                          <%= link_to 'Visit', @location.neighborhood.access_link, class: 'btn btn-primary' %>
+                        </div>
+                      <% end %>
                     </div>
                   </div>
                 </div>
@@ -263,7 +243,7 @@
                       <a class="nav-link" data-toggle="tab" href="#Articles">News</a>
                     </li>
                   <% end %>
-                <% if (![174, 164, 114].include?(@vertical_market.id) && @is_location_normal && request.path != '/business/city-of-vancouver') %>
+                <% if (![174, 164, 114].include?(@vertical_market&.id) && @is_location_normal && request.path != '/business/city-of-vancouver') %>
                   <li class="nav-item">
                     <a class="nav-link" data-toggle="tab" href="#Entries">Blog</a>
                   </li>
@@ -279,7 +259,7 @@
                     <%= render 'news_articles' %>
                     <div class="divider mt-5"></div>
                   </div>
-                <% if (![174, 164, 114].include?(@vertical_market.id) && @is_location_normal && request.path != '/business/city-of-vancouver') %>
+                <% if (![174, 164, 114].include?(@vertical_market&.id) && @is_location_normal && request.path != '/business/city-of-vancouver') %>
                   <div id="Entries" class="container tab-pane">
                     <%= render 'blog_entry' %>
                     <div class="divider mt-5"></div>
@@ -298,7 +278,7 @@
               <div id="map" class="clearfix location-profile-map" style="height: 240px;" data-coordinates=<%= raw @location.geo_location.to_json() %>></div>
             </div>
 
-            <% if ![174, 164].include?(@vertical_market.id) && @is_location_normal %>
+            <% if ![174, 164].include?(@vertical_market&.id) && @is_location_normal %>
               <% vertical_market_category_id = VerticalMarketCategory.find_by_slug("municipal-government-and-agencies").id%>
               <% if @location.is_profile %>
                 <%= render 'location_media' %>

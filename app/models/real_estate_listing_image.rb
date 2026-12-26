@@ -6,18 +6,6 @@ class RealEstateListingImage < ApplicationRecord
                     :path => ":rails_root/public/system/real_estate_listing_image/:id/:style/:basename.:extension"
 
   validates_attachment_presence :image
+  validates_attachment_content_type :image, content_type: %w[image/jpeg image/png image/gif image/webp image/bmp], message: 'must be a picture (JPG, PNG, GIF or WebP)'
   validates_attachment_size :image, :less_than => 5.megabytes
-
-  include Rails.application.routes.url_helpers
-
-  def to_jq_upload
-    {
-      "name" => read_attribute(:image_file_name),
-      "size" => read_attribute(:image_file_size),
-      "url" => image.url(:original),
-      "thumbnail_url" => image.url(:thumb),
-      "delete_url" => location_real_estate_listing_real_estate_listings_image_path(self.real_estate_listing.location, self.real_estate_listing, self),
-      "delete_type" => "DELETE" 
-    }
-  end
 end

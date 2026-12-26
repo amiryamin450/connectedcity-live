@@ -118,6 +118,23 @@ class ApplicationController < ActionController::Base
   end
   helper_method :cached_find_by_slug
 
+  # Until January 2023 the address of a channel or category in a district started with the district, and search engines
+  # still visit those: /vancouver-westside/kitsilano/category/bakeries is now /vancouver/vancouver-westside/kitsilano/….
+  def put_city_first
+    return if params[:city_slug].blank? || cached_find_by_slug(City, params[:city_slug])
+
+    city = cached_find_by_slug(District, params[:city_slug])&.city
+    redirect_to "/#{city.slug}#{request.fullpath}", status: :moved_permanently if city
+  end
+
+  # For an address with a neighbourhood's name that isn't the address of its page: on to that page, or "not found".
+  def redirect_to_neighborhood(slug)
+    page = Neighborhood.find_by_slug(slug)&.access_link
+    raise ActiveRecord::RecordNotFound if page.nil? || page == request.path
+
+    redirect_to page, status: :moved_permanently
+  end
+
   def apply_order(relation, direction: "desc", column: "created_at")
     relation.reorder("#{column} #{direction}")
   end
@@ -155,12 +172,6 @@ class ApplicationController < ActionController::Base
   def set_neighborhood
     if params[:neighborhood].present?
       @neighborhood = Neighborhood.find(params[:neighborhood])
-    end
-  end
-
-  def set_bia
-    if params[:business_improment_area_id].present?
-      @bia = BusinessImprovementArea.find params[:business_improment_area_id]
     end
   end
 

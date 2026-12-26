@@ -27,6 +27,12 @@
     @neighbourhood = Neighborhood.where('slug LIKE ?', @neighbourhood_slug).first
   end
 %>
+<%
+  # The channels of the area this page is about, or else of the business's area.
+  here = [params[:city_slug], @district_slug, params[:neighborhood_slug], params[:sub_neighborhood_slug]].take_while(&:present?)
+  here = ['metro', params[:municipality_slug]] if here.empty? && params[:municipality_slug]
+  area = here.any? ? here.map { |slug| "/#{slug}" }.join : @location&.area_path
+%>
 <nav id="nav">
   <a href="#" class="opener"><span></span></a>
   <div class="drop win-height">
@@ -58,77 +64,13 @@
         <% @vertical_markets_all.each_with_index do |vm, index| %>
           <li>
             <div>
-              <% if params[:sub_neighborhood_slug] || @location&.sub_neighborhood%>
-                <% if params[:sub_neighborhood_slug]%>
-                  <a href="<%=city_district_nbh_sub_guide_path(params[:city_slug], @district_slug, params[:neighborhood_slug], params[:sub_neighborhood_slug], vm.slug)%>"><%=vm.name%></a>
-                <%else%>
-                  <a href="<%=city_district_nbh_sub_guide_path(@location&.city&.slug, @location&.district&.slug, @location&.neighborhood&.slug, @location&.sub_neighborhood&.slug, vm.slug)%>"><%=vm.name%></a>
-                <%end%>
-              <% elsif params[:neighborhood_slug] || @location&.neighborhood%>
-               <% if params[:neighborhood_slug]%>
-                  <a href="<%=city_district_neighborhood_guide_path(params[:city_slug], @district_slug, params[:neighborhood_slug], vm.slug)%>"><%=vm.name%></a>
-                <%else%>
-                  <a href="<%=city_district_neighborhood_guide_path(@location&.city&.slug, @location&.district&.slug, @location&.neighborhood&.slug, vm.slug)%>"><%=vm.name%></a>
-                <%end%>
-              <% elsif @district_slug || @location&.district%>
-                <% if @district_slug%>
-                  <a href="<%=city_district_guide_path(params[:city_slug], @district_slug, vm.slug)%>"><%=vm.name%></a>
-                <%else%>
-                  <a href="<%=city_district_guide_path(@location&.city&.slug, @location&.district&.slug, vm.slug)%>"><%=vm.name%></a>
-                <%end%>
-              <% elsif params[:city_slug] || @location&.city%>
-                <% if params[:city_slug]%>
-                  <a href="<%=city_guide_path(params[:city_slug], vm.slug)%>"><%=vm.name%></a>
-                <%else%>
-                  <a href="<%=city_guide_path(@location&.city&.slug, vm.slug)%>"><%=vm.name%></a>
-                <%end%>
-              <% elsif params[:municipality_slug] || @location&.municipality%>
-                <% if params[:municipality_slug]%>
-                  <a href="<%=municipality_guide_path(params[:municipality_slug], vm.slug)%>"><%=vm.name%></a>
-                <%else%>
-                  <a href="<%=municipality_guide_path(@location&.municipality&.slug, vm.slug)%>"><%=vm.name%></a>
-                <%end%>
-              <%else%>
-                <a href=<%="#"%>><%=vm.name%></a>
-              <% end %>
+              <a href="<%= area %>/channel/<%= vm.slug %>"><%= vm.name %></a>
 
               <% if vm.has_children? %>
                 <div class="sub-drop">
                   <ul>
                     <% vm.children.sort_by(&:name).each do |child| %>
-                      <% if params[:sub_neighborhood_slug] || @location&.sub_neighborhood%>
-                        <% if params[:sub_neighborhood_slug]%>
-                          <li><%= link_to child.name, city_district_nbh_sub_sub_market_guide_path(params[:city_slug], @district_slug, params[:neighborhood_slug], params[:sub_neighborhood_slug], vm.slug, child.slug), class: "dropdown-item nv-mn-lnk" %></li>
-                        <% else %>
-                          <li><%= link_to child.name, city_district_nbh_sub_sub_market_guide_path(@location&.city&.slug, @location&.district&.slug, @location&.neighborhood&.slug, @location&.sub_neighborhood&.slug, vm.slug, child.slug), class: "dropdown-item nv-mn-lnk" %></li>
-                        <% end %>
-                      <% elsif params[:neighborhood_slug] || @location&.neighborhood%>
-                        <% if params[:neighborhood_slug]%>
-                          <li><%= link_to child.name, city_district_neighborhood_sub_market_guide_path(params[:city_slug], @district_slug, params[:neighborhood_slug], vm.slug, child.slug), class: "dropdown-item nv-mn-lnk" %></li>
-                        <% else %>
-                          <li><%= link_to child.name, city_district_neighborhood_sub_market_guide_path(@location&.city&.slug, @location&.district&.slug, @location&.neighborhood&.slug, vm.slug, child.slug), class: "dropdown-item nv-mn-lnk" %></li>
-                        <% end %>
-                      <% elsif @district_slug || @location&.district%>
-                        <% if @district_slug%>
-                          <li><%= link_to child.name, city_district_sub_market_guide_path(params[:city_slug], @district_slug, vm.slug, child.slug), class: "dropdown-item nv-mn-lnk" %></li>
-                        <%else%>
-                          <li><%= link_to child.name, city_district_sub_market_guide_path(@location&.city&.slug, @location&.district&.slug, vm.slug, child.slug), class: "dropdown-item nv-mn-lnk" %></li>
-                        <% end %>
-                    <% elsif params[:city_slug] || @location&.city  %>
-                        <%if params[:city_slug]%>
-                          <li><%= link_to child.name, city_sub_market_guide_path(params[:city_slug], vm.slug, child.slug), class: "dropdown-item nv-mn-lnk" %></li>
-                        <% else %>
-                          <li><%= link_to child.name, city_sub_market_guide_path(@location&.city.slug, vm.slug, child.slug), class: "dropdown-item nv-mn-lnk" %></li>
-                        <% end %>
-                      <% elsif params[:municipality_slug] || @location&.municipality  %>
-                        <%if params[:municipality_slug]%>
-                          <li><%= link_to child.name, municipality_sub_market_guide_path(params[:municipality_slug], vm.slug, child.slug), class: "dropdown-item nv-mn-lnk" %></li>
-                        <% else %>
-                          <li><%= link_to child.name, municipality_sub_market_guide_path(@location&.municipality&.slug, vm.slug, child.slug), class: "dropdown-item nv-mn-lnk" %></li>
-                        <% end %>
-                      <% else %>
-                        <a href=<%="#"%>><%=child.name%></a>
-                      <% end %>
+                      <li><%= link_to child.name, "#{area}/channel/#{vm.slug}/#{child.slug}", class: "dropdown-item nv-mn-lnk" %></li>
                     <% end %>
                   </ul>
                 </div>

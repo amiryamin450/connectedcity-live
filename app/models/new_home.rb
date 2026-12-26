@@ -11,6 +11,8 @@ class NewHome < ApplicationRecord
     :url => "/system/new_homes/cover_photo/:id/:style/:basename.:extension",
     :path => ":rails_root/public/system/new_homes/cover_photo/:id/:style/:basename.:extension"
 
+  validates_attachment_content_type :cover_photo, content_type: %w[image/jpeg image/png image/gif image/webp image/bmp], message: 'must be a picture (JPG, PNG, GIF or WebP)'
+
   geocoded_by :full_street_address
 
   validates_presence_of :address, :title, :city, :province, :postal_code
@@ -25,8 +27,12 @@ class NewHome < ApplicationRecord
     end
   end
 
+  def geo_location
+    {:lat => latitude, :long => longitude}
+  end
+
   def slugged_address
-    "#{address} #{city.name} #{province.abbr}"
+    "#{address} #{city&.name} #{province&.abbr}"
   end
 
   searchable do

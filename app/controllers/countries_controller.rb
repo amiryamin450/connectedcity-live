@@ -1,6 +1,5 @@
 class CountriesController < ApplicationController
-  load_and_authorize_resource
-  layout "admin"
+  load_and_authorize_resource find_by: :slug
 
   # GET /countries
   # GET /countries.json
@@ -16,8 +15,6 @@ class CountriesController < ApplicationController
   # GET /countries/1
   # GET /countries/1.json
   def show
-    @country = Country.find(params[:id])
-
     respond_to do |format|
       format.html
       format.json { render json: @country }
@@ -37,7 +34,6 @@ class CountriesController < ApplicationController
 
   # GET /countries/1/edit
   def edit
-    @country = Country.find(params[:id])
   end
 
   # POST /countries
@@ -59,8 +55,6 @@ class CountriesController < ApplicationController
   # PUT /countries/1
   # PUT /countries/1.json
   def update
-    @country = Country.find(params[:id])
-
     respond_to do |format|
       if @country.update(country_params)
         format.html { redirect_to @country, notice: 'Country was successfully updated.' }
@@ -75,11 +69,10 @@ class CountriesController < ApplicationController
   # DELETE /countries/1
   # DELETE /countries/1.json
   def destroy
-    @country = Country.find(params[:id])
     @country.destroy
 
     respond_to do |format|
-      format.html { redirect_to countries_url }
+      format.html { redirect_to countries_url, alert: @country.errors.full_messages.to_sentence.presence }
       format.json { head :no_content }
     end
   end

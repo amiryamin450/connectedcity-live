@@ -3,7 +3,7 @@
 <table>
   <tr>
     <th>Name</th>
-    <th>State or province</th>
+    <th>Province</th>
     <th></th>
     <th></th>
     <th></th>
@@ -12,7 +12,7 @@
 <% @regions.each do |region| %>
   <tr>
     <td><%= region.name %></td>
-    <td><%= region.state_or_province_id %></td>
+    <td><%= region.province&.name %></td>
     <td><%= link_to 'Show', region %></td>
     <td><%= link_to 'Edit', edit_region_path(region) %></td>
     <td><%= link_to 'Destroy', region, method: :delete, data: { confirm: 'Are you sure?' } %></td>

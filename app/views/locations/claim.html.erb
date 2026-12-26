@@ -23,15 +23,15 @@
           
             <address style="color: #1c3656;">
               <b><%= @location.name %></b><br>
-              <%= @location.address %><br>
-              <%= @location.city.name %>, <%= @location.province.abbr %>, <%= @location.postal_code %><br>
+              <%= @location.short_address %><br>
               <%= @location.phone %><br>
             </address>
             <hr>
           </div>
         </div>
         
-        <%= simple_form_for @location, url: claim_location_path(@location), method: :put, html: { class: 'edit_location form-horizontal' } do |f| %>
+        <%# Without the class edit_location: the script in application/_stripe stops such a form to ask for a card, and a claim is free. %>
+        <%= simple_form_for @location, url: claim_location_path(@location), method: :put, html: { class: 'form-horizontal' } do |f| %>
 <!--          <div class="payment-errors alert alert-error"></div>
 
           <%= f.input :stripe_plan_id, as: :radio_buttons, collection: [['Monthly ($49.95/month)', 'monthly'], ['Yearly ($499.40/year)', 'yearly']],

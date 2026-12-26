@@ -1,5 +1,6 @@
 class RealEstateListingsController < ApplicationController
   before_action :load_location
+  before_action :load_real_estate_listing, only: [:show, :edit, :update, :destroy]
   load_and_authorize_resource :location
   load_and_authorize_resource :real_estate_listing, through: :location
 
@@ -30,7 +31,7 @@ class RealEstateListingsController < ApplicationController
 
     respond_to do |format|
       format.html
-      format.json { render json:  @real_estate_listing.real_estate_listing_images.map{|file| file.to_jq_upload }  }
+      format.json { render json: @real_estate_listing }
     end
   end
 
@@ -38,7 +39,6 @@ class RealEstateListingsController < ApplicationController
   # GET /real_estate_listings/new.json
   def new
     @real_estate_listing = @location.real_estate_listings.new
-    @real_estate_listing_styles = get_real_estate_listing_styles
     respond_to do |format|
       format.html
       format.json { render json: @real_estate_listing }
@@ -47,12 +47,6 @@ class RealEstateListingsController < ApplicationController
 
   # GET /real_estate_listings/1/edit
   def edit
-    @real_estate_listing = RealEstateListing.find(params[:id])
-    @selected_listing_style = @real_estate_listing.style
-    @real_estate_listing_styles = get_real_estate_listing_styles
-
-    #removes empty string from array of styles
-    @real_estate_listing_styles.delete_if { |style| !style.present? }
   end
 
   # POST /real_estate_listings
@@ -79,7 +73,7 @@ class RealEstateListingsController < ApplicationController
     respond_to do |format|
       if @real_estate_listing.update(real_estate_listing_params)
         format.html { redirect_to [@location, @real_estate_listing], notice: 'Real estate listing was successfully updated.' }
-        format.json { render json: { files: [@real_estate_listing.real_estate_listing_images.last.to_jq_upload]}, status: :created, location: @location }
+        format.json { head :no_content }
       else
         format.html { render action: "edit" }
         format.json { render json: @real_estate_listing.errors, status: :unprocessable_entity }
@@ -100,15 +94,6 @@ class RealEstateListingsController < ApplicationController
   end
 
   private
-
-  def get_real_estate_listing_styles
-	[
-	  'Apartments',
-	  'Condominiums',
-	  'Houses',
-	  'Townhomes'
-	]
-  end
 
   def real_estate_listing_params
     params.require(:real_estate_listing).permit(
@@ -169,15 +154,20 @@ class RealEstateListingsController < ApplicationController
       :province_id,
       :location_id,
       :main_image,
-      :real_estate_listing_images,
       :district_id,
       :neighborhood_id,
       :status_updates_attributes,
-      :real_estate_listing_images_attributes
+      new_images: [],
+      real_estate_listing_images_attributes: [:id, :_destroy]
     )
   end
 
   def load_location
     @location = Location.unscoped.friendly.find(params[:location_id])
+  end
+
+  # The addresses have names in them, and CanCan only finds records by their number.
+  def load_real_estate_listing
+    @real_estate_listing = @location.real_estate_listings.friendly.find(params[:id])
   end
 end

@@ -28,6 +28,16 @@ class BusinessImprovementArea < ApplicationRecord
 
   friendly_id :name, use: [:slugged, :history]
 
+  # The neighbourhood it stands for has the same name in its address, except for these.
+  NEIGHBORHOOD_SLUGS = {
+    'point-grey' => 'west-point-grey', 'riley-park-little-mtn' => 'riley-park', 'sunset--2' => 'sunset',
+    'granville-island-1' => 'granville-island'
+  }.freeze
+
+  def neighborhood
+    Neighborhood.find_by_slug(NEIGHBORHOOD_SLUGS.fetch(slug, slug))
+  end
+
   def neighborhood_id
     nil
   end

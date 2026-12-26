@@ -40,6 +40,11 @@
   box-sizing: inherit;
 }
 
+// Text boxes as wide as their form, instead of running past its edge.
+.form-control, .input-group-addon {
+  box-sizing: border-box;
+}
+
 .resize-active #nav ul,
 .resize-active #nav .drop {
   -webkit-transition: none !important;

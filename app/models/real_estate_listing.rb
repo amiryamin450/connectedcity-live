@@ -3,8 +3,8 @@ class RealEstateListing < ApplicationRecord
   belongs_to :country
   belongs_to :province
   belongs_to :location
-  belongs_to :district
-  belongs_to :neighborhood
+  belongs_to :district, optional: true
+  belongs_to :neighborhood, optional: true
 
   has_many :real_estate_listing_images, dependent: :destroy
   has_many :status_updates, as: :statusable, dependent: :destroy
@@ -60,12 +60,18 @@ class RealEstateListing < ApplicationRecord
                   :url => "/system/real_estate_listings/main_images/:id/:style/:basename.:extension",
   :path => ":rails_root/public/system/real_estate_listings/main_images/:id/:style/:basename.:extension"
 
+  validates_attachment_content_type :main_image, content_type: %w[image/jpeg image/png image/gif image/webp image/bmp], message: 'must be a picture (JPG, PNG, GIF or WebP)'
   validates_presence_of :title, :list_price, :city_id, :province_id, :location_id, :address
-  accepts_nested_attributes_for :real_estate_listing_images, :reject_if => lambda { |a| a[:image].nil? }, :allow_destroy => true
+  accepts_nested_attributes_for :real_estate_listing_images, allow_destroy: true
   after_validation :geocode
   accepts_nested_attributes_for :status_updates, allow_destroy: true
 
   STYLES = %w(Condominiums Houses Townhomes)
+
+  # The photos chosen under "Add images" in the form, besides the ones the listing has.
+  def new_images=(files)
+    files.compact_blank.each { |file| real_estate_listing_images.build(image: file) }
+  end
 
   def geo_location
     {:lat => latitude, :long => longitude}

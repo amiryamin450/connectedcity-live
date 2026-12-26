@@ -4,7 +4,7 @@ A user has claimed a location. Details below.
 
   Name: <%= @location.name %>
 
-  Address: <%= @location.address + ", " + @location.city&.name + ", " + @location.province&.abbr.to_s %>
+  Address: <%= @location.short_address %>
 
   User
 

@@ -7,6 +7,10 @@ class ImportService
     send "import_#{@request.kind}"
   end
 
+  def vancouver
+    @vancouver ||= City.find(5915022)
+  end
+
   def import_agents
     messages = Array.new
     errors = Array.new
@@ -38,8 +42,9 @@ class ImportService
           location = Location.create  name: name,
                                       address: address,
                                       broker_id: broker.id,
-                                      city_id: 5915022,
-                                      province_id: 59,
+                                      city_id: vancouver.id,
+                                      municipality_id: vancouver.municipality_id,
+                                      province_id: vancouver.municipality.province_id,
                                       country_id: 1,
                                       postal_code: postal_code,
                                       vertical_market_category_ids: [99],
@@ -104,8 +109,9 @@ class ImportService
           # light error checking done (feature is admin use only), build the location
           location = Location.create  name: row[0],
                                       address: row[1],
-                                      city_id: 5915022,
-                                      province_id: 59,
+                                      city_id: vancouver.id,
+                                      municipality_id: vancouver.municipality_id,
+                                      province_id: vancouver.municipality.province_id,
                                       country_id: 1,
                                       postal_code: row[6],
                                       vertical_market_category_ids: [vertical_market_category_id],

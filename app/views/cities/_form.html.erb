@@ -1,8 +1,6 @@
 <%= simple_form_for @city, :html => { :class => 'form-horizontal' } do |f| %>
-  <%= f.input :name %>
-  <%= f.input :description %>
-  <%= f.association :community %>
-  <%= f.association :province %>
+  <%= f.input :csdname, label: 'Name' %>
+  <%= f.association :municipality, label: 'Metro area', collection: Municipality.order(:name), prompt: 'Select a metro area' %>
   <div class="form-actions">
     <%= f.button :submit, :class => 'btn-primary' %>
     <%= link_to t('.cancel', :default => t("helpers.links.cancel")),

@@ -19,7 +19,7 @@
 <% elsif params[:municipality_slug] %>
   <% @url = municipality_category_show_path(params[:municipality_slug], category.slug)%>
 <%else%>
-  <% @url = category_show_path()%>
+  <% @url = category_show_path(category.slug)%>
 <% end %>
 <div class="card-label-one">
   <div class="title">

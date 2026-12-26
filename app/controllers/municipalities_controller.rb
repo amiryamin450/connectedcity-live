@@ -20,7 +20,7 @@ class MunicipalitiesController < ApplicationController
   end
 
   def metro_page
-    @municipality = Municipality.find_by(slug: params[:municipality_slug])
+    @municipality = Municipality.find_by!(slug: params[:municipality_slug]) # an unknown one is "not found", not an error
 
     if (@municipality.present?)
       @municipalities = @municipality.region.municipalities

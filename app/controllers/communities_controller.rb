@@ -1,6 +1,5 @@
 class CommunitiesController < ApplicationController
-  load_and_authorize_resource
-  layout "admin"
+  load_and_authorize_resource find_by: :slug
   # GET /communities
   # GET /communities.json
   def index
@@ -16,8 +15,6 @@ class CommunitiesController < ApplicationController
   # GET /communities/1
   # GET /communities/1.json
   def show
-    @community = Community.find(params[:id])
-
     respond_to do |format|
       format.html
       format.json { render json: @community }
@@ -37,7 +34,6 @@ class CommunitiesController < ApplicationController
 
   # GET /communities/1/edit
   def edit
-    @community = Community.find(params[:id])
   end
 
   # POST /communities
@@ -59,8 +55,6 @@ class CommunitiesController < ApplicationController
   # PUT /communities/1
   # PUT /communities/1.json
   def update
-    @community = Community.find(params[:id])
-
     respond_to do |format|
       if @community.update(community_params)
         format.html { redirect_to @community, notice: 'Community was successfully updated.' }
@@ -75,11 +69,10 @@ class CommunitiesController < ApplicationController
   # DELETE /communities/1
   # DELETE /communities/1.json
   def destroy
-    @community = Community.find(params[:id])
     @community.destroy
 
     respond_to do |format|
-      format.html { redirect_to communities_url }
+      format.html { redirect_to communities_url, alert: @community.errors.full_messages.to_sentence.presence }
       format.json { head :no_content }
     end
   end

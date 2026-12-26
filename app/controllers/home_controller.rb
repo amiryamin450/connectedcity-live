@@ -11,7 +11,7 @@ class HomeController < ApplicationController
   end
 
   def city_landing
-    @city = City.find_by_slug(params[:city_slug])
+    @city = City.find_by_slug!(params[:city_slug]) # an unknown one is "not found", not an error
     if (@city.present?)
       @documents = LandingSlide.for(params[:city_slug])
       @carousel_images = @city.carousel_images
@@ -45,20 +45,6 @@ class HomeController < ApplicationController
       @coupons = apply_order(@coupons).limit(PER_PAGE)
       @services = apply_order(@services).limit(PER_PAGE)
       @business_improvement_areas = @city.business_improvement_areas.unscoped.order("name ASC")
-    else
-      @carousel_images = []
-      @status_updates = []
-      @news = []
-      @events = []
-      @blog_entries = []
-      @media_attachments = []
-      @products = []
-      @coupons = []
-      @services = []
-      @districts = []
-      @cities = []
-      @business_improvement_areas = []
-      @documents = []
     end
     render layout: "application_v_2"
   end

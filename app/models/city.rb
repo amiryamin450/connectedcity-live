@@ -19,13 +19,18 @@ class City < ApplicationRecord
   has_many :city_news_articles
   has_many :carousel_images, as: :carouselable
 
-  belongs_to :maponics_division, class_name: "MaponicsDivision", foreign_key: "cduid"
-  belongs_to :province, foreign_key: "pruid"
+  belongs_to :province, foreign_key: "pruid", optional: true
   belongs_to :municipality
 
   default_scope { where(is_active: true).order(:csdname) }
 
   friendly_id :csdname, use: [:slugged]
+
+  # Every city page needs its metro area, for its region and province.
+  validates_presence_of :csdname, :municipality_id
+
+  # The table wants the outline of a city. One that's added on the site has none: an empty shape, as MySQL keeps it.
+  before_create { self.geom ||= [0, 1, 7, 0].pack('VCVV') }
 
   has_attached_file :home_page_image, styles: { thumb: "100x100>" },
                       default_url: DEFAULT_HOME_PAGE_IMAGE

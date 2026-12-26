@@ -2,6 +2,7 @@ class VerticalMarketsController < ApplicationController
   layout :resolve_layout
   load_and_authorize_resource find_by: :slug, only: [:edit, :update, :show, :destroy]
   load_and_authorize_resource except: [:search, :guide]
+  before_action :put_city_first, only: :guide
 
   def resolve_layout
     case action_name
@@ -97,7 +98,7 @@ class VerticalMarketsController < ApplicationController
       @district = cached_find_by_slug(District, district_slug)
       neighborhood_slug = params[:neighborhood_slug]
       @neighborhood = cached_find_by_slug(Neighborhood, neighborhood_slug)
-      @sub_neighborhood = params[:sub_neighborhood_slug] ? @neighborhood.sub_neighborhoods.find_by_slug(params[:sub_neighborhood_slug]) : nil
+      @sub_neighborhood = params[:sub_neighborhood_slug] ? @neighborhood&.sub_neighborhoods&.find_by_slug(params[:sub_neighborhood_slug]) : nil
 
       if params[:city_slug] || district_slug || neighborhood_slug || params[:sub_neighborhood_slug]
         @municipality_of_city = @city.municipality
@@ -112,7 +113,7 @@ class VerticalMarketsController < ApplicationController
 
       neighborhood_slug = params[:neighborhood_slug]
       @neighborhood = cached_find_by_slug(Neighborhood, neighborhood_slug)
-      @sub_neighborhood = params[:sub_neighborhood_slug] ? @neighborhood.sub_neighborhoods.find_by_slug(params[:sub_neighborhood_slug]) : nil
+      @sub_neighborhood = params[:sub_neighborhood_slug] ? @neighborhood&.sub_neighborhoods&.find_by_slug(params[:sub_neighborhood_slug]) : nil
       @sub_market = @vertical_market.children&.find_by_slug(params[:sub_market]) if params[:sub_market]
 
       categories_without_municipality
@@ -121,50 +122,29 @@ class VerticalMarketsController < ApplicationController
         @auto_listings = AutomotiveListing.ransack(title_or_make_or_description_cont: params[:search]).result.limit(SEE_MORE_LIMIT) if params[:search].present?
         @auto_listings = AutomotiveListing.limit(SEE_MORE_LIMIT) unless @auto_listings.present?
       when 17
-        if @municipality.present?
-          city_ids = @municipality.cities.pluck(:id)
-          @rental_properties = RentalProperty.where city_id: city_ids
-        else
-          @rental_properties = RentalProperty.where city_id: @city.id
-        end
+        @rental_properties = RentalProperty.where city_id: housing_city_ids
         @rental_properties = @rental_properties.where district_id: @district.id if @district
         @rental_properties = @rental_properties.where neighborhood_id: @neighborhood.id if @neighborhood
         @rental_properties = @rental_properties.order :style
         @rental_styles = @rental_properties.map(&:style).uniq
       when 18
-        if @municipality.present?
-          city_ids = @municipality.cities.pluck(:id)
-          @listings = RealEstateListing.where property_type: 'Residential', city_id: city_ids
-        else
-          @listings = RealEstateListing.where property_type: 'Residential', city_id: @city.id
-        end
+        @listings = RealEstateListing.where property_type: 'Residential', city_id: housing_city_ids
         @listings = @listings.where district_id: @district.id if @district
         @listings = @listings.where neighborhood_id: @neighborhood.id if @neighborhood
         @listings = @listings.order :style
-        @residential_styles =  @listings.uniq.pluck(:style)
+        @residential_styles = @listings.distinct.pluck(:style)
       when 19
-        if @municipality.present?
-          city_ids = @municipality.cities.pluck(:id)
-          @new_home_communities = NewHomeCommunity.where city_id: city_ids
-        else
-          @new_home_communities = NewHomeCommunity.where city_id: @city.id
-        end
+        @new_home_communities = NewHomeCommunity.where city_id: housing_city_ids
         @new_home_communities = @new_home_communities.where district_id: @district.id if @district
         @new_home_communities = @new_home_communities.where neighborhood_id: @neighborhood.id if @neighborhood
         @new_home_communities = @new_home_communities.order :style
         @new_home_community_styles = @new_home_communities.pluck(:style).uniq
       when 20
-        if @municipality.present?
-          city_ids = @municipality.cities.pluck(:id)
-          @commercial_listings = RealEstateListing.where property_type: 'Commercial',municipality_id: city_ids
-        else
-          @commercial_listings = RealEstateListing.where property_type: 'Commercial',city_id: @city.id
-        end
-
+        @commercial_listings = RealEstateListing.where property_type: 'Commercial', city_id: housing_city_ids
         @commercial_listings = @commercial_listings.where district_id: @district.id if @district
         @commercial_listings = @commercial_listings.where neighborhood_id: @neighborhood.id if @neighborhood
         @commercial_listings = @commercial_listings.order :style
-        @commercial_styles = @commercial_listings.uniq.pluck(:style)
+        @commercial_styles = @commercial_listings.distinct.pluck(:style)
       end
 
       if @vertical_market.name.include?("Auto Listing")
@@ -336,10 +316,10 @@ class VerticalMarketsController < ApplicationController
   def cities
     # because city is hardcoded everywhere already...
     if params[:city_slug].present?
-      city = City.find_by_slug(params[:city_slug])
+      city = City.find_by_slug!(params[:city_slug])
       @cities = city.municipality.cities
     elsif params[:municipality_slug].present?
-      municipality = Municipality.find_by_slug(params[:municipality_slug])
+      municipality = Municipality.find_by_slug!(params[:municipality_slug])
       @cities = municipality.cities
     else
       @cities = []
@@ -349,7 +329,7 @@ class VerticalMarketsController < ApplicationController
   def districts
     # because city is hardcoded everywhere already...
     if params[:city_slug].present?
-      city = City.find_by_slug(params[:city_slug])
+      city = City.find_by_slug!(params[:city_slug])
       @districts = city.districts
     else
       @districts = []
@@ -359,7 +339,7 @@ class VerticalMarketsController < ApplicationController
   def neighborhoods
     # because city is hardcoded everywhere already...
     if params[:district_slug].present? || params[:district_route].present?
-      dis = District.find_by_slug(params[:district_slug]|| params[:district_route])
+      dis = District.find_by_slug!(params[:district_slug]|| params[:district_route])
       @neighborhoods = dis.neighborhoods
     else
       @neighborhoods = []
@@ -369,7 +349,7 @@ class VerticalMarketsController < ApplicationController
   def sub_neighborhoods
     # because city is hardcoded everywhere already...
     if params[:neighborhood_slug].present?
-      nei = Neighborhood.find_by_slug(params[:neighborhood_slug])
+      nei = Neighborhood.find_by_slug!(params[:neighborhood_slug])
       @sub_neighborhoods = nei.sub_neighborhoods
     else
       @sub_neighborhoods = []
@@ -383,19 +363,19 @@ class VerticalMarketsController < ApplicationController
     other_results =[]
 
     if sub_neighborhood_slug.present?
-      sub_nei = Neighborhood.find_by_slug(sub_neighborhood_slug)
+      sub_nei = Neighborhood.find_by_slug!(sub_neighborhood_slug)
       locations = Location.where(sub_neighborhood_id: sub_nei.id)
     elsif neighborhood_slug.present?
-      nei = Neighborhood.find_by_slug(neighborhood_slug)
+      nei = Neighborhood.find_by_slug!(neighborhood_slug)
       locations = nei.locations
     elsif district_slug.present?
-      district = District.find_by_slug(district_slug)
+      district = District.find_by_slug!(district_slug)
       locations = district.locations
     elsif city_slug.present?
-      city = City.find_by_slug(city_slug)
+      city = City.find_by_slug!(city_slug)
       locations = city.locations
     elsif municipality_slug.present?
-      municipality = Municipality.find_by_slug(municipality_slug)
+      municipality = Municipality.find_by_slug!(municipality_slug)
       locations = municipality.locations
     else
       locations=[]
@@ -411,6 +391,11 @@ class VerticalMarketsController < ApplicationController
   end
 
   private
+
+  # Where the four housing channels look for homes: in the cities of the area, or in Vancouver when there's no area.
+  def housing_city_ids
+    @municipality ? @municipality.cities.pluck(:id) : (@city&.id || 5915022)
+  end
 
   def vertical_market_params
     params.require(:vertical_market).permit(:description, :name, :slug, :parent_id)

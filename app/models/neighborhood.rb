@@ -103,8 +103,12 @@ class Neighborhood < ApplicationRecord
     nid
   end
 
+  # The address of its page. A sub-neighbourhood's page comes under its neighbourhood's, and two are their own parent.
+  # Some have no page: their district isn't known, or isn't part of a city on the site.
   def access_link
-    neighborhood_id ? "/neighbourhoods/#{slug}" : "#{district.access_link}/#{slug}"
+    parent = neighborhood_id == nid ? nil : neighborhood
+    district_page = (parent || self).district&.access_link
+    [district_page, parent&.slug, slug].compact.join('/') if district_page
   end
 
 end
