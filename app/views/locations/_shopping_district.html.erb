@@ -1,0 +1,28 @@
+<%# The business's sub-neighbourhood (Gastown), or its neighbourhood if it has none. Without a logo of its own, it gets the neighbourhood's. %>
+<% area = location.sub_neighborhood || location.neighborhood %>
+<% if area.present? %>
+  <% logo = area.logo_image.presence || location.neighborhood&.logo_image.presence %>
+  <hr>
+  <div class="shopping-district">
+    <h4>Shopping District</h4>
+    <div class="row">
+      <div class="col-md-3">
+        <div class="img">
+          <% if logo %>
+            <%= image_tag logo %>
+          <% else %>
+            <img alt="<%= area.neighborhd %>">
+          <% end %>
+        </div>
+      </div>
+      <div class="col-md-9">
+        <h4><%= area.neighborhd %></h4>
+        <% if area.access_link %>
+          <div class="shopping-district-btn">
+            <%= link_to 'Visit', area.access_link, class: 'btn btn-primary' %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>

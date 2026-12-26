@@ -202,31 +202,7 @@
                       View more
                   </a>
               </div>
-              <% if @location.neighborhood.present? %>
-                <hr>
-                <div class="shopping-district">
-                  <h4>Shopping District</h4>
-                  <div class="row">
-                    <div class="col-md-3">
-                      <div class="img">
-                        <% if @location.neighborhood.logo_image.present? %>
-                          <%= image_tag @location.neighborhood.logo_image %>
-                        <% else %>
-                          <img alt="<%= @location.neighborhood.neighborhd %>">
-                        <% end %>
-                      </div>
-                    </div>
-                    <div class="col-md-9">
-                      <h4><%= @location.neighborhood.neighborhd %></h4>
-                      <% if @location.neighborhood.access_link %>
-                        <div class="shopping-district-btn">
-                          <%= link_to 'Visit', @location.neighborhood.access_link, class: 'btn btn-primary' %>
-                        </div>
-                      <% end %>
-                    </div>
-                  </div>
-                </div>
-              <% end %>
+              <%= render 'locations/shopping_district', location: @location %>
             </div>
 
             <div class="map-section my-5 d-block d-md-none">
