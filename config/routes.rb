@@ -114,7 +114,7 @@ Connectbook::Application.routes.draw do
 
       resources :services, except: [:show]
       resources :real_estate_listings, path: 'listings', except: [:show]
-      resources :status_updates, path: 'status-updates', only: [:index, :new, :create, :destroy]
+      resources :status_updates, path: 'status-updates', except: [:show]
       resources :managers, only: [:new, :create, :destroy]
       resources :messages, only: [:new, :create]
 

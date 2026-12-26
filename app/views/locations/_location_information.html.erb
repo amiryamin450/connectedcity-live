@@ -43,7 +43,8 @@
 
         <% unless location.is_profile %>
           <% if show_edit_button?(user_signed_in?, current_user, location) %>
-            <%= link_to "Edit", edit_location_path(location), class: 'btn btn-mini btn-primary' %>
+            <%# In the pop-up of a post this opens the post's own form, otherwise the business's. %>
+            <%= link_to "Edit", [:edit, location, local_assigns[:post]].compact, class: 'btn btn-mini btn-primary' %>
           <% end %>
 
           <%= render_message_button(user_signed_in?, location.slug) %>

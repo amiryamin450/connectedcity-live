@@ -15,7 +15,7 @@
           <div class="col-md-6 ">
             <% content = sanitize(product.description) %>
             <div class="location-info-popup" style="margin-top: 5px;">
-              <%= render 'locations/location_information', location: product.location, content: content, claim_business: false, show_neighborhood: true %>
+              <%= render 'locations/location_information', location: product.location, post: product, content: content, claim_business: false, show_neighborhood: true %>
 
               <div class="row-fluid">
                 <div class="span12">
