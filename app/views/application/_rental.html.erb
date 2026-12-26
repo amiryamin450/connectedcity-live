@@ -14,7 +14,7 @@
       </div>
       <div style="width: 168px; clear:both; padding-top: 5px;">
         <div><%= listing.address_1 %>&nbsp;</div>
-        <div><%= " #{listing.city.name}, #{listing.province.abbr}" %></div>
+        <div><%= [listing.city&.name, listing.province&.abbr].compact_blank.join(', ') %></div>
       </div>
       <div style="width: 168px; clear:both; padding-top: 5px; font-size: 12px;">
         <%= link_to listing.location.name, listing.location %>
