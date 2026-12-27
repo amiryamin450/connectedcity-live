@@ -88,7 +88,7 @@ class VerticalMarket < ApplicationRecord
 
     if [17, 18, 19, 20].include? self.id
       # A market update knows its city, not its metro area.
-      area = municipality.present? ? { city_id: municipality.city_ids } : location_params(nil, city, district, neighborhood)
+      area = municipality.present? ? { city_id: municipality.city_ids } : location_params(nil, city, district, neighborhood).except(:is_private)
       status_updates += StatusUpdate
                           .where(statusable_type: ["RealEstateListing", "NewHomeCommunity", "RentalProperty"], vertical_markets: self.subtree_ids)
                           .where(area)
@@ -161,7 +161,7 @@ class VerticalMarket < ApplicationRecord
     else
       location_params = { city_id: 5915022 }
     end
-    location_params
+    location_params.merge(is_private: false)
   end
 
   def get_media_attachments_municipality(municipality = nil, city = nil, district = nil, neighborhood = nil, sub_neighborhood = nil)

@@ -6,7 +6,7 @@ class NewHomeCommunitiesController < ApplicationController
   # GET /new_home_communities, all of them, and /business/<name>/new_home_communities, those of a business
   def index
     authorize! :index, NewHomeCommunity
-    communities = @location ? @location.new_home_communities : NewHomeCommunity.all
+    communities = @location ? @location.new_home_communities : NewHomeCommunity.not_private
     @new_home_communities = communities.includes(:city, :province, :district, :location).order(:name)
 
     respond_to do |format|

@@ -82,6 +82,20 @@ class Ability
         can? :manage, social_profile.owner
       end
 
+      # A private profile is only for its owner (its managers) and admins, and so are its posts.
+      cannot [:read, :claim, :claim_process], Location do |location|
+        location.private_profile? && !location.user_owns?(user)
+      end
+
+      { StatusUpdate => :statusable, BlogEntry => :bloggable, NewsArticle => :newsable, MediaAttachment => :attachable,
+        Event => :location, Product => :location, Service => :location, Coupon => :location,
+        RealEstateListing => :location, EmploymentListing => :location, AutomotiveListing => :location,
+        RentalProperty => :location, NewHomeCommunity => :location }.each do |model, owner|
+        cannot :read, model do |post|
+          cannot? :read, post.public_send(owner)
+        end
+      end
+
       # An account's page shows its email and phone number, and its newsfeed shows who it follows, so both are only for
       # the person themselves. What members may see of each other is the personal profile (/citizen/<slug>).
       cannot :read, User

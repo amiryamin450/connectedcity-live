@@ -6,6 +6,9 @@ class NewHomeCommunity < ApplicationRecord
   belongs_to :location
   belongs_to :district, optional: true
 
+  # For lists: everything except the projects of private profiles.
+  scope :not_private, -> { joins(:location).merge(Location.not_private) }
+
   has_many :new_homes
   has_many :status_updates, as: :statusable, dependent: :destroy
 

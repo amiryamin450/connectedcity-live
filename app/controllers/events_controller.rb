@@ -16,6 +16,8 @@ class EventsController < ApplicationController
 
   def show
     @event = Event.unscoped.friendly.find(params[:id])
+    authorize! :show, @event
+
     respond_to do |format|
       format.html
       format.json { render json: @event }

@@ -6,6 +6,9 @@ class RealEstateListing < ApplicationRecord
   belongs_to :district, optional: true
   belongs_to :neighborhood, optional: true
 
+  # For lists: everything except the homes of private profiles.
+  scope :not_private, -> { joins(:location).merge(Location.not_private) }
+
   has_many :real_estate_listing_images, dependent: :destroy
   has_many :status_updates, as: :statusable, dependent: :destroy
 

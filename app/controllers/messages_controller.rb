@@ -112,13 +112,13 @@ class MessagesController < ApplicationController
     @conversations = Conversation.includes(:recipient, :messages).where("recipient_id = ? OR sender_id = ?", @current_profile.id, @current_profile.id)
 
     location_ids = Favorite.where(user_id: current_user).pluck(:location_id).compact
-    @chat_boxes = Location.unscoped.joins(:vertical_market_categories)
+    @chat_boxes = Location.unscoped.not_private.joins(:vertical_market_categories)
                           .where(id: location_ids, is_profile: true)
                           .reject { |box| box.id.in?(@conversations.map{|c| [c.recipient.id, c.sender.id] }.flatten) }
 
     if params[:recipient].present?
       @recipient_profile = Location.unscoped.find_by_slug(params[:recipient])
-      @conversation = Conversation.lookup(@current_profile.id, @recipient_profile.id)
+      @conversation = conversation_with(@recipient_profile)
       @messages = @conversation.messages
     end
   end
@@ -136,7 +136,7 @@ class MessagesController < ApplicationController
   def reload_messages
     @recipient_profile = Location.unscoped.find_by_slug(params[:recipient])
     @current_profile = current_user.profile
-    @conversation = Conversation.lookup(@current_profile.id, @recipient_profile.id)
+    @conversation = conversation_with(@recipient_profile)
     @messages = @conversation.messages.where(has_seen: false, sender_id: @recipient_profile.id).order(:created_at)
     msgs = @messages.pluck(:id)
     @messages.update_all(has_seen: true)
@@ -147,6 +147,13 @@ class MessagesController < ApplicationController
   end
 
   private
+    # Nobody can start a chat with a private profile, but one that exists goes on.
+    def conversation_with(profile)
+      authorize_profile(profile) if profile.private_profile? && Conversation.between(@current_profile.id, profile.id).none?
+
+      Conversation.lookup(@current_profile.id, profile.id)
+    end
+
     # The businesses and neighbourhoods whose messages you see. A business can have been deleted since.
     def businesses_and_areas
       current_user.managers.includes(:location).filter_map(&:location) + current_user.business_improvement_areas

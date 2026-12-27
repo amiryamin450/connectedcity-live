@@ -9,7 +9,7 @@ class BusinessImprovementArea < ApplicationRecord
   belongs_to :user
   has_many :status_updates, as: :statusable, dependent: :destroy
 
-  has_many :locations
+  has_many :locations, -> { not_private }
   has_many :carousel_images, as: :carouselable
 
   has_many :location_status_updates, -> { distinct }, through: :locations, source: :status_updates

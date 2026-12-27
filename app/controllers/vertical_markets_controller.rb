@@ -122,25 +122,25 @@ class VerticalMarketsController < ApplicationController
         @auto_listings = AutomotiveListing.ransack(title_or_make_or_description_cont: params[:search]).result.limit(SEE_MORE_LIMIT) if params[:search].present?
         @auto_listings = AutomotiveListing.limit(SEE_MORE_LIMIT) unless @auto_listings.present?
       when 17
-        @rental_properties = RentalProperty.where city_id: housing_city_ids
+        @rental_properties = RentalProperty.not_private.where city_id: housing_city_ids
         @rental_properties = @rental_properties.where district_id: @district.id if @district
         @rental_properties = @rental_properties.where neighborhood_id: @neighborhood.id if @neighborhood
         @rental_properties = @rental_properties.order :style
         @rental_styles = @rental_properties.map(&:style).uniq
       when 18
-        @listings = RealEstateListing.where property_type: 'Residential', city_id: housing_city_ids
+        @listings = RealEstateListing.not_private.where property_type: 'Residential', city_id: housing_city_ids
         @listings = @listings.where district_id: @district.id if @district
         @listings = @listings.where neighborhood_id: @neighborhood.id if @neighborhood
         @listings = @listings.order :style
         @residential_styles = @listings.distinct.pluck(:style)
       when 19
-        @new_home_communities = NewHomeCommunity.where city_id: housing_city_ids
+        @new_home_communities = NewHomeCommunity.not_private.where city_id: housing_city_ids
         @new_home_communities = @new_home_communities.where district_id: @district.id if @district
         @new_home_communities = @new_home_communities.where neighborhood_id: @neighborhood.id if @neighborhood
         @new_home_communities = @new_home_communities.order :style
         @new_home_community_styles = @new_home_communities.pluck(:style).uniq
       when 20
-        @commercial_listings = RealEstateListing.where property_type: 'Commercial', city_id: housing_city_ids
+        @commercial_listings = RealEstateListing.not_private.where property_type: 'Commercial', city_id: housing_city_ids
         @commercial_listings = @commercial_listings.where district_id: @district.id if @district
         @commercial_listings = @commercial_listings.where neighborhood_id: @neighborhood.id if @neighborhood
         @commercial_listings = @commercial_listings.order :style
@@ -206,6 +206,7 @@ class VerticalMarketsController < ApplicationController
     end
 
     @results = @search.results
+    @results.reject! { |result| cannot? :read, result } # private profiles and their posts
     add_breadcrumb '<i class="icon-home"></i> Home'.html_safe, root_path
     add_breadcrumb @district.name, district_guide_path(@district) if @district
 

@@ -6,9 +6,10 @@ class VideoCallsController < ActionController::Base
   rescue_from(CanCan::AccessDenied) { head :forbidden }
 
   def get_vonage_token
+    @location = Location.find(params[:location_id])
+    authorize! :read, @location # not for a private profile
     session_id = vonage.get_session_id
     token = vonage.get_token(session_id)
-    @location = Location.find(params[:location_id])
     users = @location.users.where("users.id != ?", current_user.id)
     if users.present?
       users.each  do|user|

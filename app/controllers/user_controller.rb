@@ -154,6 +154,10 @@ class UserController < ApplicationController
       filter_ids = favorites.pluck(:location_id)
     end
 
+    # Without the people who made their profile private. You still follow them, for when they turn that off again.
+    filter_ids = Location.not_private.where(id: filter_ids).ids
+    @favorites = @favorites.joins(:location).merge(Location.not_private)
+
     @status_updates = StatusUpdate.where(statusable_id: filter_ids).order("created_at DESC")
     @events = Event.where(location_id: filter_ids).order("created_at DESC")
     @media_attachments = MediaAttachment.where(attachable_id: filter_ids).order("created_at DESC")

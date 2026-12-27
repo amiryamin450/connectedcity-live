@@ -20,6 +20,10 @@
       <div class="row">
         <div class="col-md-6">
           <div class="tabbable">
+            <% if @location.is_profile? %>
+              <%= f.input :is_private, label: 'Private profile', wrapper: :custom_boolean_switch,
+                    hint: "When this is on, only you and ConnectedCity's admins can see your profile and its posts. They're left out of lists, search and newsfeeds, and nobody can start a new chat with you." %>
+            <% end %>
             <ul class="location-nav nav nav-pills pb-4" role="tablist">
               <% if current_user.has_role?(:admin) || @location.user_owns?(current_user) %>
                 <li class="nav-item active">

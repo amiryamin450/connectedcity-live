@@ -88,6 +88,14 @@
                               <h3><%= @location.name %></h3>
                             </div>
                         </div>
+                        <% if @location.private_profile? %>
+                          <div class="col-12">
+                            <div class="d-flex">
+                              <i class="far fa-lock"></i>
+                              <p class="mb-0">Private profile: only its owner and ConnectedCity's admins can see it</p>
+                            </div>
+                          </div>
+                        <% end %>
                         <% if @location.show_address? %>
                           <div class="col-12">
                             <div class="d-flex">

@@ -93,6 +93,7 @@ class NewHomesController < ApplicationController
   def load_new_home_community
     @new_home_community = NewHomeCommunity.friendly.find(params[:new_home_community_id])
     @location = @new_home_community.location
+    authorize_profile(@location)
   end
 
   def load_new_home

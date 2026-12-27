@@ -3,10 +3,13 @@ class Location < ApplicationRecord
 
   scope :profile, -> { where(is_profile: true) }
   scope :business, -> { where(is_profile: false) }
+  # For lists: everything except the personal profiles whose owners made them private.
+  scope :not_private, -> { where(is_private: false) }
 
   acts_as_messageable
 
   before_validation :clear_images?
+  before_save { self.is_private = false unless is_profile } # a business is always public
 
   belongs_to :super_admin, class_name: "User", optional: true
   alias :business_owner :super_admin
@@ -126,6 +129,11 @@ class Location < ApplicationRecord
     self.users.where(id: user.id).any? && self.claim_pending == false
   end
 
+  # A personal profile that only its owner and admins can open (Ability), and that no list shows.
+  def private_profile?
+    is_profile? && is_private?
+  end
+
   def clear_images?
     logo.clear if delete_logo == '1'
     cover_photo.clear if delete_cover_photo == '1'
@@ -156,7 +164,7 @@ class Location < ApplicationRecord
     {:lat => latitude, :long => longitude}
   end
 
-  searchable do
+  searchable unless: :private_profile? do
     text :name, boost: 5
     text :address, boost: 3
 

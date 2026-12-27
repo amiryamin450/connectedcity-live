@@ -7,6 +7,9 @@ class RentalProperty < ApplicationRecord
   belongs_to :neighborhood, optional: true
   belongs_to :district, optional: true
 
+  # For lists: everything except the rentals of private profiles.
+  scope :not_private, -> { joins(:location).merge(Location.not_private) }
+
   has_many :rental_units
   has_many :status_updates, as: :statusable, dependent: :destroy
 

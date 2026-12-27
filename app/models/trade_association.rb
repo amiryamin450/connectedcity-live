@@ -6,7 +6,7 @@ class TradeAssociation < ApplicationRecord
 
   has_many :status_updates, as: :statusable, dependent: :destroy
   has_many :news_articles, as: :newsable, dependent: :destroy
-  has_and_belongs_to_many :locations
+  has_and_belongs_to_many :locations, -> { not_private }
   has_many :location_status_updates, -> { distinct }, through: :locations, source: :status_updates
   has_many :location_events, -> { distinct }, through: :locations, source: :events
 

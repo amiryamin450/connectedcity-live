@@ -1,6 +1,6 @@
 class Brand < ApplicationRecord
 
-  has_and_belongs_to_many :locations
+  has_and_belongs_to_many :locations, -> { not_private }
 
   has_many :status_updates, as: :statusable, dependent: :destroy
   has_many :news_articles, as: :newsable, dependent: :destroy

@@ -120,6 +120,8 @@ class User < ApplicationRecord
       # location.slug = slug.parameterize
       location.user_id = self.id
       location.is_profile = true
+      # After a new email address the person gets a new profile here, which is private too if the one before it was.
+      location.is_private = Location.unscoped.exists?(user_id: id, is_profile: true, is_private: true)
       location.content = ''
       location.name = slug
       location.email = email

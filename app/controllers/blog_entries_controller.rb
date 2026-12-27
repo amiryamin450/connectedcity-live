@@ -19,6 +19,8 @@ class BlogEntriesController < ApplicationController
   # GET /blog_entries/1
   # GET /blog_entries/1.json
   def show
+    authorize! :show, @blog_entry
+
     respond_to do |format|
       format.html
       format.json { render json: @blog_entry }

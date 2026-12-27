@@ -3,7 +3,7 @@ class VerticalMarketCategory < ApplicationRecord
   extend FriendlyId
   belongs_to :vertical_market
 
-  has_and_belongs_to_many :locations
+  has_and_belongs_to_many :locations, -> { not_private }
   has_many :status_updates, -> { distinct },     through: :locations
   has_many :media_attachments, -> { distinct },  through: :locations
   has_many :coupons, -> { distinct },            through: :locations

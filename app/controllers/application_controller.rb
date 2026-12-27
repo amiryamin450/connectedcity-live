@@ -3,6 +3,7 @@ class ApplicationController < ActionController::Base
   include PageCaching
 
   before_action :set_up
+  before_action :close_private_profile
 
   def user_has_favorite?(location_id)
     @favorites.find {|f| f['location_id'] == location_id }
@@ -95,6 +96,23 @@ class ApplicationController < ActionController::Base
                     root_path
                   end
 
+  end
+
+  # Everything under a private profile's address (/citizen/<slug>/blog, …) is closed like the profile itself.
+  def close_private_profile
+    return if params[:location_id].blank?
+
+    authorize_profile(Location.unscoped.friendly.find(params[:location_id].to_s))
+  rescue ActiveRecord::RecordNotFound
+    # Not a business or profile: the page itself decides what to do.
+  end
+
+  # A private profile is only for its owner and admins (Ability). Visitors sign in first: it could be the owner.
+  def authorize_profile(location)
+    return unless location.private_profile?
+
+    authenticate_user!
+    authorize! :read, location, message: 'This profile is private.'
   end
 
   def init_category_values
