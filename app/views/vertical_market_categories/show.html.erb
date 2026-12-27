@@ -28,7 +28,7 @@ metamagic title: "#{guide}".strip,
     <li class="breadcrumb-item"><a href="<%= root_path %>">Home</a></li>
     <!-- provincial-services: 164 , federal-services: 174 -->
     <% if [174, 164].include?(@vertical_market.id) %>
-      <li class="breadcrumb-item" aria-current="page"><a style="margin-left: 10px;" href="#"><%= (@city&.name || 'Vancouver') %></a></li>
+      <li class="breadcrumb-item" aria-current="page"><span style="margin-left: 10px;"><%= place_in_path %></span></li>
       <% @vertical_market.ancestors.each do |ancestor| %>
         <li class="breadcrumb-item active" aria-current="page"><a style="margin-left: 10px;" href="<%="#{@base_path}guide/#{ancestor.slug}"%>"><%=ancestor.name%></a></li>
       <% end %>

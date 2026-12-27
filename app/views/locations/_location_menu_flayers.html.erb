@@ -39,6 +39,6 @@
   </div>
 <% else %>
   <div class="alert alert-dark" role="alert">
-    No Brands found.
+    No <%= is_food_and_dining(@location) ? 'Menus' : 'Flyers' %> found.
   </div>
 <% end %>

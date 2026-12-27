@@ -19,7 +19,7 @@
     <nav aria-label="breadcrumb">
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="<%= root_path %>">Home</a></li>
-        <li class="breadcrumb-item" aria-current="page"><a href="#" style="margin-left: 10px;"><%= "#{ @vertical_market_classifieds.name}" %></a></li>
+        <li class="breadcrumb-item active" aria-current="page"><span style="margin-left: 10px;"><%= @vertical_market_classifieds.name %></span></li>
       </ol>
     </nav>
   </div>
@@ -77,7 +77,7 @@
             <%# end %>
           </div>
         </div>
-        <div class="alert alert-dark" role="alert"><%="No #{item[0]} Jobs found."%></div>
+        <div class="alert alert-dark" role="alert"><%="No #{item[0]} ads found."%></div>
         <% end %>
       </div>
     </div>

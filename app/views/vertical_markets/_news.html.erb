@@ -26,7 +26,7 @@
       <%sub_neighborhood_url = "/#{@province_of_city.slug}/#{@region_of_city.slug}/#{@municipality_of_city.slug}/#{@city&.slug}/#{@district&.slug}/#{@neighborhood&.slug}/#{@sub_neighborhood&.slug}"%>
       <li class="breadcrumb-item active" aria-current="page"><a href="<%=sub_neighborhood_url%>" style="margin-left: 10px;"><%=@sub_neighborhood.name%></a></li>
     <% end %>
-    <li class="breadcrumb-item" aria-current="page"><a href="#" style="margin-left: 10px;"><%= "#{ @vertical_market.name}" %></a></li>
+    <li class="breadcrumb-item active" aria-current="page"><span style="margin-left: 10px;"><%= @vertical_market.name %></span></li>
   </ol>
 </nav>
 

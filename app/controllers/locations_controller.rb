@@ -329,10 +329,12 @@ class LocationsController < ApplicationController
   # DELETE /locations/1
   # DELETE /locations/1.json
   def destroy
+    # Somebody in City Hall, Council or the Parks Board is deleted in the form of that page: back to it.
+    listed_by = @location.hall || @location.councillor || @location.commissioner
     @location.destroy
 
     respond_to do |format|
-      format.html { redirect_to locations_url }
+      format.html { redirect_to listed_by ? edit_location_path(listed_by) : locations_url }
       format.json { head :no_content }
     end
   end

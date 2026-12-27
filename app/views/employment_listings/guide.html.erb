@@ -81,11 +81,11 @@
               <br>
               <%= render 'share/search_box', url: "#{@base_path}search", opts: options_for_select(@employment_category), all_promt: 'All Categories' %>
               <div class="row py-2" style="display: flex;">
-                <p class="col-md-5" style="display: flex; align-items: center; margin-bottom: 0px;">Filter by Employment Categogy</p>
+                <p class="col-md-5" style="display: flex; align-items: center; margin-bottom: 0px;">Filter by Employment Category</p>
                  <%= select_tag 'market', options_for_select(@employment_category), prompt: '(All)', class: 'form-control col-md-5' %>
                  <div class="col-md-2 btn-refesh">
                   <a href="#">
-                    <button type="button" class="btn-primary btn w-100" style="background-color: #10375C;">Refesh</button>
+                    <button type="button" class="btn-primary btn w-100" style="background-color: #10375C;">Refresh</button>
                   </a>
                 </div>
               </div>

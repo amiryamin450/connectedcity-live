@@ -1,4 +1,20 @@
 module ApplicationHelper
+  POST_PAGES = %w[status_updates news_articles blog_entries events products services coupons employment_listings media_attachments].freeze
+
+  # The business or profile whose posts are listed, written or shown on this page. The layout links back to it above and
+  # below these pages (Gary, 2026-12-27).
+  def business_of_posts
+    @location if POST_PAGES.include?(controller_name)
+  end
+
+  # The city or metro at the start of the path on provincial and federal pages. A few small places have no page to open.
+  def place_in_path
+    place = @city || @municipality
+    return link_to('Vancouver', city_landing_path) if place.nil?
+
+    region = (@municipality || @city.municipality)&.region
+    region&.province ? link_to(place.name, place.access_link) : place.name
+  end
 
   def alert_color(type)
     case type.to_sym

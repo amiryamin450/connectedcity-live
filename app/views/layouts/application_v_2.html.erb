@@ -158,7 +158,9 @@
     <!-- Main Section -->
     <%= render '/layouts/application_v_2/alert' %>
     <div class="container-fluid content-holder">
+      <%= render 'layouts/application_v_2/go_back_to_business' if business_of_posts %>
       <%= yield %>
+      <%= render 'layouts/application_v_2/go_back_to_business' if business_of_posts %>
     </div>
     <%= render 'modal_call/modal_call_request'%>
     <%= render 'modal_call/modal_user_call'%>

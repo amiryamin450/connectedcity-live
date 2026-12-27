@@ -2,10 +2,6 @@
   <div class="title">
     <h4>&nbsp;<%= "City Hall" %>&nbsp;</h4>
     <%= link_to 'See More +', '#', class: 'see-more', data: { element: "city-halls-#{@location.id}" } %>
-    <% #if @business_improvement_area_id %>
-      &nbsp;&nbsp;&nbsp;
-      <%= link_to ' See All', "#", class: 'see-all' %>
-    <%# end %>
   </div>
 </div>
 <% if @location.city_halls.size > 0 %>

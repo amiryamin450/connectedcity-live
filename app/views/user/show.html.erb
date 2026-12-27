@@ -52,7 +52,7 @@
                     <div class="row justify-content-end">
                         <% if (user_signed_in? and current_user.has_role? :admin) or (user_signed_in? and current_user.can_manage_location? @location)  %>
                           <div class="col-2" style="padding-left: 0px;">
-                            <a class="btn btn-primary-outline justify-content-center d-flex text-white" style="background-color: #10375C" href="#">Edit</a>
+                            <a class="btn btn-primary-outline justify-content-center d-flex text-white" style="background-color: #10375C" href="<%= user_path(@user, edit: true) %>">Edit</a>
                           </div>
                         <% end %>
                         <% unless current_user.name == @location.name %>

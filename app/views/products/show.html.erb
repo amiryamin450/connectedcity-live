@@ -12,7 +12,7 @@
         <li class="breadcrumb-item"><a href=<%= "#{@base_path}business/#{@product.location.broker.slug}"%>><%=@product.location.broker.name%></a></li>
       <% end %>
       <li class="breadcrumb-item"><a href=<%="#{@base_path}business/#{@product.location.slug}"%>><%= @product.location.name %></a></li>
-      <li class="breadcrumb-item active" aria-current="page"><a href="#"><%= @product.name %></a></li>
+      <li class="breadcrumb-item active" aria-current="page"><%= @product.name %></li>
     </ol>
 </nav>
 <!-- Breadcrumb End -->
@@ -31,20 +31,6 @@
             <div class="product-description">
               <%= description_html(@product.description) %>
             </div>
-            <% if @product.slug === 'test-new-product' %>
-            <div class="product-sku mb-2">SKU: <%= 'sku_number_temp' %></div>
-            <a class="url-wishlist" href="#">Add to wishlist</a>
-            <div class="variants-container mt-3">
-              <% @product.variants.each do |item| %>
-                <div class="variant-container" style="display: flex;">
-                  <div class="variant-title"><%= item.name.capitalize %>:</div>
-                  <% item.options.each do |i| %>
-                    <button class="variant-option btn btn-primary"><%= i.name.capitalize %></button>
-                  <% end %>
-                </div>
-              <% end %>
-            </div>
-            <% end %>
             <div class="divider"></div>
             <div class="product-price">
               <h6>Price:</h6>
