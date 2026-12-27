@@ -2,7 +2,7 @@ class OrdersController < ApplicationController
   layout "application_v_2"
 
   before_action :authenticate_user
-  before_action :load_order, except: [:index]
+  before_action :load_order, except: [:index, :confirmed]
 
   rescue_from ActiveRecord::RecordNotFound, with: :order_not_found
 
@@ -12,6 +12,12 @@ class OrdersController < ApplicationController
   end
 
   def show
+  end
+
+  # "Order confirmed", after paying: your orders of that payment, one per business.
+  def confirmed
+    @orders = Order.where(customer_id: current_user.id, checkout_session_id: params[:payment].to_s).order(:id)
+    redirect_to orders_url if @orders.empty?
   end
 
   def update

@@ -1,0 +1,63 @@
+<%# What was bought in an order, what was paid for it, and where to pick it up. Orders from before December 2026 have no receipt. %>
+<% seller, receipt = order.seller, order.receipt %>
+<div class="list-items-section">
+  <div class="list-items-group">
+    <div class="name">
+      <h5> <%= seller ? link_to(seller.name, location_path(seller)) : order.seller_name %> </h5>
+    </div>
+    <div class="list-items">
+      <% if seller %>
+        <p class="pick-up">
+          <strong>Pick up at:</strong>
+          <%= order.pick_up_at.join(' · ').presence || "Please ask #{seller.name}" %>
+        </p>
+      <% end %>
+      <% if receipt %>
+        <table>
+          <thead>
+            <th class="product-image"></th>
+            <th> Product </th>
+            <th> Quantity </th>
+            <th> Unit price </th>
+            <th> Discount </th>
+            <th> Subtotal </th>
+          </thead>
+          <tbody>
+            <% receipt['items'].each do |item| %>
+              <% product = Product.find_by(id: item['product_id']) %>
+              <tr>
+                <td class="product-image">
+                  <% if product&.image.present? %>
+                    <%= image_tag product.image.url(:list), alt: item['name'] %>
+                  <% end %>
+                </td>
+                <td> <%= item['name'] %> </td>
+                <td> <%= item['quantity'] %> </td>
+                <td> <%= number_to_currency(item['price']) %> </td>
+                <td> <%= number_to_currency(item['discount']) %> </td>
+                <td> <%= number_to_currency(item['total']) %> </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <p> The products and prices of this order weren't recorded. </p>
+      <% end %>
+    </div>
+  </div>
+</div>
+<div class="pricing-section">
+  <div class="pricing-data">
+    <% if receipt %>
+      <table>
+        <tr> <td> Sub-Total: </td> <td> <%= number_to_currency(receipt['subtotal']) %> </td> </tr>
+        <% receipt['taxes'].each do |tax| %>
+          <tr> <td> <%= tax['name'] %>: </td> <td> <%= number_to_currency(tax['amount']) %> </td> </tr>
+        <% end %>
+        <tr> <td> Shipping: </td> <td> Free shipping </td> </tr>
+        <tr class="total"> <td> Total: </td> <td> <%= number_to_currency(receipt['total']) %> </td> </tr>
+      </table>
+    <% end %>
+    <p class="payment-method"> Payment method: <%= order.payment_method.upcase %> </p>
+  </div>
+</div>

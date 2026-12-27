@@ -1,45 +1,44 @@
+<% receipt = @order.receipt %>
 <div style="text-align:center">
-  <h2 style="margin-bottom:0">WE’VE RECEIVED YOUR PAYMENT</h2>
-  <div>Order Number: <%= @order.number %> </div>
+  <h2 style="margin-bottom:0"><%= @to_buyer ? 'WE’VE RECEIVED YOUR PAYMENT' : 'YOU HAVE A NEW ORDER' %></h2>
+  <div>Order Number: <%= @order.display_number %></div>
 
   <p>
-    Great news, <%= @user.name %>.<br/>
-    The item(s) listed below have been paid for!
+    <% if @to_buyer %>
+      Great news, <%= @order.customer.name %>.<br/>
+      The item(s) listed below have been paid for!
+    <% else %>
+      <%= @order.shipment.shipping_name %> bought the item(s) listed below from <%= @order.seller_name %>.<br/>
+      They have been paid for and will be picked up in store.
+    <% end %>
   </p>
 </div>
 
 <h3>Payment Details:</h3>
 <div style="padding:0 30px">
-  <b>Transaction Details:</b>
-  <br/>
-  <b>Merchant:</b> <a href="#"> <%= @order.seller.name %> </a>
+  <b>Merchant:</b> <%= @seller ? link_to(@seller.name, location_url(@seller)) : @order.seller_name %>
   <br/>
   <b>Payment Method:</b> <%= @order.payment_method.upcase %>
   <br/>
-  <b>Amount:</b> $1,768.93
+  <b>Amount:</b> <%= number_to_currency(receipt['total']) %>
   <br/>
-  <b>Transaction Date:</b> <%= @order.created_at %>
+  <b>Transaction Date:</b> <%= @order.created_at.strftime('%B %-d, %Y, %-l:%M %p') %>
   <br/>
 
-  <div style="gap:100px;display:flex;margin-top:15px">
-    <div>
-      <% address = JSON.parse(@order.shipment.shipping_address) %>
-      <b>Shipping To:</b>
-      <p style="margin-top: 5px">
-        <%= @order.shipment.shipping_name %>
+  <% if @to_buyer && @seller %>
+    <p>
+      <b>Pick Up At:</b>
+      <br/>
+      <%= @seller.name %>
+      <% @order.pick_up_at.each do |line| %>
         <br/>
-        <%= "#{address["line1"]}, #{address["city"]}, #{address["state"]}" %>
-      </p>
-    </div>
-  </div>
+        <%= line %>
+      <% end %>
+    </p>
+    <p>Please contact <%= link_to @seller.name, location_url(@seller) %> to arrange the pick-up, and have your order number ready.</p>
+  <% end %>
 
-  <b>Payment Information</b>
-  <p style="margin-top:5px">
-    Thank you for your payment to <a href="#"> <%= @order.seller.name %> </a>.
-    You will receive an email for a pick-up or delivery instructions after the merchant confirm your order are ready for pick up.
-  </p>
-
-  <table style="display: none; width: 100%;text-align:left;border-collapse:collapse">
+  <table style="width:100%;margin-top:15px;text-align:left;border-collapse:collapse">
     <thead>
       <tr>
         <th>Item</th>
@@ -48,53 +47,34 @@
       </tr>
     </thead>
     <tbody>
-      <tr style="vertical-align: baseline;">
-        <td>
-          Summer Sofa
-          <br/>
-          SKU: 123456789
-          <br/>
-          Colour: Black
-          <br/>
-          Size: Large
-        </td>
-        <td>1</td>
-        <td style="text-align:right">$1,579.40</td>
-      </tr>
+      <% receipt['items'].each do |item| %>
+        <tr>
+          <td><%= item['name'] %></td>
+          <td><%= item['quantity'] %></td>
+          <td style="text-align:right"><%= number_to_currency(item['total']) %></td>
+        </tr>
+      <% end %>
       <tr style="height:10px">
         <td colspan="3"></td>
       </tr>
-      <tr>
-        <td>Shipping & Handling:</td>
-        <td></td>
-        <td style="text-align:right">$0.00</td>
-      </tr>
-      <tr>
-        <td>Goods & Services Tax (GST):</td>
-        <td></td>
-        <td style="text-align:right">$78.97</td>
-      </tr>
-      <tr>
-        <td>Provincial Sales Tax (PST):</td>
-        <td></td>
-        <td style="text-align:right">$110.56</td>
-      </tr>
-      <tr>
-        <td>Harmonized Sales Tax (HST):</td>
-        <td></td>
-        <td style="text-align:right">$0.00</td>
-      </tr>
-      <tr style="border-top: 2px solid black">
-        <td><b>Transaction Total</b></td>
-        <td></td>
-        <td style="text-align:right"><b>$1,768.93</b></td>
+      <% receipt['taxes'].each do |tax| %>
+        <tr>
+          <td colspan="2"><%= tax['name'] %>:</td>
+          <td style="text-align:right"><%= number_to_currency(tax['amount']) %></td>
+        </tr>
+      <% end %>
+      <tr style="border-top:2px solid black">
+        <td colspan="2"><b>Transaction Total</b></td>
+        <td style="text-align:right"><b><%= number_to_currency(receipt['total']) %></b></td>
       </tr>
     </tbody>
   </table>
 
-  <br/>
-  <p>Have questions about your order? Visit our online <a href="#">Help Desk</a> for answers anytime.</p>
-  <p>Thanks again for shopping at <a href=<% root_url%>>ConnectedCity.com</a>.</p>
+  <p><%= link_to 'View the order', order_url(@order) %> on ConnectedCity.com<%= " (after signing in as a manager of #{@order.seller_name})" unless @to_buyer %>.</p>
+  <p>Have questions about <%= @to_buyer ? 'your' : 'this' %> order? Visit our online <%= link_to 'Help Desk', contact_url %> for answers anytime.</p>
+  <% if @to_buyer %>
+    <p>Thanks again for shopping at <%= link_to 'ConnectedCity.com', root_url %>.</p>
+  <% end %>
   <p>
     Best Regards,
     <br/>Online Customer Service

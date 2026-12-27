@@ -1,0 +1,29 @@
+<div class="order-page">
+  <div class="heading-section">
+    <h3> Thank you for your order! </h3>
+    <p>
+      Your payment of <strong><%= number_to_currency(@orders.sum { |order| order.receipt['total'].to_d }) %></strong> went through.
+      <% if @orders.many? %>
+        You bought from <%= @orders.size %> businesses, each has its own order.
+      <% end %>
+    </p>
+  </div>
+  <% @orders.each do |order| %>
+    <div class="confirmed-order">
+      <p>
+        Order number: <strong><%= order.display_number %></strong>
+        &nbsp;|&nbsp; <%= link_to 'View order details', order_path(order) %>
+        <% if order.seller %>
+          &nbsp;|&nbsp; <%= link_to "Go Back to #{order.seller.name}", location_path(order.seller) %>
+        <% end %>
+      </p>
+      <%= render 'receipt', order: order %>
+    </div>
+  <% end %>
+  <div class="order-buttons">
+    <%= link_to 'My Purchases', orders_path, class: 'btn' %>
+    <% if @cart.line_items.any? %>
+      <%= link_to 'Go back to your cart', cart_path(@cart), class: 'btn' %>
+    <% end %>
+  </div>
+</div>

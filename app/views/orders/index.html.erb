@@ -1,17 +1,10 @@
 <div class="orders-container">
-  <div class="actions-buttons">
-    <button> View My Business' Orders</button>
-  </div>
   <div class="header-section">
     <h3> Order Tracking - My Purchases </h3>
-    <p>
-      <span> Sort order by: </span>
-      Sort selection
-    </p>
   </div>
   <div class="orders-table-section">
     <div class="orders-table">
-      <% @orders.find_each do |order| %>
+      <% @orders.find_each(order: :desc) do |order| %>
         <div class="order-item">
           <div class="order-business">
             <div class="business-name"> <%= order.seller_name %> </div>
@@ -25,7 +18,7 @@
             <p> Status: <%= order.status.humanize %> </p>
             <p> Payment method: <%= order.payment_method.upcase %> </p>
             <p> Shipping status: <%= order.shipment.display_status %> </p>
-            <p> <strong> Order total: 0 </strong> </p>
+            <p> <strong> Order total: <%= order.receipt ? number_to_currency(order.receipt['total']) : 'not recorded' %> </strong> </p>
             <%= link_to 'View order details', order_path(order) %>
           </div>
           <div class="order-tracking-info">

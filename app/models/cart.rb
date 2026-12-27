@@ -63,11 +63,17 @@ class Cart < ApplicationRecord
   end
 
   def tax_pst_price
-    tax_pst * total_price_net
+    tax_price(tax_pst)
   end
 
   def tax_gst_price
-    tax_gst * total_price_net
+    tax_price(tax_gst)
+  end
+
+  # Every business charges its own taxes, rounded to the cent. That way the cart, Stripe's page and the orders show the
+  # same amounts (Order.receipt_for).
+  def tax_price(rate)
+    list_items.to_a.group_by(&:location_id).values.sum { |items| (items.sum(&:total_price) * rate.to_d).round(2) }
   end
 
   def total_tax

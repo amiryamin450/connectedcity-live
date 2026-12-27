@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_24_213634) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_27_190000) do
   create_table "active_admin_comments", id: :integer, charset: "utf8", collation: "utf8_unicode_ci", force: :cascade do |t|
     t.string "resource_id", null: false
     t.string "resource_type", null: false
@@ -790,6 +790,9 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_24_213634) do
     t.bigint "seller_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "checkout_session_id", collation: "utf8mb4_bin"
+    t.json "receipt"
+    t.index ["checkout_session_id", "seller_id"], name: "index_orders_on_checkout_session_id_and_seller_id", unique: true
     t.index ["customer_id"], name: "index_orders_on_customer_id"
     t.index ["seller_id"], name: "index_orders_on_seller_id"
   end

@@ -171,16 +171,27 @@ class CartsController < ApplicationController
     end
   end
 
+  # On to Stripe's page, where the buyer pays
   def checkout
     checkout_session = StripeService.new(cart: @cart, params: params).checkout
-  
+    return redirect_to(cart_url(@cart), alert: 'There is nothing to pay for in your cart.') if checkout_session.nil?
+
     redirect_to checkout_session.url, allow_other_host: true
+  rescue Stripe::StripeError => e
+    logger.error "Stripe's page for cart #{@cart.id} couldn't be opened: #{e.message}"
+    redirect_to cart_url(@cart), alert: "The payment page couldn't be opened, so nothing was charged. Please try again in a moment."
   end
 
+  # Back from Stripe's page
   def checkout_successful
-    StripeService.new(cart: @cart, params: params).checkout_successful
-  
-    redirect_to cart_url(@cart)
+    payment = StripeService.new(cart: @cart, params: params)
+
+    if payment.checkout_successful.any?
+      flash[:notice] = "We've emailed your receipt to #{current_user.email}." if payment.buyer_emailed?
+      redirect_to confirmed_orders_path(payment: params[:session_id])
+    else
+      redirect_to cart_url(@cart), alert: "We couldn't confirm this payment, so no order was placed. If your card was charged, please contact us before you pay again."
+    end
   end
 
   private
@@ -191,7 +202,7 @@ class CartsController < ApplicationController
 
     def invalid_cart
       logger.error "Attempt to access invalid cart #{params[:id]}"
-      redirect_to store_index_url, notice: 'Invalid cart'
+      redirect_to root_url, notice: 'Invalid cart'
     end
 
     def cart_params

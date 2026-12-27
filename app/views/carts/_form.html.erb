@@ -148,7 +148,8 @@
         </div>
         <div class="btn-checkout-row">
           <%= form_tag checkout_carts_path do %>
-            <%= hidden_field_tag "location_id", params[:slug] %>
+            <%# The shop to pay for in "Checkout for only this shop", also after a product was removed there %>
+            <%= hidden_field_tag "location_id", (line_items[0][0][:location_slug] if back_url.include?('slug=back')) %>
             <%= submit_tag 'Place Order', class: "btn btn-primary checkout-button" %>
           <% end %>
         </div>
@@ -356,13 +357,13 @@
       if (clicked) {
         $.ajax({
           url: `/line_items/${id}`,
-          data: JSON.stringify({ quantity: newQuantity }),
+          data: JSON.stringify({ quantity: newQuantity, location_id: $('.checkout-button').siblings('input[name=location_id]').val() }),
           method: "PUT",
           dataType: "json",
           headers: {
             Accept: 'application/json',
             'Content-Type': 'application/json',
-            'X-CSRF-Token': $('input[name=authenticity_token]').val(),
+            'X-CSRF-Token': $('meta[name=csrf-token]').attr('content'), // the tokens in the forms are for their own address only
           },
         }).done(function (response) {
           const { line_item, product, total_net, tax_pst, tax_gst, total_gross, total_quantity } = response;

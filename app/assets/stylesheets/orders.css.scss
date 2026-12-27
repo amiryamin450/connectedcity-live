@@ -26,6 +26,19 @@
     .order-tracking-info {
       text-align: right;
     }
+
+    @media (max-width: 767px) {
+      flex-direction: column;
+      gap: 15px;
+
+      .business-image {
+        height: auto;
+      }
+
+      .order-tracking-info {
+        text-align: left;
+      }
+    }
   }
 }
 
@@ -68,13 +81,19 @@
       .name {
         position: absolute;
         top: 0;
-        left: 0;
-        transform: translate(10%, -50%);
+        left: 15px;
+        max-width: calc(100% - 30px);
+        padding: 0 10px;
+        transform: translateY(-50%);
         background: #fff;
+
+        h5 {
+          margin: 0;
+        }
       }
 
       .list-items {
-        padding: 10px 20px;
+        padding: 25px 20px 10px;
 
         table {
           width: 100%;
@@ -87,11 +106,10 @@
             padding: 0 10px;
           }
 
-          .product-image {
+          td.product-image {
             height: 120px;
             width: 120px;
-            margin-top: 5px;
-            padding: 0 10px;
+            padding: 5px 10px;
 
             img {
               width: 100%;
@@ -113,14 +131,76 @@
     .pricing-data {
       min-width: 260px;
 
-      .line {
-        margin-top: 10px;
+      table {
+        width: 100%;
+      }
+
+      td:last-child {
+        text-align: right;
+      }
+
+      .total td {
         border-top: 1px solid black;
+        font-weight: bold;
       }
 
       .payment-method {
         margin-top: 20px;
       }
+    }
+  }
+
+  .confirmed-order {
+    margin: 35px 0;
+
+    .list-items-section {
+      margin-top: 30px;
+    }
+  }
+
+  .order-buttons .btn {
+    margin: 0 10px 10px 0;
+    border: 2px solid #10375C;
+    color: #10375C;
+    font-weight: 600;
+
+    &:hover {
+      background: #10375C;
+      color: #fff;
+    }
+  }
+
+  @media (max-width: 767px) {
+    padding: 30px 15px;
+
+    .product-image {
+      display: none;
+    }
+
+    .list-items-section .list-items-group .list-items {
+      padding: 35px 8px 10px;
+      font-size: 13px;
+      overflow-x: auto;
+
+      table th,
+      table td {
+        padding: 6px 3px;
+        vertical-align: top;
+      }
+    }
+  }
+}
+
+// After paying: the message bar lies over the page, so the order and the cart move down while it's open
+.alert + .content-holder {
+  .cart-shopping-body-section {
+    padding-top: 35px;
+  }
+
+  @media (max-width: 767px) {
+    .order-page,
+    .cart-shopping-body-section {
+      padding-top: 110px;
     }
   }
 }

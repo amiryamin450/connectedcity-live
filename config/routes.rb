@@ -37,7 +37,9 @@ Connectbook::Application.routes.draw do
     post :checkout, on: :collection
   end
 
-  resources :orders, only: [:index, :show, :update]
+  resources :orders, only: [:index, :show, :update] do
+    get :confirmed, on: :collection
+  end
 
   # Routes that require authentication.
   authenticate :user do

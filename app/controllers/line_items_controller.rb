@@ -60,8 +60,8 @@ class LineItemsController < ApplicationController
     qty_line_item = @line_item.quantity
     qty_param = params[:quantity]
     @line_item.quantity = qty_param > qty_product ? qty_product : qty_param
-    list_items = @cart.line_items
-    @cart.list_items = list_items
+    # "Checkout for only this shop" shows only that shop's amounts
+    @cart.list_items = params[:location_id].present? ? @cart.line_items.where(location_id: @line_item.location_id) : @cart.line_items
 
     respond_to do |format|
       if @line_item.save
