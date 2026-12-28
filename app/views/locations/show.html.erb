@@ -55,7 +55,7 @@
         <li class="breadcrumb-item"><a href="<%= @location.area_path %>/channel/<%= [@vertical_market.parent&.slug, @vertical_market.slug].compact.join('/') %>"><%= @vertical_market.name %></a></li>
       <% end %>
       <% if  @location.broker.present? %>
-        <li class="breadcrumb-item"><a href=<%="/business/#{@location.broker.slug}" %>><%= @location.broker.name %></a></li>
+        <li class="breadcrumb-item"><a href="<%= "/business/#{@location.broker.slug}" %>"><%= @location.broker.name %></a></li>
       <% end %>
       <li class="breadcrumb-item active" aria-current="page"><%=@location.name%></li>
     </ol>
@@ -99,7 +99,7 @@
                         <div class="col-12">
                             <div class="d-flex">
                               <i class="far fa-globe"></i>
-                              <p><%= link_to('Visit us online!', @location.website_url, target: :_blank) if @location.website_url.present? %></p>
+                              <p><%= website_link(@location) %></p>
                             </div>
                         </div>
                         <% if @location.show_email? %>
@@ -163,7 +163,7 @@
                   <div class="row justify-content-end align-items-center">
                     <% if (user_signed_in? and current_user.has_role? :admin) or (user_signed_in? and current_user.can_manage_location? @location)  %>
                       <div class="px-1 col-2 col-lg-2">
-                        <a class="btn btn-primary-outline px-1" style="background-color: #10375C; color: #fff;" href=<%="/business/#{@location.slug}/edit" %>>Edit</a>
+                        <a class="btn btn-primary-outline px-1" style="background-color: #10375C; color: #fff;" href="<%= "/business/#{@location.slug}/edit" %>">Edit</a>
                       </div>
                     <% end %>
 

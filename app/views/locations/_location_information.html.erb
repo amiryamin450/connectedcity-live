@@ -19,11 +19,12 @@
          <%= location.address %> &middot; <%= "#{location.city&.name} #{location&.province&.abbr}, #{location.postal_code}" %>
          <%= display_phone 'show_phone', 'phone', 'Phone', location %>
          <%= display_phone 'show_toll_free', 'toll_free', 'Toll Free', location %>
-          <%= raw "<div><strong>Fax:</strong> #{location.fax}</div>" if location.fax.present? %>
+          <%= content_tag(:div, content_tag(:strong, 'Fax:') + " #{location.fax}") if location.fax.present? %>
           <div>
+            <% website = website_link(location) %>
             <%= mail_to location.email if location.email.present? %>
-            <%= "|" if location.email.present? and location.website_url.present? %>
-            <%= link_to('Visit us online!', location.website_url, target: :_blank) if location.website_url.present? %>
+            <%= "|" if location.email.present? and website %>
+            <%= website %>
             <%= "| Broker: " if location.vertical_market_category_ids.include?(99)%>
             <%= link_to("#{location.broker.name}", location.broker) if location.vertical_market_category_ids.include?(99) %>
 

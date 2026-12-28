@@ -8,6 +8,14 @@ module LocationsHelper
     content_tag(:div, content_tag(:strong, "#{label}: ") + @location.send(field)) if @location.send(field).present?
   end
 
+  # "Visit us online!". Many websites were typed without the "http://"; what is no web address (a script, a single word)
+  # is no link.
+  def website_link(location)
+    url = location.website_url.to_s.strip
+    url = "http://#{url}" if url.match?(/\A[^:\s]+\.[^:\s]+/)
+    outside_link 'Visit us online!', url
+  end
+
   def show_save_button?(user_signed_in, vertical_markets_present)
   	vertical_markets_present unless !vertical_markets_present
   end

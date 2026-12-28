@@ -62,7 +62,7 @@
               <td><%= automotive_listing.body %></td>
               <td><%= automotive_listing.mileage %></td>
               <td><%= automotive_listing.stock_number %></td>
-              <td class="description"><%= automotive_listing.description.html_safe %></td>
+              <td class="description"><%= description_html(automotive_listing.description) %></td>
               <td><%= automotive_listing.powertrain_specs %></td>
               <td><%= automotive_listing.suspension_specs %></td>
               <td><%= automotive_listing.specs %></td>

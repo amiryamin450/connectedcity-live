@@ -45,8 +45,8 @@ meta title: ["Search results for \"#{params[:search]}\"", "#{@neighborhood.try(:
               <hr>
               <div class="contact-details">
                 <span><i class="fal fa-map-marker-alt"></i>
-                  <%= "#{location.address}".html_safe %>
-                  <%= "#{location.city.name if location.city.present? } B.C. #{location.postal_code}".html_safe %>
+                  <%= location.address %>
+                  <%= "#{location.city.name if location.city.present? } B.C. #{location.postal_code}" %>
                 </span>
                 <br>
                 <span><i class="far fa-phone-alt"></i><%= location.phone %></span>

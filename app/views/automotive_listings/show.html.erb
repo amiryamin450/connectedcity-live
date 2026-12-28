@@ -61,7 +61,7 @@
                   <div class="col-12">
                     <div class="d-flex">
                       <i class="far fa-globe"></i>
-                      <p><%= link_to('Visit us online!', @location.website_url, target: :_blank) if @location.website_url.present? %></p>
+                      <p><%= website_link(@location) %></p>
                     </div>
                   </div>
                   <div class="col-12">
@@ -142,9 +142,9 @@
             <hr>
             <div class="description">
               <h4>Description</h4>
-              <p class="short-description mt-0"><%= truncate_html(@automotive_listing.description&.html_safe, length: 80) %></p>
+              <p class="short-description mt-0"><%= truncate(rich_text_plain(@automotive_listing.description), length: 80, separator: ' ') %></p>
               <div class="collapse" id="textCollapse1">
-                <%= @automotive_listing.description&.html_safe %>
+                <%= description_html(@automotive_listing.description) %>
               </div>
               <a class="text-dark small expand-text" data-bs-toggle="collapse" href="#textCollapse1" role="button" aria-expanded="false" aria-controls="textCollapse" onclick="hideShortDescription('.description')">
                 View more

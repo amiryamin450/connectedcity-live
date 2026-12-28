@@ -6,7 +6,7 @@
         <div class="latest-message">
           <%# Nobody has written in a chat that was only opened. %>
           <% if (message = conversation.messages.last) %>
-            <span><%= truncate_html(message.body, length: 30 ) %></span>
+            <span><%= truncate(message.body, length: 30, separator: ' ') %></span>
             <span class="float-end"><%= message.created_at.strftime("%H:%M") %></span>
           <% end %>
         </div>
@@ -67,7 +67,9 @@
           var conversation = $(".conversation[data-conversation-id='<%= @conversation.id %>']");
           if (response.length > 0) {
             response.forEach((message) => {
-              conversation.find('.messages-list').find('ul').append(`<li class='row'><div><div class='message-received'>${message.body}</div></div></li>`);
+              const row = $("<li class='row'><div><div class='message-received'></div></div></li>");
+              row.find('.message-received').text(message.body); // as text: what somebody writes must not run as code
+              conversation.find('.messages-list').find('ul').append(row);
             });
             conversation.find(".messages-list").scrollTop(9999999999);
           }

@@ -47,13 +47,13 @@ jQuery ->
 
   $('body').on 'click', '.status-update-image', (event) ->
     if $(this).data('bia') == true
-      $('#status_update_image .location-name').html($(this).data('location-name'))
+      $('#status_update_image .location-name').text($(this).data('location-name'))
       $('#status_update_image .modal-body').html('<img src="' + $(this).data('large-image') + '" />')
     else
       content = $(this).parent().next('.modal-content')
       $('#status_update_image .modal-body').html(content.html())
       $('#status_update_image .modal-body p').linkify()
-      $('#status_update_image .location-name').html($(this).data('location'))
+      $('#status_update_image .location-name').text($(this).data('location'))
       setTimeout (->
         body = $('#status_update_image .modal-body')
         Window.helpers.initMap(body.find(".profile-map")[0])

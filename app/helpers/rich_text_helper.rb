@@ -28,7 +28,7 @@ module RichTextHelper
 
   # As plain text, e.g. for previews and sharing.
   def rich_text_plain(content)
-    text = content.to_s.gsub(%r{<br\s*/?>|</(p|div|li)>}i, ' ')
+    text = content.to_s.gsub(%r{<br\s*/?>|</(p|div|li|h[1-6])>}i, ' ')
     CGI.unescapeHTML(strip_tags(text)).squish
   end
 
