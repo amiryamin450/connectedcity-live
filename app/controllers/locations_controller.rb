@@ -7,6 +7,7 @@ class LocationsController < ApplicationController
 
   before_action :check_claim_business, only: [:claim, :claim_process]
   before_action :authorize_editing, only: [:edit, :update, :edit_citizen, :connect_stripe, :disconnect_stripe]
+  around_action :answer_claim_once, only: [:approve_claim, :reject_claim]
   before_action :check_active_location?, only: [:show, :show_citizen]
   before_action :profiles_for_members_only, only: [:show, :show_citizen]
   before_action :remember_return_to, only: :show
@@ -642,6 +643,14 @@ class LocationsController < ApplicationController
 
   def check_claim_business
     return redirect_to location_path(@location) if @location.business_owner.present?
+  end
+
+  # One click on "Approve" or "Reject" can send two requests: a double click, or a page of the old look, which loads its
+  # scripts twice. The second one waits for the first, finds the claim answered and only goes back to the list.
+  def answer_claim_once
+    @location.with_lock do
+      @location.claim_pending ? yield : redirect_to(pending_claims_locations_path)
+    end
   end
 
   def set_location

@@ -1,28 +1,44 @@
-<h1>Listing City News Articles</h1>
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
 
-<table class="table table-bordered table-striped table-hover">
-  <tr>
-    <th>Title</th>
-    <th>Category</th>
-    <th></th>
-  </tr>
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h1 class="my-4">City News Articles</h1>
 
-<% @news_articles.each do |news_article| %>
-  <tr>
-    <td><%= news_article.title %></td>
-    <td><%= news_article.city_news_category.name %></td>
-    <td>
-      <div class='btn-group'>
-        <%= link_to 'Show', news_article, class: 'btn btn-mini' %>
-        <%= link_to 'Edit', edit_city_news_article_path(news_article), class: 'btn btn-mini' %>
-        <%= link_to 'Destroy', news_article, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
-      </div>
-    </td>
-  </tr>
-<% end %>
-</table>
+  <% if @news_articles.any? %>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped table-hover">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Category</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+        <% @news_articles.each do |news_article| %>
+          <tr>
+            <td><%= news_article.title %></td>
+            <td><%= news_article.city_news_category&.name %></td>
+            <td>
+              <div class="btn-group">
+                <%= link_to 'Show', city_city_news_article_path('vancouver', news_article), class: 'btn btn-mini' %>
+                <% if can? :update, news_article %>
+                  <%= link_to 'Edit', edit_city_news_article_path(news_article), class: 'btn btn-mini' %>
+                  <%= link_to 'Destroy', news_article, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
+                <% end %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="alert notice">No city news articles found.</div>
+  <% end %>
 
-<br />
-
-<%= link_to 'New City news article', new_city_news_article_path, class: 'btn btn-primary' %>
-<%= link_to 'Back', :back, class: 'btn' %>
+  <% if can? :create, CityNewsArticle %>
+    <%= link_to 'New City news article', new_city_news_article_path, class: 'btn btn-primary mt-4' %>
+  <% end %>
+</div>

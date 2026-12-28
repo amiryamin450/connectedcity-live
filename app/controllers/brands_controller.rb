@@ -1,4 +1,6 @@
 class BrandsController < ApplicationController
+  layout -> { action_name == 'show' ? 'application_v_2' : 'application' }
+
   before_action :find_brand, only: [:show]
   load_and_authorize_resource find_by: :slug, except: [:autocomplete]
 
@@ -24,6 +26,9 @@ class BrandsController < ApplicationController
   # GET /brands/1
   # GET /brands/1.json
   def show
+    add_breadcrumb 'Home', root_path
+    add_breadcrumb @brand.name
+
     respond_to do |format|
       format.html
       format.json { render json: @brand }
@@ -89,7 +94,7 @@ class BrandsController < ApplicationController
   private
 
   def brand_params
-    params.require(:brand).permit(:description, :name, :slug, :logo, :website_url, :status_updates_attributes, :home_page_image)
+    params.require(:brand).permit(:description, :name, :slug, :logo, :website_url, :home_page_image)
   end
 
   def find_brand

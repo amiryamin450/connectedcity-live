@@ -1,4 +1,6 @@
 class SocialProfilesController < ApplicationController
+  layout 'application_v_2'
+
   before_action :load_location
   load_and_authorize_resource :social_profile, through: :owner, except: [:show]
   load_resource :social_profile, through: :owner, only: [:show]

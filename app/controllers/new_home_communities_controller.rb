@@ -51,11 +51,6 @@ class NewHomeCommunitiesController < ApplicationController
     redirect_to location_new_home_communities_path(@location)
   end
 
-  def destroy_status_update
-    @new_home_community.status_updates.find(params[:id]).destroy
-    redirect_to [@location, @new_home_community]
-  end
-
   private
 
   # The addresses have names in them, and CanCan only finds records by their number.

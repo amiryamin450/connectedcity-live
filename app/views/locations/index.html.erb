@@ -90,9 +90,9 @@
               <%= link_to 'Show', location, :class => 'btn btn-mini' %>
               <%= link_to 'Edit', edit_location_path(location), :class => 'btn btn-mini' %>
               <% if location.active? %>
-                <%= link_to 'In-Active', update_status_location_path(location, :in_active), :class => 'btn btn-mini' %>
+                <%= link_to 'In-Active', update_status_location_path(location, :in_active), method: :put, :class => 'btn btn-mini' %>
               <% else %>
-                <%= link_to 'Active', update_status_location_path(location, :active), :class => 'btn btn-mini' %>
+                <%= link_to 'Active', update_status_location_path(location, :active), method: :put, :class => 'btn btn-mini' %>
               <% end %>
               <%= link_to 'Destroy', location, method: :delete, data: {confirm: 'Are you sure?'}, :class => 'btn btn-mini' %>
             </div>

@@ -1,19 +1,20 @@
-<h2>Change your password</h2>
+<div class="p-5">
+  <h2>Change your password</h2>
 
-<%= simple_form_for(resource, :as => resource_name, :url => password_path(resource_name), :html => { :method => :put }) do |f| %>
-  <%= f.error_notification %>
+  <%# The link from the email works for a few hours, and once. %>
+  <% if resource.errors[:reset_password_token].any? %>
+    <div class="alert alert-danger" role="alert">
+      <%= resource.errors.full_messages_for(:reset_password_token).to_sentence %>.
+      <%= link_to 'Send me a new link', new_password_path(resource_name), class: 'alert-link' %>
+    </div>
+  <% end %>
 
-  <%= f.input :reset_password_token, :as => :hidden %>
-  <%= f.full_error :reset_password_token %>
+  <%= simple_form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put }) do |f| %>
+    <%= f.input :reset_password_token, as: :hidden %>
+    <%= f.input :password, label: "New password", required: true, input_html: { class: "form-control w-100 w-md-25", autocomplete: 'new-password' }, wrapper_html: { class: "col-12 col-md-6" }, label_html: { class: 'fw-bold mt-2' } %>
+    <%= f.input :password_confirmation, label: "Confirm your new password", required: true, input_html: { class: "form-control w-100 w-md-25", autocomplete: 'new-password' }, wrapper_html: { class: "col-12 col-md-6" }, label_html: { class: 'fw-bold mt-2' } %>
+    <%= f.button :submit, "Change my password", class: 'btn-primary my-3' %>
+  <% end %>
 
-  <div class="form-inputs">
-    <%= f.input :password, :label => "New password", :required => true %>
-    <%= f.input :password_confirmation, :label => "Confirm your new password", :required => true %>
-  </div>
-
-  <div class="form-actions">
-    <%= f.button :submit, "Change my password" %>
-  </div>
-<% end %>
-
-<%= render "devise/shared/links" %>
+  <%= render "devise/shared/links" %>
+</div>

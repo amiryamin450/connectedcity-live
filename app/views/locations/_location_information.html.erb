@@ -56,7 +56,7 @@
           <% end %>
 
           <% if show_release_business_button?(user_signed_in?, current_user, location) %>
-            <%= link_to "Release Business", release_location_path(location), class: 'btn btn-mini btn-danger' %>
+            <%= link_to "Release Business", release_location_path(location), method: :put, class: 'btn btn-mini btn-danger' %>
           <% end %>
 
           <% if show_claim_pending?(user_signed_in?, current_user, location) %>

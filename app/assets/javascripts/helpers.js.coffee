@@ -6,10 +6,8 @@ Window.helpers =
       attribution: ''
       maxZoom: 18)
     tiles.addTo map
-    if $(el).data("coordinates")
-      loc = $(el).data("coordinates")
-    else
-      loc = Window.profile_marker
+    # Some businesses have no coordinates.
+    loc = $(el).data("coordinates") || {}
     if (loc['lat'] != null && loc['long'] != null)
       pt = new (L.LatLng)(loc['lat'], loc['long'])
       marker = new (L.Marker)(pt)

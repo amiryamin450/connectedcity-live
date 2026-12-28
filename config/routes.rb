@@ -16,7 +16,7 @@ Connectbook::Application.routes.draw do
     end
   end
 
-  devise_for :users, controllers: { omniauth_callbacks: 'omniauth_callbacks', registrations: "registrations", confirmations: "confirmations", sessions: "sessions" }
+  devise_for :users, controllers: { omniauth_callbacks: 'omniauth_callbacks', registrations: "registrations", confirmations: "confirmations", passwords: "passwords", sessions: "sessions" }
 
   devise_scope :user do
     get 'business_sign_up', :to => 'registrations#new', as: :business_sign_up
@@ -26,7 +26,7 @@ Connectbook::Application.routes.draw do
     get 'reset_2fa_code/:id', to: 'sessions#reset_2fa_code'
   end
 
-  resources :line_items
+  resources :line_items, only: [:create, :update, :destroy]
 
   resources :carts do
     member do
@@ -49,13 +49,12 @@ Connectbook::Application.routes.draw do
       end
     end
 
-    resources :classified_images, only: [:destroy]
     resources :classified_listings, except: [:index, :show]
     resources :favorites, only: [:create, :destroy] do
       post :user_follow, on: :collection
     end
     resources :location_images, only: [:destroy]
-    resources :product_images, only: [:destroy, :new, :create] do
+    resources :product_images, only: [:destroy, :create] do
       collection do
         post :upload_images
       end
@@ -92,21 +91,9 @@ Connectbook::Application.routes.draw do
       resources :location_menus, except: [:show]
       resources :news_articles, path: 'news', except: [:show]
 
-      resources :new_home_communities, except: [:show] do
-        resources :status_updates, only: [] do
-          member do
-            delete "destroy_status_update", controller: "new_home_communities", as: ''
-          end
-        end
-      end
+      resources :new_home_communities, except: [:show]
 
-      resources :rental_properties, except: [:show] do
-        resources :status_updates, only: [] do
-          member do
-            delete "destroy_status_update", controller: "rental_properties", as: ''
-          end
-        end
-      end
+      resources :rental_properties, except: [:show]
 
       resources :products, except: [:show] do
         collection do
@@ -123,7 +110,7 @@ Connectbook::Application.routes.draw do
       member do
         get 'claim', action: :claim, as: :claim
         put 'claim', action: :claim_process
-        get 'release', action: :release, as: :release
+        put 'release', action: :release, as: :release
         get :connected_advertiser, as: :connected_advertiser
       end
 
@@ -181,7 +168,6 @@ Connectbook::Application.routes.draw do
     resources :messages, as: :mailboxer_conversations, only: [:show]
 
     get 'brands_autocomplete' => 'brands#autocomplete'
-    get 'profile' => 'profile#show'
     get 'redeem/coupon/:id', to: 'coupons#redeem', as: :redeem_coupon
     get 'release/coupon/:id', to: 'user#release_coupon', as: :release_coupon
     get 'messenger', to: 'messages#messenger'
@@ -225,9 +211,11 @@ Connectbook::Application.routes.draw do
         post :bulk_delete
       end
 
+      # What changes something never answers to a plain address (get): one hidden in a post, as a picture, would be opened
+      # by the browser of everybody who reads the post, admins too.
       member do
-        get :make_admin
-        get :remove_admin
+        put :make_admin
+        put :remove_admin
       end
     end
 
@@ -255,9 +243,9 @@ Connectbook::Application.routes.draw do
       end
 
       member do
-        get :approve_claim
-        get :reject_claim
-        get 'update_status/:status', action: :update_status, as: :update_status
+        put :approve_claim
+        put :reject_claim
+        put 'update_status/:status', action: :update_status, as: :update_status
       end
     end
 
@@ -344,7 +332,7 @@ Connectbook::Application.routes.draw do
     end
 
     get 'connect_stripe'
-    get 'disconnect_stripe'
+    put 'disconnect_stripe'
   end
 
   resources :videos do

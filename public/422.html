@@ -1,26 +1,49 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>The change you wanted was rejected (422)</title>
-  <style type="text/css">
-    body { background-color: #fff; color: #666; text-align: center; font-family: arial, sans-serif; }
-    div.dialog {
-      width: 25em;
-      padding: 0 4em;
-      margin: 4em auto 0 auto;
-      border: 1px solid #ccc;
-      border-right-color: #999;
-      border-bottom-color: #999;
-    }
-    h1 { font-size: 100%; color: #f00; line-height: 1.5em; }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your change was not saved (422) - ConnectedCity</title>
+  <!-- public/422.html: a plain file, because it also has to show when the site or its database doesn't work.
+       404.html, 422.html and 500.html differ only in their texts. -->
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font: 16px/1.5 Lato, "Helvetica Neue", Arial, sans-serif; color: #212529; }
+    header, footer { padding: 24px; background: #10375c; }
+    header img { display: block; max-width: 100%; max-height: 52px; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 16px; }
+    nav a { color: #fff; text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    main { flex: 1; padding: 64px 24px; text-align: center; }
+    h1 { margin: 0 0 8px; font-size: 32px; line-height: 1.2; color: #10375c; }
+    p { margin: 0 auto 32px; max-width: 32em; }
+    .button { display: inline-block; padding: 8px 20px; border-radius: 4px; background: #0d6efd; color: #fff; text-decoration: none; }
+    footer nav { margin: 0; justify-content: center; }
   </style>
 </head>
 
 <body>
-  <!-- This file lives in public/422.html -->
-  <div class="dialog">
-    <h1>The change you wanted was rejected.</h1>
-    <p>Maybe you tried to change something you didn't have access to.</p>
-  </div>
+  <header>
+    <a href="/"><img src="/cc_2.0/images/logo.svg" alt="ConnectedCity" width="304" height="52"></a>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/classifieds">Classifieds</a>
+      <a href="/employment-opportunities">Jobs</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Your change wasn't saved</h1>
+    <p>The page may have been open for too long, or you don't have access to what you tried to change. Please go back, reload the page and try again.</p>
+    <a class="button" href="/">Go to the home page</a>
+  </main>
+
+  <footer>
+    <nav>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </nav>
+  </footer>
 </body>
 </html>

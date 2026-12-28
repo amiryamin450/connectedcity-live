@@ -1,7 +1,7 @@
 module ApplicationHelper
   POST_PAGES = %w[
     status_updates news_articles blog_entries events products services coupons employment_listings media_attachments
-    real_estate_listings rental_properties rental_units new_home_communities new_homes
+    real_estate_listings rental_properties rental_units new_home_communities new_homes location_menus
   ].freeze
 
   # The business or profile whose posts are listed, written or shown on this page. The layout links back to it above and

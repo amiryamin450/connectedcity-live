@@ -1,35 +1,28 @@
-<% if is_food_and_dining(@location) %>
-  <h1>Menus</h1>
-<% else %>
-  <h1>Flyers</h1>
-<% end %>
-<br />
-<br />
-<% if is_food_and_dining(@location) %>
-  <%= link_to 'New Menu Image', new_location_location_menu_path, class: 'btn btn-primary' %>
-<% else %>
-  <%= link_to 'New Flyer Image', new_location_location_menu_path, class: 'btn btn-primary' %>
-<% end %>
-<br />
-<br />
-<table>
-  <tr>
-    <th></th>
-    <th></th>
-    <th></th>
-  </tr>
+<% kind = is_food_and_dining(@location) ? 'Menu' : 'Flyer' %>
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h1 class="my-4"><%= kind.pluralize %></h1>
 
-<% @location_menus.each do |location_menu| %>
-  <tr>
-    <td><%= link_to(image_tag("#{@base_url}/system/location_menu/#{location_menu.id}/display/#{location_menu.image_file_name}"), location_location_menu_path(@location, location_menu)) %></td>
-    <td><%= link_to 'Edit', edit_location_location_menu_path(@location, location_menu), class: 'btn btn-primary' %></td>
-    <td><%= link_to 'Delete', location_location_menu_path(@location, location_menu), class: 'btn btn-danger', method: :delete, data: { confirm: 'Are you sure?' } %></td>
-  </tr>
-  <tr>
-    <td>&nbsp;</td>
-  </tr>
-<% end %>
-</table>
-<br />
-<br />
-<br />
+  <% if @location_menus.any? %>
+    <div class="row">
+      <% @location_menus.each do |location_menu| %>
+        <div class="col-12 col-sm-6 col-lg-3 mb-4">
+          <%= link_to location_location_menu_path(@location, location_menu) do %>
+            <%= image_tag location_menu.image.url(:display), class: 'img-thumbnail w-100', alt: "#{kind} of #{@location.name}" %>
+          <% end %>
+          <% if can? :update, location_menu %>
+            <div class="mt-2">
+              <%= link_to 'Edit', edit_location_location_menu_path(@location, location_menu), class: 'btn btn-primary' %>
+              <%= link_to 'Delete', location_location_menu_path(@location, location_menu), class: 'btn btn-danger', method: :delete, data: { confirm: 'Are you sure?' } %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="alert notice">No <%= kind.downcase.pluralize %> found.</div>
+  <% end %>
+
+  <% if can? :create, LocationMenu %>
+    <%= link_to "New #{kind} Image", new_location_location_menu_path(@location), class: 'btn btn-primary' %>
+  <% end %>
+</div>

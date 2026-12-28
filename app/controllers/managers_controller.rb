@@ -1,4 +1,6 @@
 class ManagersController < ApplicationController
+  layout 'application_v_2'
+
   load_and_authorize_resource :location, find_by: :slug
   load_and_authorize_resource :manager, through: :location
 
@@ -35,7 +37,8 @@ class ManagersController < ApplicationController
   end
 
   def handle_breadcrumbs
-    add_breadcrumb @location.name, "#{@base_path}business/#{@location.slug}"
-    add_breadcrumb "Editing #{@location.name}"
+    add_breadcrumb @location.name, location_path(@location)
+    add_breadcrumb "Editing #{@location.name}", edit_location_path(@location)
+    add_breadcrumb 'Add Manager'
   end
 end

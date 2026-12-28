@@ -1,4 +1,6 @@
 class CityNewsArticlesController < ApplicationController
+  layout -> { action_name.in?(%w[index show]) ? 'application_v_2' : 'application' }
+
   load_and_authorize_resource find_by: :slug, only: [:edit, :update, :show, :destroy]
   load_and_authorize_resource except: [:guide, :index, :filter_updates, :filter_media_attachments, :filter_news_articles, :filter_events, :get_neighborhoods, :get_sub_neighborhoods, :get_route_sub_neighborhoods]
 
@@ -7,7 +9,10 @@ class CityNewsArticlesController < ApplicationController
   # GET /city_news_articles
   # GET /city_news_articles.json
   def index
-    @news_articles = CityNewsArticle.all
+    @news_articles = CityNewsArticle.includes(:city_news_category)
+
+    add_breadcrumb 'Home', root_path
+    add_breadcrumb 'City News'
 
     respond_to do |format|
       format.html
@@ -157,9 +162,7 @@ class CityNewsArticlesController < ApplicationController
   # GET /city_news_articles/1
   # GET /city_news_articles/1.json
   def show
-    # @city_news_article = CityNewsArticle.find(params[:id])
-
-    add_breadcrumb '<i class="icon-home"></i> Home'.html_safe, root_path
+    add_breadcrumb 'Home', root_path
     add_breadcrumb 'City News', city_guide_path('vancouver', 'news')
     add_breadcrumb @city_news_article.city_news_category.name, city_news_category_path(@city_news_article.city_news_category)
     add_breadcrumb @city_news_article.title

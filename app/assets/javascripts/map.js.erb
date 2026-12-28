@@ -147,12 +147,6 @@ function showMap(el) {
 }
 
 $(document).ready(function () {
-  // The one place of a listing, rental or new home. The old layout loads these scripts twice, and a map is made once.
-  var place = $("#profile-map")[0];
-  if (place && !place._leaflet) {
-    Window.helpers.initMap(place);
-  }
-
   if ($("#map").is(":visible") > 0) {
     showMap("map");
   }

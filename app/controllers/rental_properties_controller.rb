@@ -50,11 +50,6 @@ class RentalPropertiesController < ApplicationController
     redirect_to location_rental_properties_path(@location)
   end
 
-  def destroy_status_update
-    @rental_property.status_updates.find(params[:id]).destroy
-    redirect_to [@location, @rental_property]
-  end
-
   private
 
   # The addresses have names in them, and CanCan only finds records by their number.

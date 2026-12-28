@@ -5,21 +5,24 @@ meta title: "#{@neighborhood.try(:name) || @district.try(:name) || @city.try(:na
      canonical: url_for(Rails.application.routes.recognize_path(request.path).merge({only_path: false, protocol: 'https'}))
 
 %>
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
 
-<h1>City News - <%= @city_news_category.name %> </h1>
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h1 class="my-4">City News - <%= @city_news_category.name %></h1>
 
-<% if @city_news_category.city_news_articles.size > 0 %>
-<div class="row-fluid classified-category">
-  <div class="row-fluid classified-header" style="background-color: <%= "#{@city_news_category.heading_color}" %>">
-
-    <div class="span12 head-cell"><%= @city_news_category.name %></div>
-  </div>
-
-  <% @city_news_category.city_news_articles.each do |listing| %>
-  <div class="row-fluid classified-detail-row" style="border-color: <%= @city_news_category.heading_color %>">
-    <div class="span12" style="border-color: <%= @city_news_category.heading_color %>"><%= link_to listing.title, listing %></div>
-  </div>
-  <% end -%>
-
+  <% articles = @city_news_category.city_news_articles %>
+  <% if articles.any? %>
+    <div class="card" style="border-color: <%= @city_news_category.heading_color %>">
+      <div class="card-header fw-bold text-white" style="background-color: <%= @city_news_category.heading_color %>"><%= @city_news_category.name %></div>
+      <div class="list-group list-group-flush">
+        <% articles.each do |article| %>
+          <%= link_to article.title, city_city_news_article_path('vancouver', article), class: 'list-group-item list-group-item-action' %>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <div class="alert alert-dark" role="alert">No <%= @city_news_category.name %> news found.</div>
+  <% end %>
 </div>
-<% end -%>

@@ -261,7 +261,7 @@
                   <% stripe_connect_status = StripeService.new(location: @location).stripe_connect_status %>
                   <% if stripe_connect_status %>
                     Stripe Account is connected
-                    <%= link_to 'Disconnect', location_disconnect_stripe_path(@location), onclick: "return confirm('Are you sure to disconnect your account?')" %>
+                    <%= link_to 'Disconnect', location_disconnect_stripe_path(@location), method: :put, data: { confirm: 'Are you sure to disconnect your account?' } %>
                   <% else %>
                     <%= link_to 'Stripe Connect',location_connect_stripe_path(@location), class: 'd-block' %>
                   <% end %>

@@ -1,4 +1,6 @@
 class CityNewsCategoriesController < ApplicationController
+  layout -> { action_name == 'show' ? 'application_v_2' : 'application' }
+
   load_and_authorize_resource find_by: :slug
   # GET /city_news_categories
   # GET /city_news_categories.json
@@ -14,9 +16,7 @@ class CityNewsCategoriesController < ApplicationController
   # GET /city_news_categories/1
   # GET /city_news_categories/1.json
   def show
-    # @city_news_category = CityNewsCategory.find(params[:id])
-
-    add_breadcrumb '<i class="icon-home"></i> Home'.html_safe, root_path
+    add_breadcrumb 'Home', root_path
     add_breadcrumb 'City News', city_guide_path('vancouver', 'news')
     add_breadcrumb @city_news_category.name
 

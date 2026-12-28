@@ -175,15 +175,6 @@ class ApplicationController < ActionController::Base
     end
   end
 
-  def set_location_dependent_vertical_market_crumbs
-    @vertical_market = @location.vertical_market_categories.first.vertical_market
-    add_breadcrumb '<i class="icon-home"></i> Home'.html_safe, @base_path
-    add_breadcrumb @vertical_market.name, "#{@base_path}guide/#{@vertical_market.slug}"
-    # add_breadcrumb @location.vertical_market_categories.first.name, "#{@base_path}category/#{@location.vertical_market_categories.first.slug}"
-    add_breadcrumb @location.broker.name, "#{@base_path}business/#{@location.broker.slug}" if @location.broker.present?
-    add_breadcrumb @location.name, location_path(@location)
-  end
-
   def category_news
     names = [
       'City Council',

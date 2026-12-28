@@ -1,5 +1,13 @@
-<%= simple_form_for @manager, url: location_managers_path(@location) do |m| %>
-  <%= m.error_notification %>
-  <%= m.input :new_manager_email, label: 'New manager email:' %>
-  <%= m.button :submit, value: 'Add New Manager' %>
-<% end %>
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
+
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h2 class="my-4">Add Manager</h2>
+
+  <%= simple_form_for @manager, url: location_managers_path(@location) do |m| %>
+    <%= m.input :new_manager_email, as: :email, required: true, label: 'New manager email', hint: 'The person needs a ConnectedCity account with this email.', wrapper_html: { class: 'col-12 col-md-6' } %>
+    <%= m.button :submit, 'Add New Manager', class: 'btn-primary' %>
+    <%= link_to 'Cancel', edit_location_path(@location), class: 'btn' %>
+  <% end %>
+</div>

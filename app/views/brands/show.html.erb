@@ -1,122 +1,89 @@
+<%
 
-<div class="row-fluid">
-  <div class="span8">
-    <h3><%= @brand.name %>
-      <% if user_signed_in? and current_user.has_role? :admin %>
-      <small>
-        <%= link_to 'edit', edit_brand_path(@brand) %>
-      </small>
-      <% end -%>  
-    </h3>
-  </div>
-  <div class="span4">
-    <%= render 'search_form', { locals: {css_class: 'hidden-mobile'} } %>
-  </div>
-</div>
+meta title: @brand.name,
+     description: "",
+     canonical: url_for(Rails.application.routes.recognize_path(request.path).merge({only_path: false, protocol: 'https'}))
 
-<div class="row-fluid">
-  <div class="span8">
-    <div class="row-fluid">
-      <div class="span12 metro-img thumbnail">
-        <%= image_tag @brand.home_page_image.url(:home_page) %>
-      </div>
-    </div>
+# Some websites were typed without the "http://".
+website = @brand.website_url.to_s.strip
+website = "http://#{website}" if website.present? && !website.match?(/\A[a-z]+:/i)
 
-    <div class="row-fluid">
-      <div class="span12">
-        <div class="holder pad10">
-          <h5>Featured Businesses</h5>
-          <div class="row-fluid">
-            <% @brand.locations.order("RAND()").limit(6).each do |location| %>
-            <div class="span2">
-              <div class="thumbnail">
-                <div style="min-height: 100px; text-align: center;">
-                  <%= link_to(image_tag(location.logo.url(:bia_display)), location) %>
+# Most brands were imported with this in place of a text.
+text = housing_text(@brand.description) unless @brand.description == 'A Description'
+
+businesses = @brand.locations.order("RAND()").limit(6).to_a
+
+%>
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
+
+<div class="business-body-section">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="business-info">
+          <div class="business-card">
+            <% if @brand.home_page_image.present? %>
+              <%= image_tag @brand.home_page_image.url(:home_page), class: 'brand-photo', alt: '' %>
+            <% end %>
+
+            <div class="brand-contact-details pt-3">
+              <div class="row">
+                <% if @brand.logo.present? %>
+                  <div class="col-4 col-md-3">
+                    <div class="brand-icon"><%= image_tag @brand.logo.url(:display), alt: '' %></div>
+                  </div>
+                <% end %>
+                <div class="col">
+                  <div class="title"><h1 class="h3"><%= @brand.name %></h1></div>
+                  <p class="mb-0"><%= outside_link 'Visit us online!', website %></p>
                 </div>
-                
-                <div><%= location.name %></div>
               </div>
             </div>
-            <% end -%>  
+
+            <% if can? :update, @brand %>
+              <%= link_to 'Edit', edit_brand_path(@brand), class: 'btn btn-primary mt-3' %>
+            <% end %>
+
+            <% if text %>
+              <hr>
+              <div class="long-text">
+                <h4>About <%= @brand.name %></h4>
+                <%= text %>
+              </div>
+            <% end %>
           </div>
         </div>
       </div>
-    </div>
-    <div class="row-fluid">
-      <div class="span6">
-        <div class="holder pad10">
-          <h5>Market Updates
-           <% if user_signed_in? and current_user.has_role? :admin %>
-           <small><%= link_to "(add)", "#status_update", class: 'small', role: :button, data: {toggle: 'modal'} %></small>
-           <% end %>
-         </h5>
-         <% if @brand.status_updates.size > 0 %>
-         <% @brand.status_updates.sort_by(&:created_at).reverse!.each do |update| %>
-         <div class="row-fluid status-update">
-          <div class="span2">
-            <%= image_tag update.statusable.logo.url if update.statusable.logo? %>
+
+      <div class="col-md-6">
+        <% if businesses.any? %>
+          <div class="business-product-body">
+            <div class="card-label-five">
+              <div class="title"><h4>Featured Businesses</h4></div>
+            </div>
+            <div class="row card-row">
+              <% businesses.each do |business| %>
+                <div class="col-6 col-md-4">
+                  <div class="business-body-card">
+                    <%= link_to business, title: business.name do %>
+                      <div class="img">
+                        <% if business.logo.present? %>
+                          <%= image_tag business.logo.url(:bia_display), alt: '' %>
+                        <% else %>
+                          <i class="fas fa-store no-photo"></i>
+                        <% end %>
+                      </div>
+                    <% end %>
+                    <div class="title card-name"><h3><%= link_to business.name, business %></h3></div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
           </div>
-          <div class="span10">
-            <div class="name"><%= link_to update.statusable.name, update.statusable %> <span class="time-ago"> <%= "#{time_ago_in_words(update.created_at)} ago" %></span></div>
-            <div><%= rich_text_html(update.content) %></div>
-          </div>                
-        </div>
-        <% end %>
-        <% else %>
-        <div class="alert">No Market Updates found.</div>
-        <% end %>
-
-      </div>
-    </div>
-    <div class="span6">
-      <div class="holder pad10">
-        <h5>Events</h5>
-        <% if @brand.news_articles.size > 0 %>
-        <% @brand.news_articles.order(:created_at).each do |article| %>
-
-        <div class="row-fluid article">
-          <div class="span1">
-            <%= image_tag article.newsable.logo.url(:thumb) if article.newsable.logo? %>
-          </div>
-          <div class="span11">
-            <div class="name"><%= link_to article.title, [article.newsable, article] %> <span class="time-ago"> <%= "#{time_ago_in_words(article.created_at)} ago" %>. by <%= link_to article.newsable.name, article.newsable %></span></div>
-            <div><%= truncate(rich_text_plain(article.content), length: 300, separator: ' ') %></div>
-
-          </div>                
-        </div>
-        <% end %>
-        <% else %>
-        <div class="alert">No Events found.</div>
         <% end %>
       </div>
     </div>
   </div>
 </div>
-
-
-<div class="span4">
-  <%= render 'application/join_now' %>
-
-  <div class="row-fluid">
-    <div class="holder pad10 clearfix">
-      <h5>About <%= @brand.name %> BIA</h5>
-      <div class="pull-left clearfix" style="margin-right: 10px; margin-bottom: 10px;">
-        <%= image_tag(@brand.logo.url(:display), class: '') %>
-      </div>        
-      <%= @brand.description.html_safe %>
-      <div class="" style="margin-top: 10px; clear: both;">
-        <%= link_to "Visit us online!", @brand.website_url, class: 'btn btn-success input-block-level' if @brand.website_url.present? %>
-      </div>
-    </div>
-  </div>
-
-</div>
-</div>
-
-
-<% if user_signed_in? and current_user.has_role? :admin %>
-<%############# status update ###############%>
-
-<%= render 'status_update_form' %>
-
-<% end %>
