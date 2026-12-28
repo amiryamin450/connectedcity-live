@@ -1,4 +1,6 @@
 class ClassifiedCategoriesController < ApplicationController
+  layout -> { action_name == 'show' ? 'application_v_2' : 'application' }
+
   load_and_authorize_resource find_by: :slug
   # GET /classified_categories
   # GET /classified_categories.json
@@ -15,6 +17,7 @@ class ClassifiedCategoriesController < ApplicationController
   # GET /classified_categories/1.json
   def show
     # @classified_category = ClassifiedCategory.find(params[:id])
+    @classified_listings = @classified_category.classified_listings.includes(:classified_images, :place).order(id: :desc).page(params[:page].to_s).per(48)
 
     add_breadcrumb '<i class="icon-home"></i> Home'.html_safe, root_path
     add_breadcrumb 'Classifieds', classifieds_path

@@ -1,4 +1,6 @@
 class EmploymentCategoriesController < ApplicationController
+  layout -> { action_name == 'show' ? 'application_v_2' : 'application' }
+
   load_and_authorize_resource find_by: :slug
   # GET /employment_categories
   # GET /employment_categories.json
@@ -15,6 +17,12 @@ class EmploymentCategoriesController < ApplicationController
   # GET /employment_categories/1.json
   def show
     # @employment_category = EmploymentCategory.find(params[:id])
+    # Not the jobs whose business is gone.
+    @employment_listings = @employment_category.employment_listings.joins(:location).includes(:location).order(id: :desc).page(params[:page].to_s).per(48)
+
+    add_breadcrumb '<i class="icon-home"></i> Home'.html_safe, root_path
+    add_breadcrumb 'Employment Opportunities', employment_opportunity_path
+    add_breadcrumb @employment_category.name
 
     respond_to do |format|
       format.html

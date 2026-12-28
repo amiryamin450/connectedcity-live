@@ -1,0 +1,24 @@
+<%# Ads as cards, on Classifieds and on a category's page. Local: ads. %>
+<% ads.each do |ad| %>
+  <% photo = ad.classified_images.first %>
+  <div class="col-6 col-md-2 ad-card">
+    <div class="category-body-card">
+      <div class="img">
+        <%= link_to ad, tabindex: -1 do %>
+          <% if photo %><%= image_tag photo.image.url(:large), alt: '', loading: 'lazy' %><% else %><i class="fal fa-image no-photo"></i><% end %>
+        <% end %>
+      </div>
+      <div class="title">
+        <h4><%= link_to ad.title, ad %></h4>
+      </div>
+      <hr>
+      <div class="contact-details">
+        <span><i class="fal fa-tag"></i><%= humanized_money_with_symbol ad.price %></span>
+        <br>
+        <span><i class="fal fa-info-circle"></i><%= classified_condition ad %></span>
+        <br>
+        <span><i class="fal fa-map-marker-alt"></i><%= ad.place&.csdname %></span>
+      </div>
+    </div>
+  </div>
+<% end %>

@@ -1,0 +1,23 @@
+<%# Jobs as cards, on the Jobs page and on a category's page. Local: jobs, with their businesses loaded (see preload_location_images). %>
+<% jobs.each do |job| %>
+  <div class="col-md-2">
+    <div class="category-body-card">
+      <div class="img">
+        <%= link_to image_tag(get_location_image_url(job.location), alt: '', loading: 'lazy'), [job.location, job], tabindex: -1 %>
+      </div>
+      <div class="title">
+        <h4><%= link_to job.title, [job.location, job] %></h4>
+      </div>
+      <hr>
+      <div class="contact-details">
+        <span><i class="fal fa-building"></i><%= link_to job.location.name, job.location %></span>
+        <br>
+        <% if job.number_of_positions %>
+          <span><i class="fal fa-user-plus"></i><%= pluralize(job.number_of_positions, 'position') %></span>
+          <br>
+        <% end %>
+        <span><i class="fal fa-calendar-alt"></i>Apply by <%= job.application_deadline.strftime('%b %-d, %Y') %></span>
+      </div>
+    </div>
+  </div>
+<% end %>

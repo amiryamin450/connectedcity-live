@@ -31,6 +31,16 @@
           <div class="page-title pt-3">
             <h3><%= "#{current_user.name}'s Newsfeeds" %></h3>
           </div>
+          <%# Up here, because on phones the list starts far below the map and the updates. %>
+          <% if @locations.load.empty? && @trade_associations.blank? %>
+            <div class="alert alert-dark mt-3" role="alert">
+              <% if params[:name] == 'associations' %>
+                No associations found.
+              <% else %>
+                You aren't following any businesses here yet. Click "Follow" on a business to see its posts in your newsfeed.
+              <% end %>
+            </div>
+          <% end %>
           <!-- End -->
         </div>
     </div>

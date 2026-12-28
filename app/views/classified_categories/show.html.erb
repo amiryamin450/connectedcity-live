@@ -5,27 +5,23 @@ meta title: "#{@neighborhood.try(:name) || @district.try(:name) || @city.try(:na
      canonical: url_for(Rails.application.routes.recognize_path(request.path).merge({only_path: false, protocol: 'https'}))
 
 %>
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
 
-<h1>Classifieds - <%= @classified_category.name %> </h1>
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h1 class="my-4">Classifieds - <%= @classified_category.name %></h1>
 
-<% if @classified_category.classified_listings.size > 0 %>
-<div class="row-fluid classified-category">
-  <div class="row-fluid classified-header" style="background-color: <%= "#{@classified_category.heading_color}" %>">
-
-    <div class="span7 head-cell"><%= @classified_category.name %></div>
-    <div class="span1 head-cell">Price</div>
-    <div class="span1 head-cell">Photos?</div>
-    <div class="span3 head-cell">Condition</div>
-  </div>
-
-  <% @classified_category.classified_listings.each do |listing| %>
-  <div class="row-fluid classified-detail-row" style="border-color: <%= @classified_category.heading_color %>">
-    <div class="span7"><%= link_to listing.title, listing %></div>
-    <div class="span1"><%= humanized_money_with_symbol listing.price %></div>
-    <div class="span1"><%= image_size_words listing  %></div>
-    <div class="span3"><%= classified_condition listing %></div>
-  </div>
-  <% end -%>
-
+  <% if @classified_listings.any? %>
+    <div class="category-body-section mx-0">
+      <div class="category-body">
+        <div class="row card-row">
+          <%= render 'classified_listings/ads', ads: @classified_listings %>
+        </div>
+      </div>
+    </div>
+    <%= paginate @classified_listings %>
+  <% else %>
+    <div class="alert alert-dark" role="alert">No <%= @classified_category.name %> ads found.</div>
+  <% end %>
 </div>
-<% end -%>

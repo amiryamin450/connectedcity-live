@@ -5,37 +5,66 @@ meta title: @classified_listing.title,
      canonical: url_for(Rails.application.routes.recognize_path(request.path).merge({only_path: false, protocol: 'https'}))
 
 %>
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
 
-<p id="notice"><%= notice %></p>
-<h1>
-  <%= @classified_listing.title %>
-  <small><%= humanized_money_with_symbol @classified_listing.price %> | <%= classified_condition @classified_listing %></small>
-</h1>
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h2 class="my-4"><%= @classified_listing.title %></h2>
 
-<% if @classified_listing.classified_images.present? %>
-<div class="row-fluid">
-  <div class="span12">
-    <%= image_tag @classified_listing.classified_images.first.image.url( :display), id: 'main-image', class: 'thumbnail' %>
+  <% unless @classified_listing.active %>
+    <div class="alert alert-dark" role="alert">This ad is switched off, so only its owner can see it. Choose "Edit" and tick "Active" to show it again.</div>
+  <% end %>
+
+  <% photos = @classified_listing.classified_images.to_a %>
+  <% if photos.one? %>
+    <div class="mb-3"><%= image_tag photos.first.image.url(:display), class: 'mw-100', alt: @classified_listing.title %></div>
+  <% elsif photos.many? %>
+    <%# The slider of the posts (post_photos.js starts it, so swiping works on phones). %>
+    <div id="classified-photos" class="carousel slide post-photos post-photos-page mb-3" data-bs-interval="false">
+      <div class="carousel-indicators">
+        <% photos.each_index do |i| %>
+          <button type="button" data-bs-target="#classified-photos" data-bs-slide-to="<%= i %>" aria-label="Photo <%= i + 1 %>"<%== ' class="active" aria-current="true"' if i.zero? %>></button>
+        <% end %>
+      </div>
+      <div class="carousel-inner">
+        <% photos.each_with_index do |photo, i| %>
+          <div class="carousel-item<%= ' active' if i.zero? %>">
+            <%= image_tag photo.image.url(:display), class: 'd-block', alt: "Photo #{i + 1} of #{photos.size}", loading: (i.zero? ? nil : 'lazy') %>
+          </div>
+        <% end %>
+      </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#classified-photos" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous photo</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#classified-photos" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next photo</span>
+      </button>
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <h6 class="d-inline">Price:</h6>
+    <%= humanized_money_with_symbol @classified_listing.price %>
   </div>
-</div>
-<div class="row-fluid thumbnails">
-  <div class="span12">
-    <% @classified_listing.classified_images.each do |img| %>
-      <%= image_tag img.image.url(:thumb), class: 'thumbnail img-thumb', data: { source: img.image.url(:display) } %>
-    <% end -%>
-  </div>
-</div>
-<% end %>
-<div class="row-fluid">
-  <div class="span12">
-    <p><%= @classified_listing.description.html_safe %></p>
-  </div>
-</div>
 
+  <div class="mb-3">
+    <h6 class="d-inline">Condition:</h6>
+    <%= classified_condition @classified_listing %>
+  </div>
 
-<div class="row-fluid">
-  <div class="span12 btn-group">
-    <%= link_to 'Edit', edit_classified_listing_path(@classified_listing), class: 'btn btn-primary' if can? :update, @classified_listing%>
-<%= link_to 'Delete', @classified_listing, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn' if can? :destroy, @classified_listing %>
+  <div class="mb-3">
+    <h6 class="d-inline">City:</h6>
+    <%= @classified_listing.place&.csdname %>
+  </div>
+
+  <h6>Description</h6>
+  <div class="mb-3"><%= description_html(@classified_listing.description) %></div>
+
+  <div>
+    <%= link_to 'Edit', edit_classified_listing_path(@classified_listing), class: 'btn btn-primary' if can? :update, @classified_listing %>
+    <%= link_to 'Delete', @classified_listing, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn m-3' if can? :destroy, @classified_listing %>
   </div>
 </div>

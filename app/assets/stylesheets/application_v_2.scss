@@ -1416,3 +1416,24 @@ label.error {
 .pac-container {
   z-index: 999922;
 }
+
+// Classifieds: two ads beside each other on phones, and a sign for an ad without a photo.
+.category-body-section .category-body .card-row .ad-card {
+  @media (max-width: 767.98px) {
+    min-width: 0;
+  }
+
+  .no-photo {
+    color: #adb5bd;
+    font-size: 3rem;
+    line-height: 100px;
+  }
+}
+
+// Jobs: after "Go" or "Refresh" the page opens at the search box, below the map. On wider screens the box is beside
+// the map, so there the page stays at the top.
+@media (min-width: 768px) {
+  #jobs-filter {
+    scroll-margin-top: 500px;
+  }
+}

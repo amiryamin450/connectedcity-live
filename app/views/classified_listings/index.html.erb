@@ -1,37 +1,43 @@
-<h1>My Classified Listings</h1>
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h1 class="my-4">My Classified Listings</h1>
 
-<% if @classified_listings.size > 0 %>
-
-
-<table class="table table-bordered table-striped table-hover">
-  <tr>
-    <th>Title</th>
-    <th>Price</th>
-    <th>Condition</th>
-
-    <th></th>
-    <th></th>
-    <th></th>
-  </tr>
-
-<% @classified_listings.each do |classified_listing| %>
-  <tr>
-    <td><%= classified_listing.title %></td>
-    <td><%= humanized_money_with_symbol classified_listing.price %></td>
-    <td><%= CLASSIFIED_CONDITION_OPTIONS.key classified_listing.condition %></td>
-    <td>
-      <div class='btn-group'>    
-        <%= link_to 'Show', classified_listing, class: 'btn btn-mini' %>
-        <%= link_to 'Edit', edit_classified_listing_path(classified_listing), class: 'btn btn-mini' %>
-        <%= link_to 'Destroy', classified_listing, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
-      </div>
-    </td>
-  </tr>
-<% end %>
-</table>
+  <% if @classified_listings.any? %>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped table-hover">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Price</th>
+            <th>Condition</th>
+            <th>Active</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+        <% @classified_listings.each do |classified_listing| %>
+          <tr>
+            <td><%= classified_listing.title %></td>
+            <td><%= humanized_money_with_symbol classified_listing.price %></td>
+            <td><%= classified_condition classified_listing %></td>
+            <td><%= classified_listing.active ? 'Yes' : 'No' %></td>
+            <td>
+              <div class="btn-group">
+                <%= link_to 'Show', classified_listing, class: 'btn btn-mini' %>
+                <%= link_to 'Edit', edit_classified_listing_path(classified_listing), class: 'btn btn-mini' %>
+                <%= link_to 'Destroy', classified_listing, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+        </tbody>
+      </table>
+    </div>
   <% else %>
-<% end %>
-<br />
+    <div class="alert notice">No classified listings found.</div>
+  <% end %>
 
-<%= link_to 'Create classified listing', new_classified_listing_path, class: 'btn btn-primary' %>
-<%= link_to 'Back', :back, class: 'btn' %>
+  <br />
+
+  <%= link_to 'Create classified listing', new_classified_listing_path, class: 'btn btn-primary' %>
+  <%= link_to 'Browse Classifieds', classifieds_path, class: 'btn m-3' %>
+</div>

@@ -4,8 +4,11 @@
       <%= link_to "/messenger/#{conversation.opposed_location(current_user.profile).slug}", class: "chatbox-item d-block p-2 border-bottom text-decoration-none" do %>
         <h5><%= conversation.opposed_location(current_user.profile).email %></h5>
         <div class="latest-message">
-          <span><%= truncate_html(conversation.messages&.last&.body, length: 30 ) %></span>
-          <span class="float-end"><%= conversation.messages.last.created_at.strftime("%H:%M") %></span>
+          <%# Nobody has written in a chat that was only opened. %>
+          <% if (message = conversation.messages.last) %>
+            <span><%= truncate_html(message.body, length: 30 ) %></span>
+            <span class="float-end"><%= message.created_at.strftime("%H:%M") %></span>
+          <% end %>
         </div>
       <% end %>
     <% end %>
@@ -41,6 +44,9 @@
           <%= f.submit '>', class: "btn btn-primary" %>
         </div>
       <% end %>
+    <% elsif @conversations.empty? && @chat_boxes.empty? %>
+      <%# In this column, because on phones the list of conversations is closed at first. %>
+      <div class="alert alert-dark m-3" role="alert">No conversations found. Follow a member and you can write to them here.</div>
     <% end %>
   </div>
 

@@ -1,32 +1,23 @@
-<%= simple_form_for(@classified_listing, :html => { :multipart => true, id: 'fileupload' }) do |f| %>
+<%= simple_form_for(@classified_listing, html: { data: { post_form: true } }) do |f| %>
   <%= f.error_notification %>
 
   <div class="form-inputs">
-    <%= f.input :title %>
-    <%= f.input :active %>
-    <%= f.input :price %>
-    <%= f.input :address %>
-    <%= f.input :address_1, label: 'Suite' %>  
-
-      <%= f.association :province %>
-      <%= f.association :city %>
-
-
-    <%= f.input :postal_code %>
-    <%= f.association :classified_category, prompt: 'Select Category' %>
+    <%= f.input :title, input_html: { data: { rule_maxlength: 100 } } %>
+    <%= f.association :classified_category, collection: ClassifiedCategory.order(:name), prompt: 'Select Category' %>
+    <%= f.input :price, as: :decimal, input_html: { data: { price: true, rule_range: [0, 9_999_999.99], msg_range: 'Please enter a price up to $9,999,999.99.' } } %>
     <%= f.input :condition, collection: CLASSIFIED_CONDITION_OPTIONS, prompt: 'Select Condition' %>
-    <%= f.input :description, input_html: { class: 'input-block-level wysihtml5'} %>
-    <% if @classified_listing.persisted? %>
-      <%= render 'classified_images', :f => f  %>
-    <% else %>
-      <div class="well">
-        Save listing to add images.
-      </div>
-    <% end %>
-    </div>
+    <%= f.input :description, input_html: { rows: 8, data: { rule_maxlength: 5000 } }, hint: 'Say how buyers can reach you. Your address and postal code aren\'t shown on the ad, only your city.' %>
+    <%= render 'classified_images', f: f %>
+    <%= f.input :address %>
+    <%= f.input :address_1, label: 'Suite' %>
+    <%= f.association :city, prompt: 'Select City' %>
+    <%= f.association :province, include_blank: false %>
+    <%= f.input :postal_code %>
+    <%= f.input :active, hint: 'Untick it to hide the ad without deleting it.' %>
+  </div>
 
   <div class="form-actions">
     <%= f.button :submit, class: 'btn btn-primary' %>
-    <%= link_to 'Back', :back, class: 'btn' %>
+    <%= link_to 'Cancel', @classified_listing.persisted? ? @classified_listing : classified_listings_path, class: 'btn m-3' %>
   </div>
 <% end %>

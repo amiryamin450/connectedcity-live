@@ -1,31 +1,3 @@
-<% @current_market = @vertical_market.respond_to?(:name) ? @vertical_market.name : @vertical_market %>
-<% @current_district = (@municipality&.name || @sub_neighborhood&.name || @neighborhood&.name || @district&.name || @city&.name || 'Vancouver') %>
-<% @employment_category = [
-  ['Accounting and Finance', 'Accounting and Finance'],
-  ['Administrative and Clerical', 'Administrative and Clerical'],
-  ['Arts, Media and Entertainment', 'Arts, Media and Entertainment'],
-  ['Customer Service', 'Customer Service'],
-  ['Engineering', 'Engineering'],
-  ['Environmental', 'Environmental'],
-  ['Financial Services', 'Financial Services'],
-  ['Healthcare Services and Wellness', 'Healthcare Services and Wellness'],
-  ['Hospitality and Food Service', 'Hospitality and Food Service'],
-  ['Human Resources and Recruitment', 'Human Resources and Recruitment'],
-  ['Legal', 'Legal'],
-  ['Manufacturing', 'Manufacturing'],
-  ['Marketing', 'Marketing'],
-  ['Operations', 'Operations'],
-  ['Project Management and Business Analysis', 'Project Management and Business Analysis'],
-  ['Sales and Business Development', 'Sales and Business Development'],
-  ['Science and Research', 'Science and Research'],
-  ['Security and Surveillance', 'Security and Surveillance'],
-  ['Supply Chain and Logistics', 'Supply Chain and Logistics'],
-  ['Technology and Digital Media', 'Technology and Digital Media'],
-  ['Training and Education', 'Training and Education'],
-  ['Retail In-Store', 'Retail In-Store'],
-  ['Real Estate', 'Real Estate'],
-  ['Other', 'Other']
-] %>
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
       <li class="breadcrumb-item"><a href="<%= root_path %>">Home</a></li>
@@ -39,7 +11,7 @@
           <div class="col-md-12">
             <!--  Category -->
             <div class="page-title">
-              <h1 style="font-weight: bold;">Browse Jobs in Vancouver</h1>
+              <h1 style="font-weight: bold;">Browse Jobs in <%= @area_name || 'Vancouver' %></h1>
             </div>
             <!-- End -->
           </div>
@@ -50,27 +22,32 @@
                 <div class="map-section">
                   <div id="map"></div>
                 </div>
+                <%# These boxes and "Go" belong to the form on the right: the area, the words and the category work together. %>
                 <div class="row filter" style="padding: 0 10px 15px;">
-                  <div class="col-11">
+                  <div class="col-10 col-lg-11">
                     <div class="row">
-                      <div class="col-3 container-box">
-                        <%= select_tag 'civic-news-disctrict-dropdown', options_from_collection_for_select(@districts, 'id', 'name'), prompt: 'District', class: 'form-control search-column input-group-prepend search-box', style: 'font-size: 15px; padding-right: 0.25rem; padding-left: 0.25rem;' %>
-                      </div>
-                      <div class="col-4 container-box">
-                        <%= select_tag 'civic-news-neighborhoods-dropdown', raw("<option>Neighbourhood</option>"), prompt: 'Neighbourhood', class: 'form-control search-column input-group-prepend search-box', style: 'font-size: 15px; padding-right: 0.25rem; padding-left: 0.25rem;' %>
-                      </div>
-                      <div class="col-5 container-box">
-                        <%= select_tag 'civic-news-sub-neighborhoods-dropdown', raw("<option>Sub-Neighbourhood</option>"), prompt: 'Sub-Neighbourhood', class: 'form-control search-column input-group-prepend search-box', style: 'font-size: 15px; padding-right: 0.25rem; padding-left: 0.25rem;' %>
-                      </div>
+                      <%
+                        boxes = [
+                          ['District', :district, @districts, 'col-6 col-lg-3'],
+                          ['Neighbourhood', :neighbourhood, @neighbourhoods, 'col-6 col-lg-4'],
+                          ['Sub-Neighbourhood', :sub_neighbourhood, @sub_neighbourhoods, 'col-12 col-lg-5']
+                        ]
+                      %>
+                      <% boxes.each do |label, box, areas, width| %>
+                        <% choices = areas.map { |name, id, around| [name.delete_prefix("#{@city.csdname} "), id, { data: { around: around } }] } %>
+                        <div class="<%= width %> mb-2 mb-lg-0 container-box">
+                          <%= select_tag box, options_for_select(choices, params[box]), prompt: label, form: 'jobs-filter', aria: { label: label },
+                                class: 'jobs-area form-control search-column input-group-prepend search-box', style: 'font-size: 15px; padding-right: 0.25rem; padding-left: 0.25rem;' %>
+                        </div>
+                      <% end %>
                     </div>
                   </div>
-                  <div class="col-1 btn-search">
-                    <a href="#" id="city-landing-paths">
-                      <button type="button" class="btn-primary btn" style="font-size: 15px; justify-content: center;">Go</button>
-                    </a>
+                  <div class="col-2 col-lg-1 btn-search">
+                    <button type="submit" form="jobs-filter" class="btn-primary btn" style="font-size: 15px; justify-content: center;">Go</button>
                   </div>
                 </div>
-                <div class="SideBar-tabs">
+                <%# Not on phones: the jobs would start far below these boxes. %>
+                <div class="SideBar-tabs d-none d-md-block">
                   <%= render 'layouts/application_v_2/guide_sidebar' %>
                 </div>
             </div>
@@ -79,30 +56,52 @@
           <div class="col-md-7">
             <div class="category-body">
               <br>
-              <%= render 'share/search_box', url: "#{@base_path}search", opts: options_for_select(@employment_category), all_promt: 'All Categories' %>
-              <div class="row py-2" style="display: flex;">
-                <p class="col-md-5" style="display: flex; align-items: center; margin-bottom: 0px;">Filter by Employment Category</p>
-                 <%= select_tag 'market', options_for_select(@employment_category), prompt: '(All)', class: 'form-control col-md-5' %>
-                 <div class="col-md-2 btn-refesh">
-                  <a href="#">
-                    <button type="button" class="btn-primary btn w-100" style="background-color: #10375C;">Refresh</button>
-                  </a>
-                </div>
-              </div>
-              <div class="vertical-market-categories">
-                <% @employment_category.each do |item| %>
-                  <div class="card-label-one">
-                  <div class="title">
-                    <h4>&nbsp;<%= item[0] %>&nbsp;</h4>
-                    <%= link_to 'See More +', '#', class: 'see-more' %>
-
-                    <% #if @business_improvement_area_id %>
-                      &nbsp;&nbsp;&nbsp;
-                      <%= link_to ' See All', "#", class: 'see-all' %>
-                    <%# end %>
+              <%= form_tag employment_opportunity_path(anchor: 'jobs-filter'), method: :get, id: 'jobs-filter' do %>
+                <div class="search-box advance-search-box">
+                  <div class="input-group">
+                    <%= search_field_tag :search, @words, placeholder: 'What are you looking for?', class: 'form-control search-column' %>
+                    <div class="input-group-append">
+                      <button class="btn search-box-btn d-inline-block" type="submit" aria-label="Search"><img src="/cc_2.0/icon/search-icon.svg" alt=""></button>
+                    </div>
                   </div>
                 </div>
-                <div class="alert alert-dark" role="alert"><%="No #{item[0]} Jobs found."%></div>
+                <div class="row py-2" style="display: flex;">
+                  <label for="category" class="col-md-5" style="display: flex; align-items: center; margin-bottom: 0px;">Filter by Employment Category</label>
+                  <div class="col-md-5">
+                    <%= select_tag :category, options_from_collection_for_select(@employment_categories, :slug, :name, params[:category]), prompt: '(All)', class: 'form-control' %>
+                  </div>
+                  <div class="col-md-2 btn-refesh">
+                    <button type="submit" class="btn-primary btn w-100" style="background-color: #10375C;">Refresh</button>
+                  </div>
+                </div>
+              <% end %>
+              <div class="vertical-market-categories">
+                <% businesses = preload_location_images(@jobs.values.flatten.map(&:location).uniq) %>
+                <% chosen = params.permit(:district, :neighbourhood, :sub_neighbourhood, :search).to_h.symbolize_keys.compact_blank if @chosen_area || @words.present? %>
+                <% (@category ? [@category] : @employment_categories).each do |category| %>
+                  <% jobs = @jobs[category.id] %>
+                  <%# With an area or words, only the categories that have something. %>
+                  <% next if jobs.nil? && chosen && @category.nil? %>
+                  <div class="card-label-one">
+                    <div class="title">
+                      <h4>&nbsp;<%= category.name %>&nbsp;</h4>
+                      <% if jobs && @category.nil? %>
+                        <%= link_to 'See More +', '#', class: 'see-more if-needed', data: { element: category.id } %>
+                        &nbsp;&nbsp;&nbsp;
+                        <%= link_to 'See All', chosen ? employment_opportunity_path(chosen.merge(category: category.slug, anchor: 'jobs-filter')) : employment_category_path(category), class: 'see-all' %>
+                      <% end %>
+                    </div>
+                  </div>
+                  <% if jobs %>
+                    <div class="row card-row location-row-holder <%= 'show' if @category %>" id="cat-<%= category.id %>">
+                      <%= render 'jobs', jobs: jobs %>
+                    </div>
+                  <% else %>
+                    <div class="alert alert-dark" role="alert">No <%= category.name.strip %> Jobs found.</div>
+                  <% end %>
+                <% end %>
+                <% if chosen && @category.nil? && @jobs.empty? %>
+                  <div class="alert alert-dark mt-4" role="alert">No Jobs found.</div>
                 <% end %>
               </div>
             </div>
@@ -111,3 +110,24 @@
     </div>
 </div>
 <br>
+
+<%= javascript_tag do %>
+  window.locations = <%= raw map_locations_data(businesses) %>;
+
+  // A neighbourhood shows once its district is chosen, and a sub-neighbourhood once its neighbourhood is.
+  $(function () {
+    var boxes = $('.jobs-area');
+    var choices = boxes.map(function () { return $(this).children().clone(); }).get();
+    function fill(i) {
+      var around = boxes.eq(i - 1).val();
+      var chosen = boxes.eq(i).val();
+      boxes.eq(i).empty().append($(choices[i]).filter(function () { return !this.value || $(this).data('around') == around; }).clone()).val(chosen);
+      if (boxes[i].selectedIndex < 0) boxes[i].selectedIndex = 0;
+    }
+    boxes.on('change', function () {
+      for (var i = boxes.index(this) + 1; i < boxes.length; i++) fill(i);
+    });
+    fill(1);
+    fill(2);
+  });
+<% end %>
