@@ -1,7 +1,7 @@
-<%# Ads as cards, on Classifieds and on a category's page. Local: ads. %>
+<%# Ads as cards, on Classifieds and on a category's page. No class names like "ad" or "ad-card": ad blockers hide those. Local: ads. %>
 <% ads.each do |ad| %>
   <% photo = ad.classified_images.first %>
-  <div class="col-6 col-md-2 ad-card">
+  <div class="col-6 col-md-2 classified-card">
     <div class="category-body-card">
       <div class="img">
         <%= link_to ad, tabindex: -1 do %>

@@ -1417,8 +1417,8 @@ label.error {
   z-index: 999922;
 }
 
-// Classifieds: two ads beside each other on phones, and a sign for an ad without a photo.
-.category-body-section .category-body .card-row .ad-card {
+// Classifieds: two ads beside each other on phones, and a sign for an ad without a photo. (Ad blockers hide "ad-card".)
+.category-body-section .category-body .card-row .classified-card {
   @media (max-width: 767.98px) {
     min-width: 0;
   }
