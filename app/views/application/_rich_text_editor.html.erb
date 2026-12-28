@@ -1,9 +1,11 @@
 <%# Turns a text box on a New or Edit page into the rich text editor. The form needs data-post-form, so that
     post_forms.js stops it from being sent while the text is empty or over its limit. Locals: field (the text box's
     CSS selector), max (the most characters a reader may see) and name (what the text is called in messages, e.g.
-    "Market Update"). %>
+    "Market Update"); optional (true when the box may stay empty) and emojis (false: no palette). %>
 <script type="text/javascript">
   document.addEventListener('DOMContentLoaded', function() {
-    if (window.RichTextEditor) RichTextEditor.attach('<%= j field %>', { max: <%= max.to_i %>, name: '<%= j name %>' })
+    if (window.RichTextEditor) RichTextEditor.attach('<%= j field %>', {
+      max: <%= max.to_i %>, name: '<%= j name %>', optional: <%= local_assigns[:optional] == true %>, emojis: <%= local_assigns[:emojis] != false %>
+    })
   })
 </script>

@@ -1354,7 +1354,7 @@ label.error {
     margin-bottom: 0.5rem;
 
     [data-bs-target] {
-      box-shadow: 0 0 2px rgba(0, 0, 0, 0.8);
+      filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.8));
     }
   }
 }
@@ -1428,6 +1428,34 @@ label.error {
     font-size: 3rem;
     line-height: 100px;
   }
+}
+
+// Housing (housing/_page): a single photo is shown whole, at the width of the card. Headings inside a text stay smaller
+// than the one above it, and long web addresses break.
+.housing-photo {
+  width: 100%;
+  max-height: 480px;
+  object-fit: contain;
+  background: #f2f2f2;
+}
+
+.housing-text {
+  overflow-wrap: anywhere;
+
+  :is(h1, h2, h3, h4) {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  > h4:first-child {
+    font-size: 1.125rem;
+  }
+}
+
+.business-body-card .no-photo {
+  color: #adb5bd;
+  font-size: 3rem;
+  line-height: 140px;
 }
 
 // Jobs: after "Go" or "Refresh" the page opens at the search box, below the map. On wider screens the box is beside

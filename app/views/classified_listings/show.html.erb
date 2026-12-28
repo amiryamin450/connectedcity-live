@@ -20,29 +20,7 @@ meta title: @classified_listing.title,
   <% if photos.one? %>
     <div class="mb-3"><%= image_tag photos.first.image.url(:display), class: 'mw-100', alt: @classified_listing.title %></div>
   <% elsif photos.many? %>
-    <%# The slider of the posts (post_photos.js starts it, so swiping works on phones). %>
-    <div id="classified-photos" class="carousel slide post-photos post-photos-page mb-3" data-bs-interval="false">
-      <div class="carousel-indicators">
-        <% photos.each_index do |i| %>
-          <button type="button" data-bs-target="#classified-photos" data-bs-slide-to="<%= i %>" aria-label="Photo <%= i + 1 %>"<%== ' class="active" aria-current="true"' if i.zero? %>></button>
-        <% end %>
-      </div>
-      <div class="carousel-inner">
-        <% photos.each_with_index do |photo, i| %>
-          <div class="carousel-item<%= ' active' if i.zero? %>">
-            <%= image_tag photo.image.url(:display), class: 'd-block', alt: "Photo #{i + 1} of #{photos.size}", loading: (i.zero? ? nil : 'lazy') %>
-          </div>
-        <% end %>
-      </div>
-      <button class="carousel-control-prev" type="button" data-bs-target="#classified-photos" data-bs-slide="prev">
-        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Previous photo</span>
-      </button>
-      <button class="carousel-control-next" type="button" data-bs-target="#classified-photos" data-bs-slide="next">
-        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Next photo</span>
-      </button>
-    </div>
+    <%= render 'application/photo_slider', urls: photos.map { |photo| photo.image.url(:display) }, css_class: 'post-photos-page mb-3' %>
   <% end %>
 
   <div class="mb-3">

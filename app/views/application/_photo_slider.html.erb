@@ -1,0 +1,26 @@
+<%# Photos one at a time, with arrows and dots. post_photos.js starts it when it's shown, so swiping works on phones.
+    Pop-ups are built into the page for every post, so all but the first photo load only when they're shown.
+    Locals: urls; css_class (optional). %>
+<% id = "post-photos-#{SecureRandom.hex(4)}" %>
+<div id="<%= id %>" class="carousel slide post-photos <%= local_assigns[:css_class] %>" data-bs-interval="false">
+  <div class="carousel-indicators">
+    <% urls.each_index do |i| %>
+      <button type="button" data-bs-target="#<%= id %>" data-bs-slide-to="<%= i %>" aria-label="Photo <%= i + 1 %>"<%== i.zero? ? ' class="active" aria-current="true"' : '' %>></button>
+    <% end %>
+  </div>
+  <div class="carousel-inner">
+    <% urls.each_with_index do |url, i| %>
+      <div class="carousel-item<%= ' active' if i.zero? %>">
+        <%= image_tag url, class: 'd-block', alt: "Photo #{i + 1} of #{urls.size}", loading: (i.zero? ? nil : 'lazy') %>
+      </div>
+    <% end %>
+  </div>
+  <button class="carousel-control-prev" type="button" data-bs-target="#<%= id %>" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Previous photo</span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#<%= id %>" data-bs-slide="next">
+    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Next photo</span>
+  </button>
+</div>

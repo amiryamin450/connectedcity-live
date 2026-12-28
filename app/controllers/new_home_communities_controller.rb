@@ -1,4 +1,6 @@
 class NewHomeCommunitiesController < ApplicationController
+  include HousingPages
+
   before_action :load_location
   before_action :load_new_home_community, except: [:index, :new, :create]
   load_and_authorize_resource :new_home_community, through: [:location], except: :index
@@ -8,85 +10,45 @@ class NewHomeCommunitiesController < ApplicationController
     authorize! :index, NewHomeCommunity
     communities = @location ? @location.new_home_communities : NewHomeCommunity.all
     @new_home_communities = communities.includes(:city, :province, :district, :location).order(:name)
-
-    respond_to do |format|
-      format.html
-      format.json { render json: @new_home_communities }
-    end
   end
 
-  # GET /new_home_communities/1
-  # GET /new_home_communities/1.json
+  # GET /business/<name>/new_home_communities/1
   def show
-    @vertical_market = @location.vertical_market_categories.first.vertical_market
-
-
-    add_breadcrumb @district.name, district_guide_path(@district) if @district
-    add_breadcrumb @vertical_market.name, "#{@base_path}guide/#{@vertical_market.slug}"
-    add_breadcrumb @location.vertical_market_categories.first.name, "#{@base_path}category/#{@location.vertical_market_categories.first.slug}"
-    add_breadcrumb @location.name, "#{@base_path}business/#{@location.slug}"
+    add_business_breadcrumbs
     add_breadcrumb @new_home_community.name
-
-    respond_to do |format|
-      format.html
-      format.json { render json: @new_home_community }
-    end
   end
 
-  # GET /new_home_communities/new
-  # GET /new_home_communities/new.json
+  # GET /business/<name>/new_home_communities/new
   def new
-    @new_home_community = @location.new_home_communities.new
-
-    respond_to do |format|
-      format.html 
-      format.json { render json: @new_home_community }
-    end
   end
 
-  # GET /new_home_communities/1/edit
+  # GET /business/<name>/new_home_communities/1/edit
   def edit
   end
 
-  # POST /new_home_communities
-  # POST /new_home_communities.json
+  # POST /business/<name>/new_home_communities
+  # CanCanCan has built the community from the form.
   def create
-    @new_home_community = @location.new_home_communities.new(new_home_community_params)
-
-    respond_to do |format|
-      if @new_home_community.save
-        format.html { redirect_to [@location, @new_home_community], notice: 'New home community was successfully created.' }
-        format.json { render json: @new_home_community, status: :created, location: @new_home_community }
-      else
-        format.html { render action: "new" }
-        format.json { render json: @new_home_community.errors, status: :unprocessable_entity }
-      end
+    if @new_home_community.save
+      redirect_to [@location, @new_home_community], notice: 'New home community was successfully created.'
+    else
+      render action: 'new'
     end
   end
 
-  # PUT /new_home_communities/1
-  # PUT /new_home_communities/1.json
+  # PUT /business/<name>/new_home_communities/1
   def update
-    respond_to do |format|
-      if @new_home_community.update(new_home_community_params)
-        format.html { redirect_to [@location, @new_home_community], notice: 'New home community was successfully updated.' }
-        format.json { head :no_content }
-      else
-        format.html { render action: "edit" }
-        format.json { render json: @new_home_community.errors, status: :unprocessable_entity }
-      end
+    if @new_home_community.update(new_home_community_params)
+      redirect_to [@location, @new_home_community], notice: 'New home community was successfully updated.'
+    else
+      render action: 'edit'
     end
   end
 
-  # DELETE /new_home_communities/1
-  # DELETE /new_home_communities/1.json
+  # DELETE /business/<name>/new_home_communities/1
   def destroy
     @new_home_community.destroy
-
-    respond_to do |format|
-      format.html { redirect_to location_new_home_communities_path(@location) }
-      format.json { head :no_content }
-    end
+    redirect_to location_new_home_communities_path(@location)
   end
 
   def destroy_status_update
@@ -108,6 +70,6 @@ class NewHomeCommunitiesController < ApplicationController
   def new_home_community_params
     params.require(:new_home_community).permit(:city_id, :description, :highlights, :name,
       :neighborhood_id, :province_id, :city, :province, :location, :neighborhood, :district_id, :cover_photo,
-      :address, :postal_code, :latitude, :longitude, :status_updates_attributes, :logo, :style)
+      :address, :postal_code, :latitude, :longitude, :logo, :style)
   end
 end

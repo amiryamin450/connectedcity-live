@@ -1,90 +1,53 @@
 class NewHomesController < ApplicationController
+  include HousingPages
+
   before_action :load_new_home_community
   before_action :load_new_home, only: [:show, :edit, :update, :destroy]
   load_and_authorize_resource :new_home, through: [:new_home_community]
 
-  # GET /new_homes
-  # GET /new_homes.json
+  # GET /new_home_communities/1/new_homes
   def index
-    @new_homes = @new_home_community.new_homes
-    respond_to do |format|
-      format.html
-      format.json { render json: @new_homes }
-    end
+    @new_homes = @new_home_community.new_homes.includes(:city, :province)
   end
 
-  # GET /new_homes/1
-  # GET /new_homes/1.json
+  # GET /business/<name>/new_home_communities/1/new_homes/1
   def show
-    @vertical_market = @location.vertical_market_categories.first.vertical_market
-
-    add_breadcrumb @district.name, district_guide_path(@district) if @district
-    add_breadcrumb @vertical_market.name, "#{@base_path}guide/#{@vertical_market.slug}"
-    add_breadcrumb @location.vertical_market_categories.first.name, "#{@base_path}category/#{@location.vertical_market_categories.first.slug}"
-    add_breadcrumb @location.name, "#{@base_path}business/#{@location.slug}"
-    add_breadcrumb @new_home_community.name, "/business/#{@location.slug}/new_home_communities/#{@new_home_community.slug}"
+    add_business_breadcrumbs
+    add_breadcrumb @new_home_community.name, location_new_home_community_path(@location, @new_home_community)
     add_breadcrumb @new_home.title
-
-    respond_to do |format|
-      format.html
-      format.json { render json: @new_home }
-    end
   end
 
-  # GET /new_homes/new
-  # GET /new_homes/new.json
+  # GET /new_home_communities/1/new_homes/new
   def new
-    @new_home = @new_home_community.new_homes.new
-
-    respond_to do |format|
-      format.html 
-      format.json { render json: @new_home }
-    end
   end
 
-  # GET /new_homes/1/edit
+  # GET /new_home_communities/1/new_homes/1/edit
   def edit
   end
 
-  # POST /new_homes
-  # POST /new_homes.json
+  # POST /new_home_communities/1/new_homes
+  # CanCanCan has built the home from the form.
   def create
-    @new_home = @new_home_community.new_homes.new(new_home_params)
-
-    respond_to do |format|
-      if @new_home.save
-  	    format.html { redirect_to new_home_community_new_homes_path(@new_home_community), notice: 'New home was successfully created.' }
-        format.json { render json: @new_home, status: :created, location: @new_home }
-      else
-        format.html { render action: "new" }
-        format.json { render json: @new_home.errors, status: :unprocessable_entity }
-      end
+    if @new_home.save
+      redirect_to new_home_community_new_homes_path(@new_home_community), notice: 'New home was successfully created.'
+    else
+      render action: 'new'
     end
   end
 
-  # PUT /new_homes/1
-  # PUT /new_homes/1.json
+  # PUT /new_home_communities/1/new_homes/1
   def update
-    respond_to do |format|
-      if @new_home.update(new_home_params)
-        format.html { redirect_to new_home_community_new_homes_path(@new_home_community), notice: 'New home was successfully updated.' }
-        format.json { head :no_content }
-      else
-        format.html { render action: "edit" }
-        format.json { render json: @new_home.errors, status: :unprocessable_entity }
-      end
+    if @new_home.update(new_home_params)
+      redirect_to new_home_community_new_homes_path(@new_home_community), notice: 'New home was successfully updated.'
+    else
+      render action: 'edit'
     end
   end
 
-  # DELETE /new_homes/1
-  # DELETE /new_homes/1.json
+  # DELETE /new_home_communities/1/new_homes/1
   def destroy
     @new_home.destroy
-
-    respond_to do |format|
-      format.html { redirect_to new_home_community_new_homes_path(@new_home_community) }
-      format.json { head :no_content }
-    end
+    redirect_to new_home_community_new_homes_path(@new_home_community)
   end
 
   private

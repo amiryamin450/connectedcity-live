@@ -1,14 +1,25 @@
-<%# The photos besides the main image. When the listing is saved, ticked ones are removed and chosen ones are added. %>
-<h4>Additional Images</h4>
-<div class="row-fluid">
-  <%= f.simple_fields_for :real_estate_listing_images, @real_estate_listing.real_estate_listing_images.select(&:persisted?) do |photo| %>
-    <div class="span3">
-      <%= image_tag photo.object.image.url(:thumb), alt: photo.object.image_file_name %>
-      <%= photo.input :_destroy, as: :boolean, label: 'Remove', required: false %>
+<%# The photos besides the main image: the ones there are, each with a Remove box, and a box to add more. As on the post
+    forms, post_photos.js checks what's chosen and shrinks big JPEGs before upload; the model checks again. A listing can
+    have many, but saving more than ten at a time could take longer than the server allows. Local: f. %>
+<% current, added = @real_estate_listing.real_estate_listing_images.partition(&:persisted?) %>
+<div class="mb-3 photo-picker" data-max="10">
+  <%= f.label :new_images, 'More photos', class: 'form-label' %>
+  <% if current.any? %>
+    <div class="photo-picker-current">
+      <%= f.fields_for :real_estate_listing_images, current do |photo| %>
+        <label class="photo-picker-photo">
+          <%= image_tag photo.object.image.url(:large), alt: '' %>
+          <span><%= photo.check_box :_destroy %> Remove</span>
+        </label>
+      <% end %>
     </div>
   <% end %>
+  <%= f.file_field :new_images, multiple: true, accept: 'image/jpeg,image/png,image/gif', class: 'form-control photo-picker-input' %>
+  <div class="photo-picker-previews"></div>
+  <div class="photo-picker-status form-text" aria-live="polite"></div>
+  <div class="photo-picker-message text-danger" role="alert"><%= 'Please choose these photos again.' if added.any? %></div>
+  <% added.flat_map { |photo| photo.errors.full_messages }.uniq.each do |message| %>
+    <div class="text-danger"><%= message %></div>
+  <% end %>
+  <small class="form-text text-muted">Up to 10 at a time. JPG, PNG or GIF, up to 5 MB each.</small>
 </div>
-<%= f.input :new_images, as: :file, label: 'Add images', hint: 'Up to 5 MB each.', required: false, input_html: { multiple: true, accept: 'image/*' } %>
-<% f.object.real_estate_listing_images.reject(&:persisted?).flat_map { |photo| photo.errors.full_messages }.uniq.each do |message| %>
-  <div class="invalid-feedback d-block"><%= message %>. Please choose the images again.</div>
-<% end %>

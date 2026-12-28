@@ -47,6 +47,8 @@ function showMap(el) {
         }
         var marker = new L.Marker(pt, options);
         var markerPopup = "";
+        // People type in these names, and the pop-up is HTML: without this, code in a name would run.
+        title = $("<i>").text(title).html();
 
         switch (location["type"]) {
           case "status_update":

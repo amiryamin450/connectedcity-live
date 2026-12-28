@@ -1,40 +1,35 @@
-<%= simple_form_for([@location, @rental_property]) do |f| %>
+<%# The tables of housing can't keep emojis, so the forms ask to leave them out. %>
+<%= simple_form_for([@location, @rental_property], html: { data: { post_form: true, no_emojis: true } }) do |f| %>
   <%= f.error_notification %>
 
   <div class="form-inputs">
     <%= f.input :name %>
-    <%= f.input :style do %>
-      <select id="rental_property_style" class="form-select" name="rental_property[style]">
-        <%= options_for_select(RentalProperty::STYLES, @rental_property.style) %>
-      </select>
-    <% end %>
+    <%= f.input :style, collection: RentalProperty::STYLES | [@rental_property.style].compact_blank, include_blank: 'Select Style' %>
     <%= f.input :tag_line %>
     <%= f.input :active %>
-    <%= f.input :address_1 %>
+    <%= f.input :address_1, label: 'Address' %>
     <%= f.input :address_2 %>
-    <%= f.association :province %>
-    <%= f.association :city %>
-    <%= f.input :postal_code %>
-    <%= f.association :district %>
+    <%= render 'housing/place_fields', f: f %>
     <%= f.input :phone %>
     <%= f.input :fax %>
     <%= f.input :email %>
-    <%= f.input :website_url %>
-    <%= f.input :facebook_url %>
+    <%= web_address_input f, :website_url, label: 'Website' %>
+    <%= web_address_input f, :facebook_url, label: 'Facebook page' %>
     <%= f.input :cover_photo, as: :logo_preview %>
-
-    <%= f.input :neighborhood_description, as: :text, input_html: { class: 'input-block-level wysihtml5' } %>
-
-
-    <%= f.input :description, as: :text, input_html: { class: 'input-block-level wysihtml5' } %>
-    <%= f.input :neighborhood_highlights, as: :text, input_html: { rows: 5, class: 'input-xxlarge' }, hint: 'One item per line.' %>
-    <%= f.input :property_features, as: :text, input_html: { rows: 5, class: 'input-xxlarge' }, hint: 'One item per line.' %>
-    <%= f.input :garage_types, as: :text, input_html: { rows: 5, class: 'input-xxlarge' }, hint: 'One item per line.' %>
-    <%= f.input :included_utilities, as: :text, input_html: { rows: 5, class: 'input-xxlarge' }, hint: 'One item per line.' %>
-    <%= f.input :restrictions, as: :text, input_html: { rows: 5, class: 'input-xxlarge' }, hint: 'One item per line.' %>
+    <%= f.input :description, as: :text, input_html: { rows: 10, value: rich_text_for_editor(@rental_property.description) } %>
+    <%= f.input :neighborhood_description, as: :text, label: 'Neighbourhood description', input_html: { rows: 10, value: rich_text_for_editor(@rental_property.neighborhood_description) } %>
+    <%= f.input :neighborhood_highlights, as: :text, label: 'Neighbourhood highlights', input_html: { rows: 5, data: { rule_maxlength: 2000 } }, hint: 'One item per line.' %>
+    <%= f.input :property_features, as: :text, input_html: { rows: 5, data: { rule_maxlength: 2000 } }, hint: 'One item per line.' %>
+    <%= f.input :garage_types, as: :text, input_html: { rows: 5, data: { rule_maxlength: 2000 } }, hint: 'One item per line.' %>
+    <%= f.input :included_utilities, as: :text, input_html: { rows: 5, data: { rule_maxlength: 2000 } }, hint: 'One item per line.' %>
+    <%= f.input :restrictions, as: :text, input_html: { rows: 5, data: { rule_maxlength: 2000 } }, hint: 'One item per line.' %>
   </div>
 
   <div class="form-actions">
     <%= f.button :submit, class: 'btn btn-primary' %>
+    <%= link_to 'Cancel', location_rental_properties_path(@location), class: 'btn m-3' %>
   </div>
 <% end %>
+
+<%= render 'application/rich_text_editor', field: '#rental_property_description', max: 5000, name: 'description', optional: true, emojis: false %>
+<%= render 'application/rich_text_editor', field: '#rental_property_neighborhood_description', max: 5000, name: 'neighbourhood description', optional: true, emojis: false %>

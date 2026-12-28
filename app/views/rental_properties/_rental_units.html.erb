@@ -1,35 +1,18 @@
-<div class="category">
-  <div class="heading index-1">
-  <h5>Rental Units</h5>
-   <% if (user_signed_in? and current_user.has_role? :admin) or (user_signed_in? and current_user.can_manage_location? @location) %>
- <small><%= link_to "add", new_location_rental_property_rental_unit_path(@location, @rental_property), class: 'small' %> | <%= link_to 'manage', location_rental_property_rental_units_path(@location, @rental_property) %></small>
- <% end %>
+<div class="card-label-one">
+  <div class="title">
+    <h4>Rental Units</h4>
+    <% if can? :update, @rental_property %>
+      <small><%= link_to 'add', new_location_rental_property_rental_unit_path(@location, @rental_property) %> | <%= link_to 'manage', location_rental_property_rental_units_path(@location, @rental_property) %></small>
+    <% end %>
+  </div>
 </div>
-</div>
-<% if @rental_property.rental_units.size > 0 %>
-<% @rental_property.rental_units.in_groups_of(4) do |group| %>
-<div class="row-fluid product">
-    <ul class="thumbnails">
-    <% group.each do |unit| %>
-      <% if unit %>
-      <li class="span3">
-        <div class="thumbnail">
-          <%= link_to(unit.cover_photo.present? ? image_tag(unit.cover_photo.url) : "Unit #{unit.unit_number}", [@location, @rental_property, unit]) %>
-          <div class="clearfix">
-            <div class="pull-left"><%= number_to_currency unit.rent_amount %></div>            
-            <div class="pull-right"><%= "#{unit.bedrooms} bed | #{unit.bathrooms} baths" %></div>
-          </div>
-        </div>
-        <% end -%>
-      </li>
-    <% end -%>
-  </ul>
-</div>
-
-<% end -%>   
-
+<% if @rental_property.rental_units.any? %>
+  <div class="row card-row">
+    <% @rental_property.rental_units.each do |unit| %>
+      <%= render 'housing/card', path: [@location, @rental_property, unit], name: "Unit #{unit.unit_number}", photo: unit.cover_photo,
+            price: unit.rent_amount, bedrooms: unit.bedrooms, bathrooms: unit.bathrooms %>
+    <% end %>
+  </div>
 <% else %>
-<div class="alert">
-  No Units found.
-</div>
+  <div class="alert alert-dark" role="alert">No Units found.</div>
 <% end %>

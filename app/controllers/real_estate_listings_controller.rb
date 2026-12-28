@@ -1,96 +1,53 @@
 class RealEstateListingsController < ApplicationController
+  include HousingPages
+
   before_action :load_location
   before_action :load_real_estate_listing, only: [:show, :edit, :update, :destroy]
   load_and_authorize_resource :location
   load_and_authorize_resource :real_estate_listing, through: :location
 
-  # GET /real_estate_listings
-  # GET /real_estate_listings.json
+  # GET /business/<name>/listings
   def index
     @real_estate_listings = @location.real_estate_listings
-    respond_to do |format|
-      format.html
-      format.json { render json: @real_estate_listings }
-    end
   end
 
-  # GET /real_estate_listings/1
-  # GET /real_estate_listings/1.json
+  # GET /business/<name>/listings/1
   def show
-
-    @vertical_market = @location.vertical_market_categories.first.vertical_market
-
-    add_breadcrumb '<i class="icon-home"></i> Home'.html_safe, root_path
-    add_breadcrumb @location.district.name, district_guide_path(@location.district) if @location.district
-    add_breadcrumb @location.neighborhood.name if @location.neighborhood
-
-    add_breadcrumb @vertical_market.name, "#{@base_path}guide/#{@vertical_market.slug}"
-    add_breadcrumb @location.vertical_market_categories.first.name, "#{@base_path}category/#{@location.vertical_market_categories.first.slug}"
-    add_breadcrumb @location.name, "#{@base_path}business/#{@location.slug}"
+    add_business_breadcrumbs
     add_breadcrumb @real_estate_listing.title
-
-    respond_to do |format|
-      format.html
-      format.json { render json: @real_estate_listing }
-    end
   end
 
-  # GET /real_estate_listings/new
-  # GET /real_estate_listings/new.json
+  # GET /business/<name>/listings/new
   def new
-    @real_estate_listing = @location.real_estate_listings.new
-    respond_to do |format|
-      format.html
-      format.json { render json: @real_estate_listing }
-    end
   end
 
-  # GET /real_estate_listings/1/edit
+  # GET /business/<name>/listings/1/edit
   def edit
   end
 
-  # POST /real_estate_listings
-  # POST /real_estate_listings.json
+  # POST /business/<name>/listings
+  # CanCanCan has built the listing from the form, with its photos.
   def create
-    @real_estate_listing = @location.real_estate_listings.new(real_estate_listing_params)
-
-    respond_to do |format|
-      if @real_estate_listing.save
-        format.html { redirect_to [@location, @real_estate_listing], notice: 'Real estate listing was successfully created.' }
-        format.json { render json: @real_estate_listing, status: :created, location: @real_estate_listing }
-      else
-        format.html { render action: "new" }
-        format.json { render json: @real_estate_listing.errors, status: :unprocessable_entity }
-      end
+    if @real_estate_listing.save
+      redirect_to [@location, @real_estate_listing], notice: 'Real estate listing was successfully created.'
+    else
+      render action: 'new'
     end
   end
 
-  # PUT /real_estate_listings/1
-  # PUT /real_estate_listings/1.json
+  # PUT /business/<name>/listings/1
   def update
-
-
-    respond_to do |format|
-      if @real_estate_listing.update(real_estate_listing_params)
-        format.html { redirect_to [@location, @real_estate_listing], notice: 'Real estate listing was successfully updated.' }
-        format.json { head :no_content }
-      else
-        format.html { render action: "edit" }
-        format.json { render json: @real_estate_listing.errors, status: :unprocessable_entity }
-      end
+    if @real_estate_listing.update(real_estate_listing_params)
+      redirect_to [@location, @real_estate_listing], notice: 'Real estate listing was successfully updated.'
+    else
+      render action: 'edit'
     end
   end
 
-  # DELETE /real_estate_listings/1
-  # DELETE /real_estate_listings/1.json
+  # DELETE /business/<name>/listings/1
   def destroy
-
     @real_estate_listing.destroy
-
-    respond_to do |format|
-      format.html { redirect_to location_real_estate_listings_url }
-      format.json { head :no_content }
-    end
+    redirect_to location_real_estate_listings_url
   end
 
   private
@@ -156,7 +113,6 @@ class RealEstateListingsController < ApplicationController
       :main_image,
       :district_id,
       :neighborhood_id,
-      :status_updates_attributes,
       new_images: [],
       real_estate_listing_images_attributes: [:id, :_destroy]
     )

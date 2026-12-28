@@ -149,7 +149,7 @@
     if (!files.length) return showPreviews(picker, [])
     var fits = room(picker)
     if (files.length > fits) {
-      return clear(input, picker, fits ? 'You can add ' + plural(fits) + ' to this post.' : 'This post already has the most photos. Tick Remove on one to add another.')
+      return clear(input, picker, fits ? 'You can add ' + plural(fits) + '.' : 'This post already has the most photos. Tick Remove on one to add another.')
     }
     for (var i = 0; i < files.length; i++) {
       if (TYPES.indexOf(files[i].type) < 0) return clear(input, picker, '"' + files[i].name + '" isn\'t a JPG, PNG or GIF.')

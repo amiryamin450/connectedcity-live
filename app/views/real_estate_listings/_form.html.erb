@@ -1,78 +1,74 @@
-<%= simple_form_for([@location, @real_estate_listing], :html => { :multipart => true, class: 'form-horizontal' }) do |f| %>
-<%= f.error_notification %>
+<%# The tables of housing can't keep emojis, so the forms ask to leave them out. %>
+<%= simple_form_for([@location, @real_estate_listing], html: { data: { post_form: true, no_emojis: true } }) do |f| %>
+  <%= f.error_notification %>
 
-<div class="form-inputs">
-  <%= f.input :listing_source, as: :hidden %>
-  <%= f.input :regional_mls_number, label: "MLS Number" %>
-  <%= f.input :regional_mls_number_visible %>
-  <%= f.input :status, collection: ["For Sale", "For Rent", "Sale Pending", "Sold", "Rented"], prompt: 'Please Select' %>
-  <%= f.input :title %>
+  <% periods = ['Daily', 'Weekly', 'Monthly', 'Six Months', 'One Year', 'Two Year', 'Three Year', 'Five Year', 'Negotiable'] %>
+  <% styles = { 'Residential' => %w[Condominiums Houses Townhomes], 'Commercial' => ['Office', 'Retail', 'Shared Office', 'Co-Working', 'Business Centre', 'Medical', 'Industrial', 'Land'] } %>
+  <%# Some older listings have a style that isn't in the list. %>
+  <% saved_style = @real_estate_listing.style.presence %>
+  <% styles.each { |type, list| list.unshift(saved_style) if type == @real_estate_listing.property_type && saved_style && list.exclude?(saved_style) } %>
 
-  <%= f.input :property_type , collection: ["Residential", "Commercial"], placeholder: "Select Property Type", :input_html => { :origin_value => f.object.property_type } %>
+  <div class="form-inputs">
+    <%= f.input :regional_mls_number, label: 'MLS number' %>
+    <%= f.input :regional_mls_number_visible, label: 'Show the MLS number on the page' %>
+    <%= f.input :status, collection: ['For Sale', 'For Rent', 'Sale Pending', 'Sold', 'Rented'], include_blank: 'Please Select' %>
+    <%= f.input :title %>
+    <%= f.input :property_type, collection: styles.keys, include_blank: 'Select Property Type' %>
+    <%= f.input :style, as: :grouped_select, wrapper: :vertical_select, collection: styles, group_method: :last, include_blank: 'Select Style' %>
+    <%= f.input :description, as: :text, input_html: { rows: 10, value: rich_text_for_editor(@real_estate_listing.description) } %>
+    <%= dollars_input f, :list_price %>
+    <%= dollars_input f, :tax_amount %>
+    <%= web_address_input f, :detail_view_url, label: 'Offsite Detail Page', hint: 'The link "More Info" on the page.' %>
+    <%= f.association :country, include_blank: false %>
+    <%= f.input :address %>
+    <%= f.input :address_suite, label: 'Suite' %>
+    <%= render 'housing/place_fields', f: f %>
+    <%= f.input :address_visible, label: 'Show the address on the page', hint: 'Without it, visitors see only the city, and no map.' %>
+    <%= f.input :lot_comment, as: :text, input_html: { rows: 3, data: { rule_maxlength: 2000 } } %>
+    <%= f.input :lot_legal, as: :text, input_html: { rows: 3, data: { rule_maxlength: 2000 } } %>
+    <%= dollars_input f, :rental_price %>
+    <%= f.input :rental_period, collection: periods, include_blank: 'Please Select' %>
+    <%= f.input :bedrooms, collection: 0..6, include_blank: 'Please Select' %>
+    <%= f.input :bedroom_comment, as: :text, input_html: { rows: 3, data: { rule_maxlength: 2000 } } %>
+    <%= f.input :bathrooms, collection: 0..4, include_blank: 'Please Select' %>
+    <%= f.input :bathroom_comment, as: :text, input_html: { rows: 3, data: { rule_maxlength: 2000 } } %>
+    <%= f.input :garage_stalls, collection: 0..5, include_blank: 'Number of Stalls' %>
+    <%= f.input :garage_style, collection: ['Detached', 'Attached', 'Barn', 'Garage', 'Guest House', '[ Not Specified ]', 'Other', 'Pool House / Cabana', 'Quonset', 'Shed', 'Workshop', 'Yard', 'Carport', 'Built-In', 'One Car', 'Two Car', 'Three Car', 'Street', 'Parking Pad'], include_blank: 'Select Garage Type' %>
+    <%= f.input :garage_comment, as: :text, input_html: { rows: 3, data: { rule_maxlength: 2000 } } %>
+    <%= input_with_unit f, :living_area, after: 'sq ft' %>
+    <%= year_input f, :year_built %>
+    <%= date_input f, :list_date %>
+    <%= web_address_input f, :virtual_tour_url, label: 'Virtual tour', hint: 'The link "Virtual Tour" on the page.' %>
+    <%= dollars_input f, :association_fee %>
+    <%= f.input :association_fee_period, collection: periods, include_blank: 'Please Select' %>
+    <%= f.input :main_image, as: :logo_preview %>
+    <%= render 'images', f: f %>
+  </div>
 
-  <%= f.input :style, collection: ['Apartments', 'Condominiums', 'Houses', 'Townhomes'], :input_html => { :origin_value => f.object.style } %>
-
-  <%= f.input :description, as: :text, input_html: { class: 'input-block-level wysihtml5' } %>
-
-
-  <%= f.input :list_price, as: :string do %>
-    <div class="input-group"><span class="input-group-addon">$</span><%= f.input_field :list_price, class: 'form-control' %></div>
-  <% end %>
-
-  <%= f.input :tax_amount, as: :string do %>
-    <div class="input-group"><span class="input-group-addon">$</span><%= f.input_field :tax_amount, class: 'form-control' %></div>
-  <% end %>
-
-  <%= f.input :detail_view_url, as: :url, label: "Offsite Detail Page" %>
-
-  <%= f.association :country, prompt: '-- Select Contry --' %>
-  <%= f.association :province, prompt: '-- Select Province --'  %>
-  <%= f.association :city, prompt: '-- Select City --'  %>
-  <%= f.association :district, prompt: '-- Select District --' %>
-  <%= f.input :address %>
-  <%= f.input :address_suite %>
-
-  <%= f.input :postal_code %>
-  <%= f.input :address_visible %>
-
-  <%= f.input :lot_comment, as: :text, input_html: { class: 'input-block-level wysihtml5' } %>
-  <%= f.input :lot_legal, as: :text, input_html: { class: 'input-block-level wysihtml5' } %>
-
-
-  <%= f.input :rental_price, as: :string do %>
-    <div class="input-group"><span class="input-group-addon">$</span><%= f.input_field :rental_price, class: 'form-control' %></div>
-  <% end %>
-
-  <%= f.input :rental_period, collection: ['Daily', 'Weekly', 'Monthly', 'Six Months', 'One Year', 'Two Year', 'Three Year', 'Five Year', 'Negotiable'], prompt: 'Please Select' %>
-
-  <%= f.input :bedrooms, collection: [0,1,2,3,4,5,6], prompt: 'Please Select' %>
-  <%= f.input :bedroom_comment, as: :text, input_html: { class: 'input-block-level wysihtml5' } %>
-
-  <%= f.input :bathrooms, collection: [0,1,2,3,4], prompt: 'Please Select' %>
-  <%= f.input :bathroom_comment, as: :text, input_html: { class: 'input-block-level wysihtml5' } %>
-  <%= f.input :garage_stalls, collection: [0,1,2,3,4,5], prompt: 'Number of Stalls' %>
-  <%= f.input :garage_style, collection: ['Detached', 'Attached', 'Barn', 'Garage', 'Guest House', '[ Not Specified ]', 'Other', 'Pool House / Cabana', 'Quonset', 'Shed', 'Workshop', 'Yard', 'Carport', 'Built-In', 'One Car', 'Two Car', 'Three Car', 'Street', 'Parking Pad'], prompt: 'Select Garage Type' %>
-  <%= f.input :garage_comment, as: :text, input_html: { class: 'input-block-level wysihtml5' } %>
-
-  <%= f.input :living_area, as: :string do %>
-    <div class="input-group"><%= f.input_field :living_area, class: 'form-control' %><span class="input-group-addon">sq&nbsp;ft</span></div>
-  <% end %>
-  <%= f.input :year_built, as: :string, placeholder: '2013' %>
-  <%= f.input :list_date, as: :string, input_html: { type: 'date', value: f.object.list_date&.to_date } %>
-  <%= f.input :virtual_tour_url, as: :url %>
-  <%= f.input :association_fee, as: :string do %>
-    <div class="input-group"><span class="input-group-addon">$</span><%= f.input_field :association_fee, class: 'form-control' %></div>
-  <% end %>
-  <%= f.input :association_fee_period, collection: ['Daily', 'Weekly', 'Monthly', 'Six Months', 'One Year', 'Two Year', 'Three Year', 'Five Year', 'Negotiable'], prompt: 'Please Select' %>
-  <%= f.input :main_image, as: :logo_preview %>
-</div>
-
-<%= render 'images', f: f %>
-
-<div class="form-actions">
-  <%= f.button :submit, class: 'btn btn-primary' %>
-  <%= link_to 'Cancel', location_real_estate_listings_path(@location), class: 'btn'  %>
-</div>
-
-
+  <div class="form-actions">
+    <%= f.button :submit, class: 'btn btn-primary' %>
+    <%= link_to 'Cancel', location_real_estate_listings_path(@location), class: 'btn m-3' %>
+  </div>
 <% end %>
+
+<%= render 'application/rich_text_editor', field: '#real_estate_listing_description', max: 5000, name: 'description', optional: true, emojis: false %>
+
+<script type="text/javascript">
+  // The styles to choose from are those of the property type.
+  document.addEventListener('DOMContentLoaded', function() {
+    var type = document.getElementById('real_estate_listing_property_type')
+    var style = document.getElementById('real_estate_listing_style')
+    var groups = Array.from(style.querySelectorAll('optgroup'))
+
+    function showStyles() {
+      var chosen = style.value
+      groups.forEach(function(group) { group.remove() })
+      style.append.apply(style, groups.filter(function(group) { return group.label === type.value }))
+      style.value = chosen
+      if (style.selectedIndex < 0) style.value = ''
+    }
+
+    type.addEventListener('change', showStyles)
+    showStyles()
+  })
+</script>

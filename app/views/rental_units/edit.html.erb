@@ -1,3 +1,4 @@
-<h1>Editing <%= "#{@rental_property.name}'s Unit # #{@rental_unit.unit_number}" %></h1>
-
-<%= render 'form' %>
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h2 class="my-4">Editing Unit <%= @rental_unit.unit_number_was %> of <%= @rental_property.name %></h2>
+  <%= render 'form' %>
+</div>

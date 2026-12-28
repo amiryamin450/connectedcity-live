@@ -1,0 +1,12 @@
+<%# Where a listing, rental property, new home community or new home is. Local: f. In all lists of these forms the empty
+    choice stays (include_blank, not prompt): when what's saved isn't in the list, such as a city that's switched off, the
+    browser would take the first one. %>
+<%= f.association :province, include_blank: false %>
+<%# Only names and numbers: with their outlines on the map, the cities are 1.8 MB. %>
+<%= f.association :city, collection: City.pluck(:csdname, :id), include_blank: 'Select City' %>
+<%= f.input :postal_code %>
+<% if f.object.respond_to?(:district_id) %>
+  <% districts = District.where.not(name: nil).left_joins(:city).order(:name).pluck('maponics_subdivisions.csdname', :name, :id).group_by(&:shift) %>
+  <%= f.association :district, as: :grouped_select, wrapper: :vertical_select, collection: districts.sort_by { |city, _| city || '~' }, group_method: :last, group_label_method: ->(city) { city.first || 'Other' },
+        label_method: :first, value_method: :last, include_blank: 'Select District', hint: 'Chosen for you when the address is found on the map.' %>
+<% end %>

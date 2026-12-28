@@ -1,40 +1,45 @@
-<h1>New Homes for <%= @new_home_community.name %></h1>
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h1 class="my-4">New Homes of <%= @new_home_community.name %></h1>
 
-<table class="table table-bordered table-striped table-hover">
-  <tr>
-    <th>Title</th>
-    <th>Address</th>
-
-    <th>City</th>
-    <th>Province</th>
-
-
-
-
-    <th></th>
-  </tr>
-
-  <% @new_homes.each do |new_home| %>
-  <tr>
-
-    <td><%= new_home.title %></td>
-    <td><%= new_home.address %></td>
-    <td><%= new_home.city&.name %></td>
-    <td><%= new_home.province&.abbr %></td>
-    <td>
-      <div class="btn-group">
-        <%= link_to 'show', [@location, @new_home_community, new_home], class: 'btn btn-mini' %>
-        <% if can? :update, new_home %>
-          <%= link_to 'edit', edit_new_home_community_new_home_path(@new_home_community, new_home), class: 'btn btn-mini' %>
-          <%= link_to 'delete', [@new_home_community, new_home], method: :delete, data: {confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
+  <% if @new_homes.any? %>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped table-hover">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Address</th>
+            <th>City</th>
+            <th>Province</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+        <% @new_homes.each do |new_home| %>
+          <tr>
+            <td><%= new_home.title %></td>
+            <td><%= new_home.address %></td>
+            <td><%= new_home.city&.name %></td>
+            <td><%= new_home.province&.name %></td>
+            <td>
+              <div class="btn-group">
+                <%= link_to 'Show', [@location, @new_home_community, new_home], class: 'btn btn-mini' %>
+                <% if can? :update, new_home %>
+                  <%= link_to 'Edit', edit_new_home_community_new_home_path(@new_home_community, new_home), class: 'btn btn-mini' %>
+                  <%= link_to 'Destroy', [@new_home_community, new_home], method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
+                <% end %>
+              </div>
+            </td>
+          </tr>
         <% end %>
-      </div>
-    </td>
-  </tr>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="alert notice">No new homes found.</div>
   <% end %>
-</table>
 
-<br />
-
-<%= link_to 'Create New home', new_new_home_community_new_home_path(@new_home_community), class: 'btn btn-primary' if can? :create, @new_home_community.new_homes.new %>
-<%= link_to "Back to #{@new_home_community.name}",  [@location, @new_home_community], class: 'btn' %>
+  <div class="mt-4">
+    <%= link_to 'New home', new_new_home_community_new_home_path(@new_home_community), class: 'btn btn-primary' if can? :update, @new_home_community %>
+    <%= link_to "Back to #{@new_home_community.name}", [@location, @new_home_community], class: 'btn' %>
+  </div>
+</div>

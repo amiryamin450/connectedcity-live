@@ -1,37 +1,30 @@
-<%= simple_form_for([@new_home_community, @new_home]) do |f| %>
-<%= f.error_notification %>
+<%# The tables of housing can't keep emojis, so the forms ask to leave them out. %>
+<%= simple_form_for([@new_home_community, @new_home], html: { data: { post_form: true, no_emojis: true } }) do |f| %>
+  <%= f.error_notification %>
 
-<div class="form-inputs">
-  <%= f.input :title %>
-  <%= f.input :list_price, as: :string do %>
-    <div class="input-group"><span class="input-group-addon">$</span><%= f.input_field :list_price, class: 'form-control' %></div>
-  <% end %>
+  <div class="form-inputs">
+    <%= f.input :title %>
+    <%= dollars_input f, :list_price %>
+    <%= dollars_input f, :tax_amount %>
+    <%= f.input :address %>
+    <%= f.input :address_suite, label: 'Suite' %>
+    <%= render 'housing/place_fields', f: f %>
+    <%= web_address_input f, :detail_view_url, label: 'Offsite Detail Page', hint: 'The link "More Info" on the page.' %>
+    <%= web_address_input f, :virtual_tour_url, label: 'Virtual tour', hint: 'The link "Virtual Tour" on the page.' %>
+    <%= f.input :description, as: :text, input_html: { rows: 10, value: rich_text_for_editor(@new_home.description) } %>
+    <%= f.input :bedrooms, collection: 1..5, include_blank: 'Select # of Bedrooms' %>
+    <%= f.input :bedroom_comment, as: :text, input_html: { rows: 3, data: { rule_maxlength: 2000 } } %>
+    <%= f.input :bathrooms, collection: 1..5, include_blank: 'Select # of Bathrooms' %>
+    <%= f.input :bathroom_comment, as: :text, input_html: { rows: 3, data: { rule_maxlength: 2000 } } %>
+    <%= square_feet_input f, :living_area %>
+    <%= year_input f, :year_built %>
+    <%= f.input :cover_photo, as: :logo_preview %>
+  </div>
 
-  <%= f.input :tax_amount, as: :string do %>
-    <div class="input-group"><span class="input-group-addon">$</span><%= f.input_field :tax_amount, class: 'form-control' %></div>
-  <% end %>
-  <%= f.input :address %>
-  <%= f.input :address_suite %>
-  <%= f.association :city %>
-  <%= f.association :province  %>
-  <%= f.input :postal_code %>
-  <%= f.input :detail_view_url %>
-  <%= f.input :virtual_tour_url %>
-  <%= f.input :description, as: :text, input_html: { class: 'input-block-level wysihtml5' } %>
-  <%= f.input :bedrooms, collection: [1,2,3,4,5], prompt: 'Select # of Bedrooms' %>
-  <%= f.input :bedroom_comment, as: :text, input_html: { class: 'input-block-level wysihtml5' } %>
-  <%= f.input :bathrooms, collection: [1,2,3,4,5], prompt: 'Select # of Bathrooms' %>
-  <%= f.input :bathroom_comment, as: :text, input_html: { class: 'input-block-level wysihtml5' } %>
-  <%= f.input :living_area, as: :string do %>
-    <div class="input-group"><%= f.input_field :living_area, class: 'form-control' %><span class="input-group-addon">sq&nbsp;ft</span></div>
-  <% end %>
-  <%= f.input :year_built, as: :string %>
-  <%= f.input :cover_photo, as: :logo_preview %>
-
-</div>
-
-<div class="form-actions">
-  <%= f.button :submit, class: 'btn btn-primary' %>
-  <%= link_to "Back", [@location, @new_home_community], class: 'btn' %>
-</div>
+  <div class="form-actions">
+    <%= f.button :submit, class: 'btn btn-primary' %>
+    <%= link_to 'Cancel', new_home_community_new_homes_path(@new_home_community), class: 'btn m-3' %>
+  </div>
 <% end %>
+
+<%= render 'application/rich_text_editor', field: '#new_home_description', max: 5000, name: 'description', optional: true, emojis: false %>

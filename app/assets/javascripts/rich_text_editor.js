@@ -1,5 +1,5 @@
-// Rich text editor for Market Updates, News and Blogs: bold, italic, underline and lists, an emoji palette, and
-// a counter for the form's character limit. Like the server (RichTextContent), it counts the text a reader
+// Rich text editor for Market Updates, News, Blogs and housing: bold, italic, underline and lists, an emoji palette,
+// and a counter for the form's character limit. Like the server (RichTextContent), it counts the text a reader
 // sees, not the formatting.
 //
 // Bound to the jQuery loaded with this file: the "Post Market Update" form loads a second copy of jQuery
@@ -43,12 +43,12 @@ window.RichTextEditor = (function ($) {
   }
 
   // options.max: the most characters a reader may see. options.name: what the text is called in messages,
-  // e.g. "Market Update".
+  // e.g. "Market Update". options.optional: the text may stay empty. options.emojis: false leaves the palette out.
   function attach(selector, options) {
     var $textarea = $(selector);
     if (!$textarea.length || !$.fn.wysihtml5 || editorFor($textarea)) return;
 
-    $textarea.data('rich-text-max', options.max).data('rich-text-name', options.name);
+    $textarea.data('rich-text-max', options.max).data('rich-text-name', options.name).data('rich-text-optional', options.optional);
     // For the form's check before sending (post_forms.js). The editor hides the text box, and hidden boxes aren't
     // checked unless they say so.
     $textarea.attr({ 'data-check-hidden': '', 'data-rule-richtext': 'true', 'data-msg-required': emptyMessage($textarea) });
@@ -67,7 +67,8 @@ window.RichTextEditor = (function ($) {
       $('<button type="button" class="btn btn-sm btn-link p-1 text-decoration-none"></button>')
         .text(emoji).attr('data-emoji', emoji).appendTo($palette);
     });
-    $textarea.parent().append($('<div class="d-flex align-items-center mt-1"></div>').append($toggle, $count), $palette);
+    var withEmojis = options.emojis !== false;
+    $textarea.parent().append($('<div class="d-flex align-items-center mt-1"></div>').append(withEmojis && $toggle, $count), withEmojis && $palette);
 
     $toggle.on('click', function () { $palette.toggleClass('d-none'); });
     $palette.on('click', 'button', function () {
@@ -91,7 +92,7 @@ window.RichTextEditor = (function ($) {
     var $textarea = $(selector);
     var max = $textarea.data('rich-text-max');
     var length = visibleLength($textarea);
-    if (isBlank($textarea)) return emptyMessage($textarea);
+    if (isBlank($textarea)) return $textarea.data('rich-text-optional') ? '' : emptyMessage($textarea);
     return length > max ? 'Please keep it to ' + format(max) + ' characters (it is ' + format(length) + ' now).' : '';
   }
 

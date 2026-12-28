@@ -1,0 +1,103 @@
+<%# The page of a real estate listing, a rental property or unit, a new home community or a new home, built like the page
+    of a business: photos, facts and texts in the card on the left, the map on the right. What's empty is left out.
+    Locals: record (whose "Edit" this is), title, address and texts ({ heading => HTML }).
+    Optional: photos (addresses of pictures), logo, price, facts ({ name => value }), links, edit_path, place (a record
+    with a latitude and longitude) and below_map. %>
+<%
+
+meta title: title,
+     description: "",
+     canonical: url_for(Rails.application.routes.recognize_path(request.path).merge({only_path: false, protocol: 'https'}))
+
+photos = local_assigns.fetch(:photos, []).compact
+facts = local_assigns.fetch(:facts, {}).compact_blank
+links = local_assigns.fetch(:links, []).compact
+place = local_assigns[:place]
+
+%>
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
+
+<div class="business-body-section">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="business-info">
+          <div class="business-card">
+            <% if photos.many? %>
+              <%= render 'application/photo_slider', urls: photos %>
+            <% elsif photos.any? %>
+              <%= image_tag photos.first, class: 'housing-photo', alt: title %>
+            <% end %>
+
+            <div class="brand-contact-details pt-3">
+              <div class="row">
+                <% if @location.logo.present? %>
+                  <div class="col-3 col-md-2">
+                    <div class="brand-icon"><%= link_to image_tag(@location.logo.url, alt: @location.name), @location %></div>
+                  </div>
+                <% end %>
+                <div class="col">
+                  <div class="title"><h3><%= title %></h3></div>
+                  <% if local_assigns[:price] %>
+                    <p class="fs-5 fw-bold mb-2"><%= price %></p>
+                  <% end %>
+                  <% if address.present? %>
+                    <div class="d-flex">
+                      <i class="far fa-map-marker-alt"></i>
+                      <p class="mb-0"><%= address %></p>
+                    </div>
+                  <% end %>
+                </div>
+                <% if local_assigns[:logo] %>
+                  <div class="col-3 col-md-2">
+                    <div class="brand-icon"><%= image_tag logo, alt: '' %></div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+
+            <% if facts.any? || links.any? %>
+              <hr>
+              <div class="row">
+                <% facts.each do |name, value| %>
+                  <div class="col-sm-6"><strong><%= name %>:</strong> <%= value %></div>
+                <% end %>
+              </div>
+              <% if links.any? %>
+                <div class="mt-2"><%= safe_join(links, ' · ') %></div>
+              <% end %>
+            <% end %>
+
+            <% if can? :update, record %>
+              <%= link_to 'Edit', edit_path, class: 'btn btn-primary mt-3' %>
+            <% end %>
+
+            <% texts.compact.each do |heading, text| %>
+              <hr>
+              <div class="housing-text">
+                <h4><%= heading %></h4>
+                <%= text %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="business-product-body">
+          <% if place&.latitude && place.longitude %>
+            <div class="map-section mb-4">
+              <div id="map" style="height: 240px;"></div>
+            </div>
+            <script type="text/javascript">
+              window.locations = <%= raw [{ name: title, url: request.path, latitude: place.latitude, longitude: place.longitude }].to_json %>;
+            </script>
+          <% end %>
+          <%= local_assigns[:below_map] %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

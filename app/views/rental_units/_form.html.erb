@@ -1,25 +1,25 @@
-<%= simple_form_for([@location, @rental_property, @rental_unit]) do |f| %>
-<%= f.error_notification %>
+<%# The tables of housing can't keep emojis, so the forms ask to leave them out. %>
+<%= simple_form_for([@location, @rental_property, @rental_unit], html: { data: { post_form: true, no_emojis: true } }) do |f| %>
+  <%= f.error_notification %>
 
-<div class="form-inputs">
-  <%= f.input :availability, collection: [['Not Available', 0],['Available', 1]], prompt: 'Select Availability' %>
-  <%= f.input :bathrooms, collection: [1,2,3,4,5], prompt: 'Select' %>
-  <%= f.input :bedrooms, collection: [1,2,3,4], prompt: 'Select' %>
-  <%= f.input :date_available, as: :string, input_html: { type: 'date', value: f.object.date_available } %>
-  <%= f.input :description, as: :text, input_html: { class: 'input-block-level wysihtml5' } %>
-  <%= f.input :rent_amount, as: :string do %>
-    <div class="input-group"><span class="input-group-addon">$</span><%= f.input_field :rent_amount, class: 'form-control' %></div>
-  <% end %>
-  <%= f.input :living_area, as: :string do %>
-    <div class="input-group"><%= f.input_field :living_area, class: 'form-control' %><span class="input-group-addon">sq&nbsp;ft</span></div>
-  <% end %>
-  <%= f.input :unit_number %>
-  <%= f.input :included_appliances, as: :text, input_html: { rows: 5, class: 'input-xxlarge' }, hint: 'One item per line.'  %>
-  <%= f.input :flooring_types, as: :text, input_html: { rows: 5, class: 'input-xxlarge' }, hint: 'One item per line.'  %>
-  <%= f.input :cover_photo, as: :logo_preview %>
-</div>
+  <div class="form-inputs">
+    <%= f.input :unit_number %>
+    <%= f.input :availability, collection: [['Not Available', 0], ['Available', 1]], include_blank: 'Select Availability' %>
+    <%= date_input f, :date_available %>
+    <%= f.input :bedrooms, collection: 1..4, include_blank: 'Select' %>
+    <%= f.input :bathrooms, collection: 1..5, include_blank: 'Select' %>
+    <%= dollars_input f, :rent_amount %>
+    <%= square_feet_input f, :living_area %>
+    <%= f.input :description, as: :text, input_html: { rows: 10, value: rich_text_for_editor(@rental_unit.description) } %>
+    <%= f.input :included_appliances, as: :text, input_html: { rows: 5, data: { rule_maxlength: 2000 } }, hint: 'One item per line.' %>
+    <%= f.input :flooring_types, as: :text, input_html: { rows: 5, data: { rule_maxlength: 2000 } }, hint: 'One item per line.' %>
+    <%= f.input :cover_photo, as: :logo_preview %>
+  </div>
 
-<div class="form-actions">
-  <%= f.button :submit, class: 'btn btn-primary' %>
-</div>
+  <div class="form-actions">
+    <%= f.button :submit, class: 'btn btn-primary' %>
+    <%= link_to 'Cancel', location_rental_property_rental_units_path(@location, @rental_property), class: 'btn m-3' %>
+  </div>
 <% end %>
+
+<%= render 'application/rich_text_editor', field: '#rental_unit_description', max: 5000, name: 'description', optional: true, emojis: false %>

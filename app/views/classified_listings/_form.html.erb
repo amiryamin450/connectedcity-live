@@ -10,7 +10,8 @@
     <%= render 'classified_images', f: f %>
     <%= f.input :address %>
     <%= f.input :address_1, label: 'Suite' %>
-    <%= f.association :city, prompt: 'Select City' %>
+    <%# Only names and numbers: with their outlines on the map, the cities are 1.8 MB. %>
+    <%= f.association :city, collection: City.pluck(:csdname, :id), include_blank: 'Select City' %>
     <%= f.association :province, include_blank: false %>
     <%= f.input :postal_code %>
     <%= f.input :active, hint: 'Untick it to hide the ad without deleting it.' %>

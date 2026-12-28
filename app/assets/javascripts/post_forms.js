@@ -14,7 +14,7 @@
   var PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/gif']
   var MAX_PHOTO_BYTES = 5 * 1024 * 1024
   var MAIN_PHOTO = 'input[type=file]:not(.photo-picker-input)'
-  var ONE_LINE = 'input[type=text], input[type=email], input[type=url]'
+  var ONE_LINE = 'input[type=text], input[type=email], input[type=url], input[type=tel]'
   var MAX_ONE_LINE = 255 // what the database keeps; the server shows an error page for more
 
   // The text as the server counts it: it gets two characters for a line break and counts an emoji as one. Nothing but
@@ -44,6 +44,11 @@
   $.validator.addMethod('match', function (value, input, pattern) {
     return this.optional(input) || new RegExp(pattern).test(value)
   })
+
+  // For tables that can't keep emojis: the server would answer with an error page.
+  $.validator.addMethod('noemojis', function (_, input) {
+    return !/[\uD800-\uDFFF]/.test(input.value)
+  }, 'Please leave out the emojis.')
 
   // Dates and times, which sort as text: later than the one in the other field.
   $.validator.addMethod('after', function (value, input, otherField) {
@@ -101,6 +106,7 @@
       accept: PHOTO_TYPES.join(), 'data-rule-photo': 'true', 'data-msg-required': 'Please choose a photo.'
     })
     $(form).find(ONE_LINE).not('[data-rule-maxlength]').attr('data-rule-maxlength', MAX_ONE_LINE)
+    if (form.hasAttribute('data-no-emojis')) $(form).find('textarea, ' + ONE_LINE).attr('data-rule-noemojis', 'true')
 
     var validator = $(form).validate({
       ignore: ':hidden:not([data-check-hidden])',
