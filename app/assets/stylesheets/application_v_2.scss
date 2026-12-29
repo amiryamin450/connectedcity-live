@@ -1238,6 +1238,7 @@ label.error {
 .pagination {
   ul {
     display: flex;
+    flex-wrap: wrap; // a long list has more numbers than fit on a phone
     list-style: none;
     padding: 0;
 

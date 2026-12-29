@@ -1,15 +1,15 @@
-<%= simple_form_for @district do |f| %>
-<div class="form-inputs">
-  <%= f.input :name %>
-  <%= f.association :city %>
-  <%= f.input :description, input_html: { class: 'input-block-level wysihtml5'} %>
-  <%= f.input :home_page_image, as: :logo_preview %>
-  <%= f.input :use_carousel %>
-</div>
+<%# The table can't keep emojis, so the form asks to leave them out. %>
+<%= simple_form_for(@district, html: { data: { post_form: true, no_emojis: true } }) do |f| %>
+  <%= f.error_notification %>
 
-<div class="form-actions">
-  <%= f.button :submit, class: 'btn btn-primary' %>
-  <%= link_to 'Cancel', districts_path, class: 'btn' %>
-</div>
+  <div class="form-inputs">
+    <%= f.input :name, input_html: { data: { rule_maxlength: 100 } } %>
+    <%# City has the active ones; an old district may stay in one that's switched off. %>
+    <%= f.association :city, collection: City.select(:id, :csdname) | [@district.any_city].compact, include_blank: 'Select City', required: true %>
+  </div>
 
-<% end -%>
+  <div class="form-actions">
+    <%= f.button :submit, class: 'btn btn-primary' %>
+    <%= link_to 'Cancel', districts_path, class: 'btn m-3' %>
+  </div>
+<% end %>

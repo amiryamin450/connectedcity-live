@@ -1,37 +1,60 @@
-<h1>Manage Districts</h1>
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
 
-<% if @districts.size > 0 %>
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h1 class="my-4">Districts</h1>
 
-  <table class="table table-bordered table-striped table-hover">
-  <tr>
-    <th>Name</th>
-    <th>City</th>
-    <th>Slug</th>
-    <th>Created</th>
-    <th></th>
-  </tr>
+  <%= link_to 'New District', new_district_path, class: 'btn btn-primary mb-4' %>
 
-  <% @districts.each do |district| %>
-  <tr>
-    <td><%= district.name %></td>
-    <td><%= district.city&.name %></td>
-    <td><%= district.slug %></td>
-    <td><%= district.created_at.to_s(:short) %></td>
-    <td>
-      <div class='btn-group'>    
-        <%= link_to 'Show', district, class: 'btn btn-mini' %>
-        <%= link_to 'Edit', edit_district_path(district), class: 'btn btn-mini' %>
-        <%= link_to 'Destroy', district, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
-      </div>
-    </td>
-  </tr>
+  <%= search_form_for @search do |f| %>
+    <div class="input-group mb-3">
+      <%= f.text_field :name_or_any_city_csdname_cont, class: 'form-control', placeholder: 'Search by name or city', 'aria-label': 'Search by name or city' %>
+      <%= f.submit 'Search', class: 'btn btn-primary' %>
+    </div>
   <% end %>
-</table>
 
-<% else %>
-<div class="alert info">No Results</div>
-<% end -%>
+  <% if params[:q] %>
+    <p><%= link_to 'Show all districts', districts_path %></p>
+  <% end %>
 
-<br />
+  <% if @districts.any? %>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped table-hover">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>City</th>
+            <th>Neighbourhoods</th>
+            <th>Businesses</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+        <% @districts.each do |district| %>
+          <tr>
+            <td><%= district.admin_name %></td>
+            <td><%= district.any_city&.name || 'None' %></td>
+            <td><%= @neighborhood_counts.fetch(district.id, 0) %></td>
+            <td><%= number_with_delimiter(@business_counts.fetch(district.id, 0)) %></td>
+            <td>
+              <div class="btn-group">
+                <%# Its page on the site. A district without a city that's active has none. %>
+                <%= link_to 'Show', district.access_link, class: 'btn btn-mini' if district.access_link %>
+                <%= link_to 'Edit', edit_district_path(district), class: 'btn btn-mini' %>
+                <%= link_to 'Destroy', district, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+        </tbody>
+      </table>
+    </div>
 
-<%= link_to 'New District', new_district_path, class: 'btn btn-primary' %>
+    <div class="d-flex justify-content-center">
+      <%= paginate @districts %>
+    </div>
+  <% else %>
+    <div class="alert notice">No districts found.</div>
+  <% end %>
+</div>

@@ -1,34 +1,57 @@
-<h1>Listing brands</h1>
-<%= search_form_for @search, class: 'form-search' do |f| %>
-  <div class="input-append">
-      <%= f.text_field :name_cont, class: 'search-query' %>
-      <%= f.submit "Search", class: 'btn' %>
-  </div>
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
 
-<% end -%>
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h1 class="my-4">Brands</h1>
 
-<table class="table table-bordered table-striped table-hover">
-  <tr>
-    <th>logo</th>
-    <th>Name</th>
-    <th></th>
-  </tr>
+  <%= link_to 'New Brand', new_brand_path, class: 'btn btn-primary mb-4' %>
 
-<% @brands.each do |brand| %>
-  <tr>
-    <td><%= image_tag brand.logo.url :thumb if brand.logo.present? %></td>
-    <td><%= brand.name %></td>
-    <td>
-      <div class='btn-group'>    
-        <%= link_to 'Show', brand, class: 'btn btn-mini' %>
-        <%= link_to 'Edit', edit_brand_path(brand), class: 'btn btn-mini' %>
-        <%= link_to 'Destroy', brand, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
-      </div>
-    </td>
-  </tr>
-<% end %>
-</table>
-<%= paginate @brands %>
-<br />
+  <%= search_form_for @search do |f| %>
+    <div class="input-group mb-3">
+      <%= f.text_field :name_cont, class: 'form-control', placeholder: 'Search by name', 'aria-label': 'Search by name' %>
+      <%= f.submit 'Search', class: 'btn btn-primary' %>
+    </div>
+  <% end %>
 
-<%= link_to 'New Brand', new_brand_path, class: 'btn btn-primary' %>
+  <% if params[:q] %>
+    <p><%= link_to 'Show all brands', brands_path %></p>
+  <% end %>
+
+  <% if @brands.any? %>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped table-hover">
+        <thead>
+          <tr>
+            <th>Logo</th>
+            <th>Name</th>
+            <th>Businesses</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+        <% @brands.each do |brand| %>
+          <tr>
+            <td><%= image_tag brand.logo.url(:thumb), alt: '', loading: 'lazy' if brand.logo? %></td>
+            <td><%= brand.name %></td>
+            <td><%= @business_counts.fetch(brand.id, 0) %></td>
+            <td>
+              <div class="btn-group">
+                <%= link_to 'Show', brand, class: 'btn btn-mini' %>
+                <%= link_to 'Edit', edit_brand_path(brand), class: 'btn btn-mini' %>
+                <%= link_to 'Destroy', brand, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="d-flex justify-content-center">
+      <%= paginate @brands %>
+    </div>
+  <% else %>
+    <div class="alert notice">No brands found.</div>
+  <% end %>
+</div>
