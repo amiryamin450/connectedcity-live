@@ -1,13 +1,14 @@
-<%= simple_form_for(@city_news_category) do |f| %>
+<%= simple_form_for(@city_news_category, html: { data: { post_form: true, no_emojis: true } }) do |f| %>
   <%= f.error_notification %>
 
   <div class="form-inputs">
-    <%= f.input :name %>    
-    <%= f.input :heading_color, input_html: { class: 'cp-basic' } %>
+    <%= f.input :name, input_html: { data: { rule_maxlength: 100 } } %>
+    <%# The style: the green check mark of a filled field would cover most of the colour. %>
+    <%= f.input :heading_color, as: :color, label: 'Heading colour', input_html: { class: 'form-control-color', style: 'max-width: 100px; padding: 6px; background-image: none' }, hint: 'The heading on the page of this category has this colour.' %>
   </div>
 
   <div class="form-actions">
     <%= f.button :submit, class: 'btn btn-primary' %>
-    <%= link_to "Back", :back, class: 'btn' %>
+    <%= link_to 'Cancel', city_news_categories_path, class: 'btn m-3' %>
   </div>
 <% end %>

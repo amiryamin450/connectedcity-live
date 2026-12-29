@@ -1,11 +1,14 @@
 class CityNewsCategoriesController < ApplicationController
-  layout -> { action_name == 'show' ? 'application_v_2' : 'application' }
+  layout 'application_v_2'
 
   load_and_authorize_resource find_by: :slug
+  before_action :admin_breadcrumbs, only: [:index, :new, :create, :edit, :update]
+
   # GET /city_news_categories
   # GET /city_news_categories.json
   def index
-    @city_news_categories = CityNewsCategory.all
+    @city_news_categories = CityNewsCategory.order(:name)
+    @article_counts = CityNewsCategory.article_counts
 
     respond_to do |format|
       format.html
@@ -29,7 +32,7 @@ class CityNewsCategoriesController < ApplicationController
   # GET /city_news_categories/new
   # GET /city_news_categories/new.json
   def new
-    @city_news_category = CityNewsCategory.new
+    @city_news_category = CityNewsCategory.new(heading_color: '#10375c') # the site's dark blue
 
     respond_to do |format|
       format.html 
@@ -78,15 +81,27 @@ class CityNewsCategoriesController < ApplicationController
   # DELETE /city_news_categories/1.json
   def destroy
     # @city_news_category = CityNewsCategory.find(params[:id])
-    @city_news_category.destroy
 
     respond_to do |format|
-      format.html { redirect_to city_news_categories_url }
-      format.json { head :no_content }
+      if @city_news_category.destroy
+        format.html { redirect_to city_news_categories_url, notice: "#{@city_news_category.name} was deleted." }
+        format.json { head :no_content }
+      else
+        format.html { redirect_to city_news_categories_url, alert: @city_news_category.errors.full_messages.to_sentence }
+        format.json { render json: @city_news_category.errors, status: :unprocessable_entity }
+      end
     end
   end
 
   private
+
+  def admin_breadcrumbs
+    add_breadcrumb 'Home', root_path
+    return add_breadcrumb('City News Categories') if action_name == 'index'
+
+    add_breadcrumb 'City News Categories', city_news_categories_path
+    add_breadcrumb @city_news_category.name_in_database || 'New'
+  end
 
   def city_news_category_params
     params.require(:city_news_category).permit(:name, :slug, :heading_color)

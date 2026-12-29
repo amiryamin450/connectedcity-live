@@ -5,13 +5,25 @@ module NameWithAddress
 
   included do
     validates :name, presence: true, length: { maximum: 100 }
-    # The tables can't keep emojis.
-    validates :name, :description, format: { without: /[^\u0000-\uFFFF]/, message: "can't have emojis" }
-    validates :description, length: { maximum: 5000 }
+    validates :description, length: { maximum: 5000 }, if: -> { has_attribute?(:description) }
+    validate :letters_allowed
     validate :name_is_free, if: :name_changed?
   end
 
   private
+
+  # The tables can't keep emojis, and the oldest ones only Western European letters.
+  def letters_allowed
+    attributes.slice('name', 'description').each do |field, text|
+      if self.class.columns_hash[field].collation.to_s.start_with?('latin1')
+        text.to_s.encode('Windows-1252')
+      elsif text.to_s.match?(/[^\u0000-\uFFFF]/)
+        errors.add(field, "can't have emojis")
+      end
+    rescue EncodingError
+      errors.add(field, "can't have emojis or letters from other alphabets")
+    end
+  end
 
   # friendly_id keeps its own list of addresses, and the oldest records aren't in it. A second one with such a name got
   # the address of the first, and its "Edit" opened the first.

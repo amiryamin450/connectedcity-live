@@ -1,11 +1,14 @@
 class ClassifiedCategoriesController < ApplicationController
-  layout -> { action_name == 'show' ? 'application_v_2' : 'application' }
+  layout 'application_v_2'
 
   load_and_authorize_resource find_by: :slug
+  before_action :admin_breadcrumbs, only: [:index, :new, :create, :edit, :update]
+
   # GET /classified_categories
   # GET /classified_categories.json
   def index
-    @classified_categories = ClassifiedCategory.all
+    @classified_categories = ClassifiedCategory.order(:name)
+    @ad_counts = ClassifiedCategory.ad_counts
 
     respond_to do |format|
       format.html
@@ -52,7 +55,7 @@ class ClassifiedCategoriesController < ApplicationController
 
     respond_to do |format|
       if @classified_category.save
-        format.html { redirect_to @classified_category, notice: 'Classified category was successfully created.' }
+        format.html { redirect_to classified_categories_url, notice: 'Classified category was successfully created.' }
         format.json { render json: @classified_category, status: :created, location: @classified_category }
       else
         format.html { render action: "new" }
@@ -68,7 +71,7 @@ class ClassifiedCategoriesController < ApplicationController
 
     respond_to do |format|
       if @classified_category.update(classified_category_params)
-        format.html { redirect_to @classified_category, notice: 'Classified category was successfully updated.' }
+        format.html { redirect_to classified_categories_url, notice: 'Classified category was successfully updated.' }
         format.json { head :no_content }
       else
         format.html { render action: "edit" }
@@ -81,17 +84,29 @@ class ClassifiedCategoriesController < ApplicationController
   # DELETE /classified_categories/1.json
   def destroy
     # @classified_category = ClassifiedCategory.find(params[:id])
-    @classified_category.destroy
 
     respond_to do |format|
-      format.html { redirect_to classified_categories_url }
-      format.json { head :no_content }
+      if @classified_category.destroy
+        format.html { redirect_to classified_categories_url, notice: "#{@classified_category.name} was deleted." }
+        format.json { head :no_content }
+      else
+        format.html { redirect_to classified_categories_url, alert: @classified_category.errors.full_messages.to_sentence }
+        format.json { render json: @classified_category.errors, status: :unprocessable_entity }
+      end
     end
   end
 
   private
 
+  def admin_breadcrumbs
+    add_breadcrumb 'Home', root_path
+    return add_breadcrumb('Classified Categories') if action_name == 'index'
+
+    add_breadcrumb 'Classified Categories', classified_categories_path
+    add_breadcrumb @classified_category.name_in_database || 'New'
+  end
+
   def classified_category_params
-    params.require(:classified_category).permit(:name, :slug, :heading_color)
+    params.require(:classified_category).permit(:name, :slug)
   end
 end

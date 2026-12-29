@@ -4,7 +4,7 @@
   <div class="form-inputs">
     <%= f.input :title %>
     <%= f.input :number, label: 'Job Number' %>
-    <%= f.association :employment_category, prompt: 'Select Category' %>
+    <%= f.association :employment_category, collection: EmploymentCategory.order(:name), prompt: 'Select Category' %>
     <%= f.input :locations, input_html: { rows: 3, class: 'input-xxlarge', style: 'resize: none;'}, placeholder: 'Places where these positions are open.' %>
     <%= f.input :description, input_html: { class: 'input-block-level wysihtml5'} %>
     <%= f.input :advantages, input_html: { class: 'input-block-level wysihtml5'} %>

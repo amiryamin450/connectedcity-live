@@ -49,7 +49,10 @@ class EmploymentListingsController < ApplicationController
   def show
     add_breadcrumb '<i class="icon-home"></i> Home'.html_safe, @base_path
     add_breadcrumb 'Employment Opportunities', employment_opportunity_url
-    add_breadcrumb @employment_listing.employment_category.name, employment_category_path(@employment_listing.employment_category)
+    # Without a category: an old job whose category was deleted.
+    if (category = @employment_listing.employment_category)
+      add_breadcrumb category.name, employment_category_path(category)
+    end
     add_breadcrumb @location.name, location_path(@location)
     add_breadcrumb @employment_listing.title
 

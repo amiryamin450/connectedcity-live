@@ -1,13 +1,12 @@
-<%= simple_form_for(@classified_category) do |f| %>
+<%= simple_form_for(@classified_category, html: { data: { post_form: true, no_emojis: true } }) do |f| %>
   <%= f.error_notification %>
 
   <div class="form-inputs">
-    <%= f.input :name %>    
-    <%= f.input :heading_color, input_html: { class: 'cp-basic' } %>
+    <%= f.input :name, input_html: { data: { rule_maxlength: 100 } } %>
   </div>
 
   <div class="form-actions">
     <%= f.button :submit, class: 'btn btn-primary' %>
-    <%= link_to "Back", :back, class: 'btn' %>
+    <%= link_to 'Cancel', classified_categories_path, class: 'btn m-3' %>
   </div>
 <% end %>

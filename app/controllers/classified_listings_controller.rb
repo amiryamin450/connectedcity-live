@@ -35,7 +35,10 @@ class ClassifiedListingsController < ApplicationController
   def show
     add_breadcrumb '<i class="icon-home"></i> Home'.html_safe, root_path
     add_breadcrumb 'Classifieds', classifieds_path
-    add_breadcrumb @classified_listing.classified_category.name, classified_category_path(@classified_listing.classified_category)
+    # Without a category: a switched-off ad whose category was deleted.
+    if (category = @classified_listing.classified_category)
+      add_breadcrumb category.name, classified_category_path(category)
+    end
     add_breadcrumb @classified_listing.title
   end
 

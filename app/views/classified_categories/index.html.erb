@@ -1,26 +1,40 @@
-<h1>Classified Categories</h1>
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
 
-<table class="table table-bordered table-striped table-hover">
-  <tr>
-    <th>Name</th>
-    <th></th>
-  </tr>
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h1 class="my-4">Classified Categories</h1>
 
-<% @classified_categories.each do |classified_category| %>
-  <tr>
-    <td><%= classified_category.name %></td>
+  <%= link_to 'New Classified Category', new_classified_category_path, class: 'btn btn-primary mb-4' %>
 
-    <td>
-      <div class='btn-group'>    
-        <%= link_to 'Show', classified_category, class: 'btn btn-mini' %>
-        <%= link_to 'Edit', edit_classified_category_path(classified_category), class: 'btn btn-mini' %>
-        <%= link_to 'Destroy', classified_category, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
-      </div>
-    </td>
-  </tr>
-<% end %>
-</table>
-
-<br />
-
-<%= link_to 'New Classified category', new_classified_category_path, class: 'btn btn-primary' %>
+  <% if @classified_categories.any? %>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped table-hover">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Ads</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+        <% @classified_categories.each do |classified_category| %>
+          <tr>
+            <td><%= classified_category.name %></td>
+            <td><%= @ad_counts.fetch(classified_category.id, 0) %></td>
+            <td>
+              <div class="btn-group">
+                <%= link_to 'Show', classified_category, class: 'btn btn-mini' %>
+                <%= link_to 'Edit', edit_classified_category_path(classified_category), class: 'btn btn-mini' %>
+                <%= link_to 'Destroy', classified_category, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="alert notice">No categories found.</div>
+  <% end %>
+</div>

@@ -1,27 +1,42 @@
-<h1>City News Categories</h1>
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
 
-<table class="table table-bordered table-striped table-hover">
-  <tr>
-    <th>Name</th>
-    <th></th>
-  </tr>
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h1 class="my-4">City News Categories</h1>
 
-<% @city_news_categories.each do |city_news_category| %>
-  <tr>
-    <td><%= city_news_category.name %></td>
+  <%= link_to 'New City News Category', new_city_news_category_path, class: 'btn btn-primary mb-4' %>
 
-    <td>
-      <div class='btn-group'>    
-        <%= link_to 'Show', city_news_category, class: 'btn btn-mini' %>
-        <%= link_to 'Edit', edit_city_news_category_path(city_news_category), class: 'btn btn-mini' %>
-        <%= link_to 'Destroy', city_news_category, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
-      </div>
-    </td>
-  </tr>
-<% end %>
-</table>
-
-<br />
-
-<%= link_to 'New City news category', new_city_news_category_path, class: 'btn btn-primary' %>
-<%= link_to 'Back', :back, class: 'btn' %>
+  <% if @city_news_categories.any? %>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped table-hover">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Colour</th>
+            <th>News</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+        <% @city_news_categories.each do |city_news_category| %>
+          <tr>
+            <td><%= city_news_category.name %></td>
+            <td><div class="rounded" style="width: 60px; height: 24px; background-color: <%= city_news_category.heading_color %>"></div></td>
+            <td><%= @article_counts.fetch(city_news_category.id, 0) %></td>
+            <td>
+              <div class="btn-group">
+                <%= link_to 'Show', city_news_category, class: 'btn btn-mini' %>
+                <%= link_to 'Edit', edit_city_news_category_path(city_news_category), class: 'btn btn-mini' %>
+                <%= link_to 'Destroy', city_news_category, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="alert notice">No categories found.</div>
+  <% end %>
+</div>
