@@ -1,24 +1,17 @@
 class VerticalMarketsController < ApplicationController
-  layout :resolve_layout
+  layout 'application_v_2'
   load_and_authorize_resource find_by: :slug, only: [:edit, :update, :show, :destroy]
   load_and_authorize_resource except: [:search, :guide]
   before_action :put_city_first, only: :guide
-
-  def resolve_layout
-    case action_name
-    when "guide", "search"
-      # "community_guide"
-      "application_v_2"
-    else
-      "application"
-    end
-  end
+  before_action :admin_breadcrumbs, except: [:guide, :search, :destroy]
 
   # GET /vertical_markets
   # GET /vertical_markets.json
   def index
-    @vertical_markets = VerticalMarket.roots
-    @test = VerticalMarket.roots
+    # The main ones by name, each with the ones below it.
+    by_parent = VerticalMarket.order(:name).group_by(&:parent_id)
+    @vertical_markets = by_parent.fetch(nil, []).flat_map { |main| [main, *by_parent[main.id]] }
+    @category_counts = VerticalMarketCategory.group(:vertical_market_id).count
 
     respond_to do |format|
       format.html
@@ -30,6 +23,10 @@ class VerticalMarketsController < ApplicationController
   # GET /vertical_markets/1.json
   def show
     # @vertical_market = VerticalMarket.friendly.find(params[:id])
+    @children = @vertical_market.children.order(:name)
+    @category_counts = VerticalMarketCategory.where(vertical_market_id: @children.map(&:id)).group(:vertical_market_id).count
+    @categories = @vertical_market.vertical_market_categories.order(:name)
+    @business_counts = VerticalMarketCategory.location_counts(@categories.map(&:id))
 
     respond_to do |format|
       format.html
@@ -274,11 +271,16 @@ class VerticalMarketsController < ApplicationController
   # DELETE /vertical_markets/1.json
   def destroy
     # @vertical_market = VerticalMarket.find(params[:id])
-    @vertical_market.destroy
 
     respond_to do |format|
-      format.html { redirect_to vertical_markets_url }
-      format.json { head :no_content }
+      if @vertical_market.destroy
+        format.html { redirect_to vertical_markets_url, notice: "#{@vertical_market.name} was deleted." }
+        format.json { head :no_content }
+      else
+        # Its page shows what is still in it.
+        format.html { redirect_to @vertical_market, alert: @vertical_market.errors.full_messages.to_sentence }
+        format.json { render json: @vertical_market.errors, status: :unprocessable_entity }
+      end
     end
   end
 
@@ -287,29 +289,9 @@ class VerticalMarketsController < ApplicationController
   end
 
   def categories_without_municipality
-    name_categories = [
-      'Mayor',
-      'Deputy Major',
-      'City Manager',
-      'Deputy City Manager',
-      'Chief Financial Officer',
-      'Police Chief',
-      'Fire Chief',
-      'Director of Economic Development',
-      'Director of City Planning',
-      'Director of Public Works',
-      'Chief Human Resources Officer',
-      'Chief Legal Officer',
-      'General Manager - Art, Culture & Community',
-      'General Manager - Buildings, Development & Listings',
-      'General Manager - Engineering Services',
-      'Chief Communications Officer',
-      'City Councillors',
-      'Parks & Recreation Commissioners'
-    ]
     # A fixed list, needed on every channel page.
     @categories_without_municipality_ids = Rails.cache.fetch('categories_without_municipality_ids/v1', expires_in: 1.hour) do
-      VerticalMarketCategory.where(name: name_categories).pluck(:id)
+      VerticalMarketCategory.where(name: VerticalMarketCategory::CITY_HALL_PEOPLE).pluck(:id)
     end
   end
 
@@ -391,6 +373,16 @@ class VerticalMarketsController < ApplicationController
   end
 
   private
+
+  # Home > Vertical Markets > Food & Dining > Asian Dining
+  def admin_breadcrumbs
+    add_breadcrumb 'Home', root_path
+    return add_breadcrumb('Vertical Markets') if action_name == 'index'
+
+    add_breadcrumb 'Vertical Markets', vertical_markets_path
+    add_breadcrumb @vertical_market.parent.name, vertical_market_path(@vertical_market.parent) if @vertical_market.parent
+    add_breadcrumb @vertical_market.name_in_database || 'New'
+  end
 
   # Where the four housing channels look for homes: in the cities of the area, or in Vancouver when there's no area.
   def housing_city_ids

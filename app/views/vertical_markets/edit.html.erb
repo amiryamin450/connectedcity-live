@@ -1,5 +1,8 @@
-<h1>Editing <%= @vertical_market.name %></h1>
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
 
-<%= render 'form' %>
-
-
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h2 class="my-4">Editing <%= @vertical_market.name_in_database %></h2>
+  <%= render 'form' %>
+</div>

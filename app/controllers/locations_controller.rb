@@ -178,7 +178,7 @@ class LocationsController < ApplicationController
       @vertical_market_categories = categories_without_municipality
     elsif params[:hall_id].present?
       @location = Location.find(params[:hall_id]).city_halls.new
-      @vertical_market_categories = VerticalMarketCategory.where(name: name_vertical_categories)
+      @vertical_market_categories = VerticalMarketCategory.where(name: VerticalMarketCategory::CITY_HALL_STAFF)
       @location.vertical_market_categories = [@vertical_market_categories.first]
     elsif params[:councillor_id].present?
       @location = Location.find(params[:councillor_id]).city_councillors.new
@@ -215,7 +215,7 @@ class LocationsController < ApplicationController
     if @location.is_profile
       @vertical_market_categories = VerticalMarketCategory.where(slug: 'connectedcitizen')
     elsif @location.hall_id.present?
-      @vertical_market_categories = VerticalMarketCategory.where(name: name_vertical_categories)
+      @vertical_market_categories = VerticalMarketCategory.where(name: VerticalMarketCategory::CITY_HALL_STAFF)
     elsif @location.councillor_id.present?
       @vertical_market_categories = VerticalMarketCategory.where(slug: 'city-councillors')
     elsif @location.commissioner_id.present?
@@ -276,7 +276,7 @@ class LocationsController < ApplicationController
         pr = location_params
 
         if pr[:hall_id].present?
-          @vertical_market_categories = VerticalMarketCategory.where(name: name_vertical_categories)
+          @vertical_market_categories = VerticalMarketCategory.where(name: VerticalMarketCategory::CITY_HALL_STAFF)
         elsif pr[:councillor_id].present?
           @vertical_market_categories = VerticalMarketCategory.where(slug: 'city-councillors')
         elsif pr[:commissioner_id].present?
@@ -504,37 +504,8 @@ class LocationsController < ApplicationController
     end
   end
 
-  def name_vertical_categories
-    [
-      'Mayor',
-      'Deputy Major',
-      'City Manager',
-      'Deputy City Manager',
-      'Chief Financial Officer',
-      'Police Chief',
-      'Fire Chief',
-      'Director of Economic Development',
-      'Director of City Planning',
-      'Director of Public Works',
-      'Chief Human Resources Officer',
-      'Chief Legal Officer',
-      'General Manager - Art, Culture & Community',
-      'General Manager - Buildings, Development & Listings',
-      'General Manager - Engineering Services',
-      'Chief Communications Officer'
-    ]
-  end
-
-  def name_vertical_categories_others
-    [
-      'City Councillors',
-      'Parks & Recreation Commissioners'
-    ]
-  end
-
   def categories_without_municipality
-    name_categories = name_vertical_categories + name_vertical_categories_others
-    VerticalMarketCategory.where("name NOT IN (?)", name_categories).order(:name)
+    VerticalMarketCategory.where.not(name: VerticalMarketCategory::CITY_HALL_PEOPLE).order(:name)
   end
 
   def get_provinces_by_country

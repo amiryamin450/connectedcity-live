@@ -1,24 +1,23 @@
 class VerticalMarketCategoriesController < ApplicationController
-  layout :resolve_layout
+  layout 'application_v_2'
   load_and_authorize_resource find_by: :slug, except: [:show_auto_listing_makers, :show]
   before_action :put_city_first, only: :show
+  before_action :admin_breadcrumbs, only: [:index, :new, :create, :edit, :update]
 
-  def resolve_layout
-    case action_name
-    when "show", "show_auto_listing_makers", "search"
-      # "community_guide"
-      "application_v_2"
-    else
-      "application"
-    end
-  end
   # GET /admin/vertical_market_categories
   # GET /admin/vertical_market_categories.json
   def index
-
     @search = VerticalMarketCategory.ransack(params[:q])
+    without_market = VerticalMarketCategory.where.missing(:vertical_market)
+    @without_market_count = without_market.count
+    categories = @search.result
+    categories = categories.merge(without_market) if params[:without_market]
+    categories = categories.includes(:vertical_market).order(:name)
 
-    @vertical_market_categories = @search.result.order(:name).page params[:page]
+    @vertical_market_categories = categories.page(params[:page].to_s)
+    # The last page is gone when the only category on it was deleted.
+    @vertical_market_categories = categories.page(@vertical_market_categories.total_pages) if @vertical_market_categories.out_of_range?
+    @business_counts = VerticalMarketCategory.location_counts(@vertical_market_categories.map(&:id))
 
     respond_to do |format|
       format.html
@@ -97,7 +96,8 @@ class VerticalMarketCategoriesController < ApplicationController
 
   # GET /admin/vertical_market_categories/1/edit
   def edit
-    # @vertical_market_category = VerticalMarketCategory.find(params[:id])
+    # Some old categories still have the number of a deleted vertical market: their box starts empty.
+    @vertical_market_category.vertical_market_id = nil unless @vertical_market_category.vertical_market
   end
 
   # POST /admin/vertical_market_categories
@@ -136,15 +136,29 @@ class VerticalMarketCategoriesController < ApplicationController
   # DELETE /admin/vertical_market_categories/1.json
   def destroy
     # @vertical_market_category = VerticalMarketCategory.find(params[:id])
-    @vertical_market_category.destroy
 
     respond_to do |format|
-      format.html { redirect_to vertical_market_categories_url }
-      format.json { head :no_content }
+      # Back to the same page of the list, or the same search.
+      if @vertical_market_category.destroy
+        format.html { redirect_back_or_to vertical_market_categories_url, notice: "#{@vertical_market_category.name} was deleted." }
+        format.json { head :no_content }
+      else
+        format.html { redirect_back_or_to vertical_market_categories_url, alert: @vertical_market_category.errors.full_messages.to_sentence }
+        format.json { render json: @vertical_market_category.errors, status: :unprocessable_entity }
+      end
     end
   end
 
   private
+
+    # Home > Vertical Market Categories > Bakeries
+    def admin_breadcrumbs
+      add_breadcrumb 'Home', root_path
+      return add_breadcrumb('Vertical Market Categories') if action_name == 'index'
+
+      add_breadcrumb 'Vertical Market Categories', vertical_market_categories_path
+      add_breadcrumb @vertical_market_category.name_in_database || 'New'
+    end
 
     def crumb_with_fake_category(district_id = nil, neighborhood_id = nil)
       add_breadcrumb '<i class="icon-home"></i> Home'.html_safe, root_path

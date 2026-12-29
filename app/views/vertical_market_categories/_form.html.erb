@@ -1,15 +1,20 @@
-<%= simple_form_for @vertical_market_category, :html => { :multipart => true, :class => 'form-vertical' } do |f| %>
-
+<%= simple_form_for(@vertical_market_category, html: { data: { post_form: true, no_emojis: true } }) do |f| %>
+  <%= f.error_notification %>
 
   <div class="form-inputs">
-    <%= f.input :name %>
-    <%= f.input :description, input_html: { class: 'input-block-level' } %>
-    <%= f.association :vertical_market, :collection => VerticalMarket.order(:name), :prompt => "Select a Category" %>
-    <%= f.file_field :default_logo %>
+    <% if @vertical_market_category.fixed_name? %>
+      <%# "input_html": simple_form's own option gives the whole row a dark background. %>
+      <%= f.input :name, input_html: { disabled: true }, hint: "The site finds this category by its name, so the name can't be changed." %>
+    <% else %>
+      <%= f.input :name, input_html: { data: { rule_maxlength: 100 } } %>
+    <% end %>
+    <%= f.input :description, input_html: { rows: 4 }, hint: "Only a note for you, it isn't shown on the site." %>
+    <%= f.association :vertical_market, collection: VerticalMarket.order(:name), include_blank: 'Select Vertical Market' %>
+    <%= f.input :default_logo, as: :logo_preview, hint: 'Shown for businesses in this category that have no logo of their own.' %>
   </div>
 
   <div class="form-actions">
-    <%= f.button :submit, :class => 'btn btn-primary' %>
-    <%= link_to "Cancel", vertical_market_categories_path, class: 'btn' %>
+    <%= f.button :submit, class: 'btn btn-primary' %>
+    <%= link_to 'Cancel', vertical_market_categories_path, class: 'btn m-3' %>
   </div>
 <% end %>

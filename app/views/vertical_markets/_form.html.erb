@@ -1,14 +1,20 @@
-<%= simple_form_for(@vertical_market) do |f| %>
+<%= simple_form_for(@vertical_market, html: { data: { post_form: true, no_emojis: true } }) do |f| %>
   <%= f.error_notification %>
 
   <div class="form-inputs">
-    <%= f.input :name %>
-    <%= f.input :description, input_html: { class: 'input-block-level'} %>
-    <%= f.input :parent_id, :collection => VerticalMarket.where(ancestry_depth: 0).where(@vertical_market.id.nil? ? "id IS NOT NULL" : "id != #{@vertical_market.id}"), prompt: 'Select Parent' %>
+    <%= f.input :name, input_html: { data: { rule_maxlength: 100 } } %>
+    <%= f.input :description, input_html: { rows: 4 }, hint: "Only a note for you, it isn't shown on the site." %>
+    <% below = @vertical_market.persisted? ? @vertical_market.children.count : 0 %>
+    <% if below.zero? %>
+      <%= f.input :parent_id, collection: VerticalMarket.roots.where.not(id: @vertical_market.id).order(:name), include_blank: 'None, this is a main vertical market', hint: 'A main vertical market shows in the menu once there is another one below it.' %>
+    <% else %>
+      <%# "input_html": simple_form's own option gives the whole row a dark background. %>
+      <%= f.input :parent_id, collection: [], include_blank: 'None, this is a main vertical market', input_html: { disabled: true }, hint: "It stays a main one: #{pluralize(below, 'vertical market')} below it." %>
+    <% end %>
   </div>
 
   <div class="form-actions">
     <%= f.button :submit, class: 'btn btn-primary' %>
-    <%= link_to "Cancel", vertical_markets_path, class: 'btn' %>
+    <%= link_to 'Cancel', vertical_markets_path, class: 'btn m-3' %>
   </div>
 <% end %>

@@ -1,40 +1,64 @@
-<h1>Vertical Market Categories</h1>
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
 
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h1 class="my-4">Vertical Market Categories</h1>
 
-<%= search_form_for @search, class: 'form-search' do |f| %>
-  <div class="input-append">
-      <%= f.text_field :name_cont, class: 'search-query' %>
-      <%= f.submit "Search", class: 'btn' %>
-  </div>
+  <%= link_to 'New Vertical Market Category', new_vertical_market_category_path, class: 'btn btn-primary mb-4' %>
 
-
-<% end -%>
-
-
-<table class="table table-bordered table-striped table-hover">
-  <tr>
-    <th>Name</th>
-    <th>Vertical market</th>
-    <th>Default logo</th>
-    <th></th>
-  </tr>
-
-<% @vertical_market_categories.each do |vertical_market_category| %>
-  <tr>
-    <td><%= vertical_market_category&.name %></td>
-    <td><%= vertical_market_category&.vertical_market&.name %></td>
-    <td></td>
-    <td>
-      <div class="btn-group">
-        <%= link_to 'Show', vertical_market_category_path(vertical_market_category), :class => 'btn btn-mini' %>
-    <%= link_to 'Edit', edit_vertical_market_category_path(vertical_market_category), :class => 'btn btn-mini' %>
-    <%= link_to 'Destroy', vertical_market_category_path(vertical_market_category), method: :delete, data: { confirm: 'Are you sure?' }, :class => 'btn btn-mini' %></div>
+  <%= search_form_for @search do |f| %>
+    <div class="input-group mb-3">
+      <%= f.text_field :name_cont, class: 'form-control', placeholder: 'Search by name', 'aria-label': 'Search by name' %>
+      <%= f.submit 'Search', class: 'btn btn-primary' %>
     </div>
-    </td>
-  </tr>
-<% end %>
-</table>
-<%= paginate @vertical_market_categories %>
-<br />
+  <% end %>
 
-<%= link_to 'New Vertical market category', new_vertical_market_category_path, :class => 'btn btn-primary' %>
+  <% if params[:without_market] || params[:q] %>
+    <p><%= link_to 'Show all categories', vertical_market_categories_path %></p>
+  <% elsif @without_market_count.positive? %>
+    <p><%= link_to "#{pluralize(@without_market_count, 'category')} without a vertical market", vertical_market_categories_path(without_market: 1) %></p>
+  <% end %>
+
+  <% if @vertical_market_categories.any? %>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped table-hover">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Vertical market</th>
+            <th>Default logo</th>
+            <th>Businesses</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+        <% @vertical_market_categories.each do |vertical_market_category| %>
+          <tr>
+            <td><%= vertical_market_category.name %></td>
+            <td><%= vertical_market_category.vertical_market&.name || 'None' %></td>
+            <td><%= image_tag vertical_market_category.default_logo.url(:thumb), alt: '', loading: 'lazy' if vertical_market_category.default_logo? %></td>
+            <td><%= number_with_delimiter(@business_counts.fetch(vertical_market_category.id, 0)) %></td>
+            <td>
+              <div class="btn-group">
+                <%# Without a vertical market, its page on the site is "not found". %>
+                <%= link_to 'Show', vertical_market_category, class: 'btn btn-mini' if vertical_market_category.vertical_market %>
+                <%= link_to 'Edit', edit_vertical_market_category_path(vertical_market_category), class: 'btn btn-mini' %>
+                <% unless vertical_market_category.needed_by_site? %>
+                  <%= link_to 'Destroy', vertical_market_category, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
+                <% end %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="d-flex justify-content-center">
+      <%= paginate @vertical_market_categories %>
+    </div>
+  <% else %>
+    <div class="alert notice">No categories found.</div>
+  <% end %>
+</div>

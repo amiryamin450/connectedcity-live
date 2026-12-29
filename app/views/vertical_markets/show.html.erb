@@ -1,10 +1,37 @@
-<p id="notice"><%= notice %></p>
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
 
-<h1><%= @vertical_market.name%></h1>
-<p><%= @vertical_market.description %></p>
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h1 class="my-4"><%= @vertical_market.name %></h1>
 
+  <div class="btn-group mb-4">
+    <%= link_to 'See it on the site', (@vertical_market.parent ? nav_item_child_url(@vertical_market, @vertical_market.parent) : nav_item_url(@vertical_market)), class: 'btn btn-mini' %>
+    <%= link_to 'Edit', edit_vertical_market_path(@vertical_market), class: 'btn btn-mini' %>
+    <%= link_to 'Back to List', vertical_markets_path, class: 'btn btn-mini' %>
+  </div>
 
-<div class="btn-group">
-<%= link_to 'Edit', edit_vertical_market_path(@vertical_market), :class => 'btn btn-mini' %>
-<%= link_to 'Back to List', vertical_markets_path, :class => 'btn btn-mini' %>
+  <% if @vertical_market.description.present? %>
+    <p><%= @vertical_market.description %></p>
+  <% end %>
+
+  <% if @children.any? %>
+    <h2 class="h4 mt-4">Vertical markets below it</h2>
+    <ul>
+    <% @children.each do |child| %>
+      <li><%= link_to child.name, child %> (<%= pluralize(@category_counts.fetch(child.id, 0), 'category') %>)</li>
+    <% end %>
+    </ul>
+  <% end %>
+
+  <h2 class="h4 mt-4">Categories in it</h2>
+  <% if @categories.any? %>
+    <ul>
+    <% @categories.each do |category| %>
+      <li><%= link_to category.name, edit_vertical_market_category_path(category) %> (<%= pluralize(number_with_delimiter(@business_counts.fetch(category.id, 0)), 'business') %>)</li>
+    <% end %>
+    </ul>
+  <% else %>
+    <div class="alert notice">No categories found.</div>
+  <% end %>
 </div>

@@ -1,4 +1,10 @@
 class VerticalMarket < ApplicationRecord
+  include NameWithAddress
+
+  # The site's own pages find these by their number (cars, menus of restaurants, real estate, the three governments) or by
+  # their address.
+  NEEDED_IDS = [1, 2, 17, 18, 19, 20, 114, 164, 174].freeze
+  NEEDED_SLUGS = %w[civic-news classifieds employment-opportunities members].freeze
 
   has_ancestry :cache_depth => true, :depth_cache_column => :ancestry_depth
 
@@ -22,7 +28,16 @@ class VerticalMarket < ApplicationRecord
 
   accepts_nested_attributes_for :vertical_market_categories, allow_destroy: true
 
-  validates_presence_of :name
+  validate :two_levels, if: :ancestry_changed?
+
+  # Before ancestry's own callback, which deletes everything below.
+  before_destroy :stop_unless_empty, prepend: true
+  # The menu (init_category_values) is kept for an hour.
+  after_commit { Rails.cache.delete('nav_menu/v1') }
+
+  def needed_by_site?
+    NEEDED_IDS.include?(id) || NEEDED_SLUGS.include?(slug)
+  end
 
   def cats(city = nil, district = nil, neighbrhd = nil)
     result = VerticalMarketCategory.includes(:status_updates).where(vertical_market_id: self.subtree_ids)
@@ -236,5 +251,25 @@ class VerticalMarket < ApplicationRecord
       temp += i.status_updates if i.status_updates.size > 0
     end
     result_locations += temp
+  end
+
+  private
+
+  # The list, the menu and the channel pages show main ones and the ones right below them.
+  def two_levels
+    return if is_root?
+
+    errors.add(:parent_id, 'must be a main vertical market') unless parent.is_root?
+    errors.add(:parent_id, "can't be chosen while other vertical markets are below this one") if persisted? && children.any?
+  end
+
+  def stop_unless_empty
+    inside = { 'vertical market' => children.count, 'category' => vertical_market_categories.count }
+    inside = inside.filter_map { |what, number| "#{number} #{what.pluralize(number)}" if number.positive? }
+    return if inside.empty? && !needed_by_site?
+
+    reason = needed_by_site? ? "The site's own pages need it." : "It still has #{inside.to_sentence}. Please move or delete what is in it first."
+    errors.add(:base, "#{name} can't be deleted. #{reason}")
+    throw :abort
   end
 end
