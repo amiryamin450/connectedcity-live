@@ -26,6 +26,10 @@ class Ability
         can? :manage, location_image.location
       end
 
+      can :manage, LocationMenu do |location_menu|
+        can? :manage, location_menu.location
+      end
+
       can :manage, BlogEntry do |blog|
         can? :manage, blog.bloggable
       end

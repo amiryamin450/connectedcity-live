@@ -1,11 +1,12 @@
 module LocationMenusHelper
-	def is_food_and_dining(location)
-		if location.present?
-			location.vertical_markets.each do |vertical_market|
-				return true if vertical_market.ancestry.to_i == 2
-			end
+  FOOD_AND_DINING = 2 # the channel's number
 
-			false
-		end
-	end
+  def is_food_and_dining(location)
+    location.present? && location.vertical_markets.any? { |vertical_market| vertical_market.root_id == FOOD_AND_DINING }
+  end
+
+  # What the pictures of this business are called.
+  def menu_or_flyer(location)
+    is_food_and_dining(location) ? 'Menu' : 'Flyer'
+  end
 end

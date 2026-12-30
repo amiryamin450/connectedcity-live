@@ -1,10 +1,4 @@
-<h1>Editing <%= Location.find(@location_menu.location_id).name %> Menu</h1>
-
-<div>
-	<%= image_tag "#{@base_url}/system/location_menu/#{@location_menu.id}/display/#{@location_menu.image_file_name}" %>
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h2 class="my-4">Edit <%= menu_or_flyer(@location) %></h2>
+  <%= render 'form' %>
 </div>
-
-<%= render 'form' %>
-
-<%= link_to 'Show', location_location_menu_path(@location, @location_menu) %> |
-<%= link_to 'Back', location_location_menus_path %>

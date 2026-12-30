@@ -2,9 +2,9 @@ class LogoPreviewInput < SimpleForm::Inputs::FileInput
   def input(wrapper_options)
     out = ''
     file = object.send(attribute_name)
-    # check if there's an uploaded file (eg: edit mode)
+    # check if there's an uploaded file (eg: edit mode). "preview" picks one of its other sizes
     if file.file? && !file.dirty?
-      out << "<div>#{template.image_tag(file.url(:thumb), :class => 'thumbnail', id: 'logo')}</div>"
+      out << "<div>#{template.image_tag(file.url(options.fetch(:preview, :thumb)), :class => 'thumbnail', id: 'logo')}</div>"
     end
     # append file input. it will work accordingly with your simple_form wrappers
     # (without the green tick for a filled-in field: the box itself always starts empty)
