@@ -11,23 +11,23 @@ class LocationsController < ApplicationController
   before_action :check_active_location?, only: [:show, :show_citizen]
   before_action :profiles_for_members_only, only: [:show, :show_citizen]
   before_action :remember_return_to, only: :show
+  before_action :admin_breadcrumbs, only: [:index, :new, :create, :pending_claims, :import, :do_import]
   caches_page_for_visitors :show
 
   PER_PAGE = 20
-  BUSINESS_PER_PAGE = 100
+  # Deleting 100 selected businesses takes about 26 seconds, and Heroku stops a page after 30.
+  BUSINESS_PER_PAGE = 50
 
-  # layout 'location', :only => [:show, :show_citizen]
-  layout "application_v_2", :only => [:connected_advertiser, :edit, :edit_citizen, :show, :show_citizen]
+  layout 'application_v_2'
 
   def index
-    status = ["active", "in_active"].include?(params[:status]) ? params[:status] : ""
-    @filtered_locations = status.present? ? Location.send(status.to_sym) : Location.all
-    @search = @filtered_locations.ransack(params[:q])
-    @locations = @search.result.includes(:neighborhood).page(params[:page]).per(BUSINESS_PER_PAGE)
+    @search = business_search
+    businesses = sorted_businesses(@search).includes(:any_city, :district, :neighborhood, vertical_market_categories: :vertical_market)
 
-    respond_to do |format|
-      format.html
-    end
+    @locations = businesses.page(params[:page].to_s).per(BUSINESS_PER_PAGE)
+    # The last page is gone when all businesses on it were deleted.
+    @locations = @locations.page(@locations.total_pages).per(BUSINESS_PER_PAGE) if @locations.out_of_range?
+    @vertical_market_names = VerticalMarket.pluck(:id, :name).to_h
   end
 
   def show
@@ -175,7 +175,7 @@ class LocationsController < ApplicationController
   def new
     if (params[:broker_id].present? )
       @location = Location.find(params[:broker_id]).agents.new
-      @vertical_market_categories = categories_without_municipality
+      @vertical_market_categories = categories_for_new_business
     elsif params[:hall_id].present?
       @location = Location.find(params[:hall_id]).city_halls.new
       @vertical_market_categories = VerticalMarketCategory.where(name: VerticalMarketCategory::CITY_HALL_STAFF)
@@ -190,7 +190,7 @@ class LocationsController < ApplicationController
       @location.vertical_market_categories = @vertical_market_categories
     else
       @location = Location.new
-      @vertical_market_categories = categories_without_municipality
+      @vertical_market_categories = categories_for_new_business
 
       OperatingHour.days.keys.each do |day|
         @location.operating_hours.build day: day
@@ -269,8 +269,8 @@ class LocationsController < ApplicationController
     end
 
     respond_to do |format|
-      if @location.save
-        format.html { redirect_to @location, notice: 'Location was successfully created.' }
+      if @location.save(context: :new_business_form)
+        format.html { redirect_to @location, notice: 'Business was successfully created.' }
         format.json { render json: @location, status: :created, location: @location }
       else
         pr = location_params
@@ -282,7 +282,7 @@ class LocationsController < ApplicationController
         elsif pr[:commissioner_id].present?
           @vertical_market_categories = VerticalMarketCategory.where(slug: 'parks-recreation-commissioners')
         else
-          @vertical_market_categories = categories_without_municipality
+          @vertical_market_categories = categories_for_new_business
         end
 
         format.html { render action: "new" }
@@ -332,11 +332,11 @@ class LocationsController < ApplicationController
   def destroy
     # Somebody in City Hall, Council or the Parks Board is deleted in the form of that page: back to it.
     listed_by = @location.hall || @location.councillor || @location.commissioner
-    @location.destroy
+    message = @location.destroy ? { notice: "#{@location.name} was deleted." } : { alert: @location.errors.full_messages.to_sentence }
 
     respond_to do |format|
-      format.html { redirect_to listed_by ? edit_location_path(listed_by) : locations_url }
-      format.json { head :no_content }
+      format.html { redirect_back fallback_location: listed_by ? edit_location_path(listed_by) : locations_path, allow_other_host: false, **message }
+      format.json { @location.destroyed? ? head(:no_content) : render(json: @location.errors, status: :unprocessable_entity) }
     end
   end
 
@@ -347,21 +347,23 @@ class LocationsController < ApplicationController
     @location.save(validate: false)
 
     respond_to do |format|
-      format.html { redirect_to locations_url }
+      format.html do
+        notice = @location.active? ? 'is active again.' : "is in-active now. Its page can't be opened any more."
+        redirect_back fallback_location: locations_path, allow_other_host: false, notice: "#{@location.name} #{notice}"
+      end
       format.json { render json: @location }
     end
   end
 
   def bulk_delete
-    return redirect_to locations_path unless params[:location_ids].present?
+    deleted, refused = Location.business.where(id: params[:location_ids]).partition(&:destroy)
 
-    locations = Location.where(id: params[:location_ids])
-    locations.destroy_all
-
-    respond_to do |format|
-      format.html { redirect_to locations_url }
-      format.json { head :no_content }
-    end
+    flash[:notice] = "#{helpers.pluralize(deleted.size, 'business')} #{deleted.one? ? 'was' : 'were'} deleted." if deleted.any?
+    # The messages travel in a cookie, which has little room.
+    reasons = refused.first(3).flat_map { |location| location.errors.full_messages }
+    reasons << "The same for #{refused.size - 3} more." if refused.size > 3
+    flash[:alert] = reasons.join(' ') if refused.any?
+    redirect_back fallback_location: locations_path, allow_other_host: false
   end
 
   def claim
@@ -414,24 +416,28 @@ class LocationsController < ApplicationController
   end
 
   def approve_claim
+    unless @location.super_admin
+      return redirect_to pending_claims_locations_path, alert: "The claim on #{@location.name} can't be approved, because the account was deleted. Please reject it."
+    end
+
     @location.users << @location.super_admin unless @location.user_ids.include?(@location.super_admin_id)
     @location.claim_pending = false
     if @location.save validate: false
       LocationMailer.claim_approved_email(@location, @location.super_admin).deliver
     end
-    redirect_to pending_claims_locations_path
+    redirect_to pending_claims_locations_path, notice: "The claim on #{@location.name} was approved."
   end
 
   def reject_claim
     # @location.users.destroy_all
-    user = @location.super_admin
+    user = @location.super_admin # nil when the account was deleted since
     @location.super_admin = nil
-    @location.managers.find_by(user_id: user.id)&.destroy
+    @location.managers.find_by(user_id: user.id)&.destroy if user
     @location.claim_pending = false
     if @location.save validate: false
-      LocationMailer.claim_rejected_email(@location, user).deliver
+      LocationMailer.claim_rejected_email(@location, user).deliver if user
     end
-    redirect_to pending_claims_locations_path
+    redirect_to pending_claims_locations_path, notice: "The claim on #{@location.name} was rejected."
   end
 
   def release
@@ -455,11 +461,7 @@ class LocationsController < ApplicationController
   end
 
   def pending_claims
-    @locations = Location.where(claim_pending: true)
-
-    respond_to do |format|
-      format.html
-    end
+    @locations = Location.where(claim_pending: true).includes(:any_city, :super_admin).order(:name, :id)
   end
 
   def connected_advertiser
@@ -478,30 +480,27 @@ class LocationsController < ApplicationController
     render action: :import unless @response.success?
   end
 
+  # The businesses of the list's search, for Excel.
   def export
-    respond_to do |format|
-      format.any {
-        location_attributes = ['id', 'name', 'address', 'address_1', 'postal_code', 'phone']
-        neighborhood_attributes = ['nid', 'neighborhd']
-        vertical_market_attributes = ['id', 'name']
-        vertical_market_category_attributes = ['id', 'name']
+    found = sorted_businesses(business_search).pluck(:id, :name, :address, :address_1, :postal_code, :phone, :neighborhood_id)
+    neighborhoods = Neighborhood.pluck(:nid, :neighborhd).to_h
+    categories = VerticalMarketCategory.includes(:vertical_market).index_by(&:id)
+    chosen = Location.joins(:vertical_market_categories).pluck(:id, 'vertical_market_categories.id').group_by(&:first)
 
-        data = CSV.generate(headers: true) do |csv|
-          csv << location_attributes + ['neighborhood', 'vertical_market', 'vertical_market_category'].map { |a| eval("#{a}_attributes").map { |b| "#{a}_#{b}" } }.flatten
+    file = CSV.generate("\uFEFF") do |csv| # this mark tells Excel that it's UTF-8
+      csv << %w[id name address address_1 postal_code phone neighborhood_nid neighborhood_neighborhd
+                vertical_market_id vertical_market_name vertical_market_category_id vertical_market_category_name]
+      found.each do |id, *texts, neighborhood_id|
+        neighborhood = neighborhoods[neighborhood_id]
+        own = chosen.fetch(id, []).map { |_, category_id| categories[category_id] }
+        markets = own.filter_map(&:vertical_market).uniq
 
-          Location.includes(:neighborhood).select(location_attributes + neighborhood_attributes.map { |a| "neighborhoods.#{a}" }).limit(30).each do |location|
-            vertical_market_category = location.vertical_market_categories.first
-
-            csv << location_attributes.map { |a| location.send(a).presence } +
-                   neighborhood_attributes.map { |a| location.neighborhood.send(a).presence if location.neighborhood } +
-                   vertical_market_attributes.map { |a| vertical_market_category.send(a).presence if vertical_market_category } +
-                   vertical_market_category_attributes.map { |a| vertical_market_category.vertical_market.send(a).presence if vertical_market_category }
-          end
-        end
-
-        send_data data, filename: 'businesses.csv', type: 'text/csv', disposition: :attachment
-      }
+        csv << [id, *texts.map { |text| text_for_excel(text) }, (neighborhood_id if neighborhood), neighborhood,
+                *[markets, own].flat_map { |list| [list.map(&:id).join('; '), list.map(&:name).join('; ')] }]
+      end
     end
+
+    send_data file, filename: 'businesses.csv', type: 'text/csv'
   end
 
   def categories_without_municipality
@@ -579,6 +578,48 @@ class LocationsController < ApplicationController
   end
 
   private
+
+  def admin_breadcrumbs
+    add_breadcrumb 'Home', root_path
+    return add_breadcrumb('Businesses') if action_name == 'index'
+
+    add_breadcrumb 'Businesses', locations_path
+    add_breadcrumb({ 'pending_claims' => 'Pending Claims', 'import' => 'Import', 'do_import' => 'Import' }.fetch(action_name, 'New'))
+  end
+
+  # What the search box and the "Active" filter of the list ask for. Personal pages aren't in it, they belong to a user.
+  def business_search
+    businesses = Location.business
+    businesses = businesses.where(status: params[:status]) if Location.statuses.key?(params[:status])
+    businesses.ransack(params[:q])
+  end
+
+  # The empty ones come last, whichever way the list is sorted.
+  def sorted_businesses(search)
+    by_name = [without_spaces(Location.arel_table[:name]), :id]
+    sort = search.sorts.find(&:valid?)
+    return search.result.order(*by_name) unless sort
+
+    nothing = Arel.sql("''")
+    value = without_spaces(sort.attr)
+    empty = Arel::Nodes::NamedFunction.new('COALESCE', [value, nothing]).eq(nothing)
+    search.result.reorder(empty, value.public_send(sort.dir), *by_name)
+  end
+
+  # Hundreds of names and addresses start with a space, a few postal codes with the kind that web pages use.
+  def without_spaces(column)
+    Arel::Nodes::NamedFunction.new('TRIM', [Arel::Nodes::NamedFunction.new('REPLACE', [column, Arel.sql("'\u00A0'"), Arel.sql("' '")])])
+  end
+
+  # A business can't be saved with one of the old categories that have no vertical market.
+  def categories_for_new_business
+    categories_without_municipality.where.associated(:vertical_market)
+  end
+
+  # A name that starts like a formula would run as one. A phone number with a plus in front is fine.
+  def text_for_excel(text)
+    text.to_s.match?(/\A([=@\t\r]|[+-](?![\d\s().-]*\z))/) ? "'#{text}" : text
+  end
 
   # Where to go back to after signing in. A before_action, so cached visits set it too.
   def remember_return_to

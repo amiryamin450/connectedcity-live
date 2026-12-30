@@ -62,11 +62,24 @@
 
   function wrapper(field) { return $(field).closest('.mb-3') }
 
+  // Where the message goes: under the field, also when its label is on the left (the business form).
+  function messagePlace(field) {
+    var column = wrapper(field).children('.col-sm-9')
+    return column.length ? column : wrapper(field)
+  }
+
+  // On a form with tabs, the tab the field is in.
+  function openTab(field) {
+    var tab = field.closest('.tab-pane:not(.active)')
+    if (tab) $('[data-toggle="tab"][href="#' + tab.id + '"]').trigger('click')
+  }
+
   // What turns red: the field, and for a hidden one the list that fills it in.
   function marked(field) { return field.type === 'hidden' ? $(field).add(wrapper(field).find('select')) : $(field) }
 
   // The first field with a message, in the middle of the screen so its message shows too.
   function showFirstProblem(field) {
+    openTab(field);
     (wrapper(field)[0] || field).scrollIntoView({ block: 'center', behavior: 'smooth' })
     if ($(field).is(':visible')) field.focus({ preventScroll: true })
   }
@@ -106,7 +119,9 @@
       accept: PHOTO_TYPES.join(), 'data-rule-photo': 'true', 'data-msg-required': 'Please choose a photo.'
     })
     $(form).find(ONE_LINE).not('[data-rule-maxlength]').attr('data-rule-maxlength', MAX_ONE_LINE)
-    if (form.hasAttribute('data-no-emojis')) $(form).find('textarea, ' + ONE_LINE).attr('data-rule-noemojis', 'true')
+    if (form.hasAttribute('data-no-emojis')) $(form).find('textarea, ' + ONE_LINE).not('[data-emojis]').attr('data-rule-noemojis', 'true')
+    // What's in a closed tab is checked too: the first problem opens its tab.
+    $(form).find('.tab-pane').find('select, textarea, ' + ONE_LINE + ', ' + MAIN_PHOTO).attr('data-check-hidden', 'true')
 
     var validator = $(form).validate({
       ignore: ':hidden:not([data-check-hidden])',
@@ -114,7 +129,7 @@
       errorElement: 'div',
       errorClass: 'invalid-feedback d-block post-form-message',
       focusInvalid: false,
-      errorPlacement: function (message, field) { wrapper(field).append(message) },
+      errorPlacement: function (message, field) { messagePlace(field).append(message) },
       highlight: function (field) {
         marked(field).addClass('is-invalid').removeClass('is-valid')
         dropServerMessage(field)
@@ -140,6 +155,9 @@
     $(form).find('textarea[data-rule-maxlength]').each(function () { addCounter(this) })
     $(form).find('[data-end-field]').each(function () { keepEndAfterStart(this) })
     $(form).find('[data-price]').each(showCents).on('blur', showCents)
+
+    var sentBack = form.querySelector('.tab-pane .invalid-feedback')
+    if (sentBack) openTab(sentBack)
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -152,6 +170,8 @@
       var input = this
       var place = $(input.form).find('[name$="[latitude]"], [name$="[longitude]"]')
       var savedPlace = place.map(function () { return this.value }).get()
+      // A form that comes back with a mistake still has the place of its address.
+      if (savedPlace.every(Boolean)) input.chosenAddress = input.value
       // Typing over a chosen address gives its place up again.
       input.addEventListener('input', function () { place.each(function (i) { this.value = savedPlace[i] }) })
       // Basic data only: Google bills extra for contact and rating fields

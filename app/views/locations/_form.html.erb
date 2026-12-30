@@ -1,7 +1,8 @@
+<% new_business = @location.new_record? %>
 <div class="p-3">
   <%= simple_form_for(
     @location,
-    :html => { :multipart => true, class: 'form-horizontal', id: 'fileupload' },
+    :html => { :multipart => true, class: 'form-horizontal', id: 'fileupload', data: ({ post_form: true, no_emojis: true } if new_business) },
     wrapper: :horizontal_form,
     wrapper_mappings: {
       boolean:       :horizontal_boolean,
@@ -80,14 +81,14 @@
             <div class="tab-content">
               <% if current_user.has_role?(:admin) || @location.user_owns?(current_user) %>
                 <div class="tab-pane active" id="location">
-                  <%= f.association :country  %>
-                  <%= f.association :province, collection: get_collection(Province, :country, :country_id, f.object) %>
-                  <%= f.association :municipality,label: "Metro/Sub-Region", collection: get_collection(Municipality, :province, :province_id, f.object ) %>
-                  <%= f.association :city, collection: get_collection(City, :province, :pruid, f.object) %>
-                  <%= f.association :district, collection: get_collection(District, :city, :city_id, f.object) %>
+                  <%= f.association :country, required: new_business %>
+                  <%= f.association :province, required: new_business, collection: get_collection(Province, :country, :country_id, f.object) %>
+                  <%= f.association :municipality, required: new_business, label: "Metro/Sub-Region", collection: get_collection(Municipality, :province, :province_id, f.object ) %>
+                  <%= f.association :city, required: new_business, collection: get_collection(City, :province, :pruid, f.object) %>
+                  <%= f.association :district, required: new_business, collection: get_collection(District, :city, :city_id, f.object) %>
                   <%= f.association :neighborhood, collection: get_collection(Neighborhood, :district, :district_id, f.object) %>
                   <%= f.association :sub_neighborhood, collection: get_collection(Neighborhood, :neighborhood, :neighborhood_id, f.object) %>
-                  <%= f.input :vertical_market_category_ids, label: "Vertical market categories", collection: @vertical_market_categories, input_html: { multiple: true }, disabled: !(current_user.has_role?(:admin) || @location.user_owns?(current_user)), wrapper: :horizontal_multi_select %>
+                  <%= f.input :vertical_market_category_ids, required: new_business, label: "Vertical market categories", collection: @vertical_market_categories, input_html: { multiple: true }, disabled: !(current_user.has_role?(:admin) || @location.user_owns?(current_user)), wrapper: :horizontal_multi_select %>
                 </div>
                 <div class="tab-pane" id="agents">
                   <%= link_to 'Create New Agent', new_location_path(broker_id: @location.id), class: 'btn'  %>
@@ -195,11 +196,19 @@
                 <%= f.input :hall_id, as: :hidden %>
                 <%= f.input :councillor_id, as: :hidden %>
                 <%= f.input :commissioner_id, as: :hidden %>
-                <%= f.input :name %>
-                <%= f.input :address %>
+                <% if new_business %>
+                  <%# The table keeps emojis in the name and the text only. %>
+                  <%= f.input :name, required: true, input_html: { data: { rule_maxlength: 100, emojis: true } } %>
+                  <%= f.input :address, required: true, input_html: { autocomplete: 'off', data: { rule_place: true, msg_required: 'Please enter an address and choose it from the list.' } } %>
+                <% else %>
+                  <%= f.input :name %>
+                  <%= f.input :address %>
+                <% end %>
                 <%= f.input :latitude, as: :hidden %>
                 <%= f.input :longitude, as: :hidden %>
-                <input id="value_address" class="hidden" value="<%= @location.address %>" />
+                <% unless new_business %>
+                  <input id="value_address" class="hidden" value="<%= @location.address %>" />
+                <% end %>
                 <%= f.input :address_1 %>
                 <%= f.input :show_address if @location.is_profile? %>
                 <%= f.input :postal_code %>
@@ -213,7 +222,7 @@
                 <div class="row mb-3 string optional location_brand_tokens">
                   <label class="col-sm-3 col-form-label string optional" for="location_brand_ids">Brands</label>
                   <div class="col-sm-9">
-                    <%= f.text_field :brand_tokens, data: {load: @location.brands}, class: "form-control" %>
+                    <%= f.text_field :brand_tokens, data: { load: @location.brands, rule_maxlength: (5000 if new_business) }, class: "form-control" %>
                   </div>
                 </div>
               </div>
@@ -239,17 +248,25 @@
                 </table>
               </div>
               <div class="tab-pane" id="profile"><%#  %>
-                <%= f.input :content, input_html: {class: '', style: 'width: 810px; height: 350px;', placeholder: 'Enter text ...'} %>
+                <%# "fa": the editor's own icons are only in the old look. %>
+                <% editor = { fa: true, 'font-styles': true, emphasis: { small: true }, blockquote: true, lists: true, link: true, image: true } %>
+                <%= f.input :content, input_html: {class: '', style: 'width: 810px; height: 350px;', placeholder: 'Enter text ...', data: ({ emojis: true, toolbar: editor } if new_business)} %>
                 <%= f.input :website_url %>
                 <%= f.input :email %>
                 <%= f.input :show_email if @location.is_profile? %>
                 <%= f.input :logo, label: "#{@location.is_profile ? 'My photo' : 'Logo'}", as: :logo_preview %>
-                <%= f.input :delete_logo, as: :boolean %>
+                <%= f.input :delete_logo, as: :boolean unless new_business %>
                 <%= f.input :cover_photo, as: :logo_preview %>
-                <%= f.input :delete_cover_photo, as: :boolean %>
+                <%= f.input :delete_cover_photo, as: :boolean unless new_business %>
               </div>
               <div class="tab-pane" id="images">
-                <%= render 'location_images', :f => f  %>
+                <% if new_business %>
+                  <%= f.simple_fields_for :location_images, @location.location_images.first || @location.location_images.new do |photo| %>
+                    <%= photo.input :image, as: :logo_preview, required: false, hint: 'You can add more with "Edit" once the business is created.' %>
+                  <% end %>
+                <% else %>
+                  <%= render 'location_images', :f => f  %>
+                <% end %>
               </div>
               <% if @managers.present? %>
               <div class="tab-pane" id="managers">
@@ -271,8 +288,13 @@
             </div>
           </div>
           <div class="form-actions mt-5">
-            <%= f.button :submit, class: 'btn-primary' %>
-            <%= link_to 'Back', @location, class: 'btn' %>
+            <% if new_business %>
+              <%= f.button :submit, 'Create Business', class: 'btn-primary' %>
+              <%= link_to 'Cancel', locations_path, class: 'btn' %>
+            <% else %>
+              <%= f.button :submit, class: 'btn-primary' %>
+              <%= link_to 'Back', @location, class: 'btn' %>
+            <% end %>
           </div>
         </div>
       </div>
@@ -280,7 +302,7 @@
   <% end %>
 </div>
 
-<script src="https://maps.googleapis.com/maps/api/js?key=<%= ENV['GOOGLE_API_MAP_KEY'] %>&libraries=places&callback=initMap&sensor=false" async defer></script>
+<script src="https://maps.googleapis.com/maps/api/js?key=<%= ENV['GOOGLE_API_MAP_KEY'] %>&libraries=places&callback=<%= new_business ? 'initPostAddress' : 'initMap' %>&sensor=false" async defer></script>
 
 <script type="text/javascript">
   $(document).ready(function() {

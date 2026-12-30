@@ -1,5 +1,16 @@
-<h1>Add New Business</h1>
+<%= javascript_include_tag 'locations' %>
 
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
+
+<h2 class="my-4 px-3 px-md-5">New Business</h2>
 <%= render 'form' %>
 
-<%#= link_to 'Back', locations_path %>
+<%# On a phone the brands box is wider than the screen. %>
+<style>.token-input-list-facebook { max-width: 100% }</style>
+
+<script>
+  // The one icon of the text editor that isn't in this font: the link.
+  $(function () { $('.fa-share-square-o').toggleClass('fa-share-square-o fa-link') })
+</script>

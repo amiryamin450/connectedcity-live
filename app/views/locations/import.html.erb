@@ -1,14 +1,23 @@
-<% if @response.present? && !@response.success? %>
-  <div class="alert alert-error">
-    <%= @response.error %>
-  </div>
-<% end %>
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
 
-<h1>Business Import</h1>
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h2 class="my-4">Business Import</h2>
 
-<%= simple_form_for @import_request, :html => { :multipart => true}, url: import_locations_path do |l| %>
-  <%= l.input :kind, as: :select, collection: [["Businesses", "businesses"], ["Agents", "agents"]], label: "Type", required: false, include_blank: false %>
-  <%= l.input :csv, label: "CSV", as: :file, required: true %>
-  <%= l.button :submit, value: 'Upload Businesses', class: 'btn-primary' %>
-  <%= link_to 'Back', locations_path, class: 'btn' %>
-<% end %>
+  <% if @response.present? && !@response.success? %>
+    <div class="alert alert-danger"><%= @response.error %></div>
+  <% end %>
+
+  <%= simple_form_for @import_request, html: { multipart: true }, url: import_locations_path do |f| %>
+    <div class="form-inputs">
+      <%= f.input :kind, collection: [['Businesses', 'businesses'], ['Agents', 'agents']], label: 'Type', required: false, include_blank: false %>
+      <%= f.input :csv, label: 'CSV', as: :file, required: true %>
+    </div>
+
+    <div class="form-actions">
+      <%= f.button :submit, 'Upload Businesses', class: 'btn btn-primary' %>
+      <%= link_to 'Cancel', locations_path, class: 'btn m-3' %>
+    </div>
+  <% end %>
+</div>

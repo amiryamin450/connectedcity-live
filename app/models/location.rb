@@ -13,6 +13,8 @@ class Location < ApplicationRecord
 
   belongs_to :business, optional: true
   belongs_to :city, optional: true
+  # City only finds the active ones. The admin list names the others too.
+  belongs_to :any_city, -> { unscope(where: :is_active) }, class_name: 'City', foreign_key: :city_id, optional: true
   belongs_to :country, optional: true
   belongs_to :province, optional: true
   belongs_to :district, optional: true
@@ -70,10 +72,12 @@ class Location < ApplicationRecord
     [:name, :name_and_sequence]
   end
 
+  # A name that's taken gets the next free number: sip-of-life-2, sip-of-life-3. Older addresses have two dashes.
   def name_and_sequence
-    slug = normalize_friendly_id(name)
-    sequence = Location.unscoped.where("slug like '#{slug}--%'").count + 2
-    "#{slug}--#{sequence}"
+    slug = normalize_friendly_id(name).presence || 'business' # a name in Chinese letters leaves nothing for an address
+    taken = [Location.unscoped, FriendlyId::Slug.where(sluggable_type: 'Location')].flat_map { |used| used.where('slug LIKE ?', "#{slug}-%").pluck(:slug) }
+    number = (2..).find { |n| !taken.include?("#{slug}-#{n}") && !taken.include?("#{slug}--#{n}") }
+    "#{slug}-#{number}"
   end
 
   attr_reader :brand_tokens
@@ -104,14 +108,24 @@ class Location < ApplicationRecord
 
   validates_presence_of :address, :name, :vertical_market_category_ids, :province_id, :country_id, :city_id, :district_id, :municipality_id, unless: :is_profile
 
+  validates :name, length: { maximum: 100 }, if: :name_changed?, unless: :is_profile
+  # The table keeps 255 letters of these, and no emojis.
+  validates :address, :address_1, :postal_code, :phone, :toll_free, :fax, :email, :website_url,
+            length: { maximum: 255 }, format: { without: /[^\u0000-\uFFFF]/, message: "can't have emojis" }
+  validate { errors.add(:content, 'is too long') if content.to_s.bytesize > 65_535 }
+  # The form for a new business: Google's list sets the place on the map. Imported businesses don't have one.
+  validate(on: :new_business_form) { errors.add(:address, 'must be chosen from the list that shows as you type') if address.present? && !(latitude && longitude) }
+
+  before_destroy :stop_if_still_needed, prepend: true, unless: :is_profile
+
   enum status: [:active, :in_active]
 
   def self.ransackable_attributes(auth_object = nil)
-    ["address", "address_1", "available_call", "broker_id", "business_id", "business_improvement_area_id", "city_id", "claim_pending", "commissioner_id", "community_id", "content", "councillor_id", "country_id", "cover_photo_content_type", "cover_photo_file_name", "cover_photo_file_size", "cover_photo_updated_at", "created_at", "district_id", "email", "fax", "hall_id", "id", "import_hash", "imported", "is_profile", "latitude", "logo_content_type", "logo_file_name", "logo_file_size", "logo_updated_at", "longitude", "municipality_id", "name", "neighborhood_id", "payment_user_id", "phone", "postal_code", "province_id", "region_id", "show_fax", "show_phone", "show_toll_free", "slug", "stripe_account_id", "stripe_plan_id", "stripe_subscription_id", "sub_neighborhood_id", "toll_free", "updated_at", "vertical_market_category_id", "website_url", "yp_categories", "yp_lid", "yp_neighborhoods"]
+    ["address", "address_1", "available_call", "broker_id", "business_id", "business_improvement_area_id", "city_id", "claim_pending", "commissioner_id", "community_id", "content", "councillor_id", "country_id", "cover_photo_content_type", "cover_photo_file_name", "cover_photo_file_size", "cover_photo_updated_at", "created_at", "district_id", "email", "fax", "hall_id", "id", "import_hash", "imported", "is_profile", "latitude", "logo_content_type", "logo_file_name", "logo_file_size", "logo_updated_at", "longitude", "municipality_id", "name", "neighborhood_id", "payment_user_id", "phone", "postal_code", "province_id", "region_id", "show_fax", "show_phone", "show_toll_free", "slug", "status", "stripe_account_id", "stripe_plan_id", "stripe_subscription_id", "sub_neighborhood_id", "toll_free", "updated_at", "vertical_market_category_id", "website_url", "yp_categories", "yp_lid", "yp_neighborhoods"]
   end
 
   def self.ransackable_associations(auth_object = nil)
-    ["agents", "automotive_listings", "blog_entries", "brands", "broker", "business", "business_improvement_area", "city", "city_councillors", "city_halls", "commissioner", "conversations", "councillor", "country", "coupons", "district", "employment_listings", "events", "favorites", "hall", "location_images", "location_menus", "managers", "media_attachments", "messages", "municipality", "neighborhood", "new_home_communities", "news_articles", "operating_hours", "park_recreation_commissioners", "payment_user", "products", "province", "real_estate_listings", "receipts", "rental_properties", "services", "slugs", "social_profiles", "status_updates", "sub_neighborhood", "trade_associations", "users", "vertical_market_categories", "vertical_markets", "videos"]
+    ["agents", "any_city", "automotive_listings", "blog_entries", "brands", "broker", "business", "business_improvement_area", "city", "city_councillors", "city_halls", "commissioner", "conversations", "councillor", "country", "coupons", "district", "employment_listings", "events", "favorites", "hall", "location_images", "location_menus", "managers", "media_attachments", "messages", "municipality", "neighborhood", "new_home_communities", "news_articles", "operating_hours", "park_recreation_commissioners", "payment_user", "products", "province", "real_estate_listings", "receipts", "rental_properties", "services", "slugs", "social_profiles", "status_updates", "sub_neighborhood", "trade_associations", "users", "vertical_market_categories", "vertical_markets", "videos"]
   end
 
   def self.find_by_vertical_market
@@ -246,6 +260,17 @@ class Location < ApplicationRecord
   end
 
   private
+    # Agents and City Hall people would be deleted with it (one broker has 616), and a buyer's order would lose its products.
+    def stop_if_still_needed
+      people = { 'agent' => agents, 'City Hall member' => city_halls, 'city councillor' => city_councillors, 'parks and recreation commissioner' => park_recreation_commissioners }
+      counts = people.merge('order' => Order.where(seller_id: id)).transform_values(&:count).select { |_, count| count.positive? }
+      return if counts.empty?
+
+      list = counts.map { |what, count| "#{count} #{what.pluralize(count)}" }.to_sentence
+      errors.add(:base, "#{name} can't be deleted. It still has #{list}.")
+      throw :abort
+    end
+
     def assign_neighborhood
       if longitude_changed? || latitude_changed?
         if (neighborhood_obj = Neighborhood.calculate(self.longitude, self.latitude))

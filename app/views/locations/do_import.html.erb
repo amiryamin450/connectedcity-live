@@ -1,21 +1,17 @@
-<h1>Business Import</h1>
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
 
-<div>
-  <p>
-    Your import was a success. Details as follows:
-  </p>
-  <hr />
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h2 class="my-4">Business Import</h2>
+
+  <p>Your import was a success. Details as follows:</p>
+  <hr>
   <% @response.data.each do |message| %>
-    <span>
-      <%= message %>
-    </span><br />
+    <div><%= message %></div>
   <% end %>
-  <hr />
-  <strong>
-    <%= @response.success_count %> rows imported.
-  </strong>
-</div>
-<hr />
-<div>
-  <%= link_to 'Back', locations_path, class: 'btn' %>
+  <hr>
+  <p><strong><%= @response.success_count %> rows imported.</strong></p>
+
+  <%= link_to 'Back', locations_path, class: 'btn btn-primary' %>
 </div>

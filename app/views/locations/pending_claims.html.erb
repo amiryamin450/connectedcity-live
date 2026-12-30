@@ -1,30 +1,41 @@
-<h1>Pending Location Claims</h1>
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
 
-<table class="table table-striped table-compact table-bordered">
-  <tr>
-    <th>User Info</th>
-    <th>Name</th>
-    <th>Address</th>
-    <th>City</th>
-    <th>State</th>
-    <th>Country</th>
-    <th>Actions</th>
-  </tr>
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h1 class="my-4">Pending Claims</h1>
 
-  <% @locations.each do |location| %>
-      <tr>
-        <td><%= mail_to location.super_admin&.email, location.super_admin&.name %></td>
-        <td><%= location.name %></td>
-        <td><%= location.address %></td>
-        <td><%= location.city.name if location.city.present? %></td>
-        <td><%= location.province&.abbr %></td>
-        <td><%= location.country&.country_code %></td>
-        <td>
-          <div class="btn-group">
-            <%= link_to 'Approve', approve_claim_location_path(location), method: :put, :class => 'btn btn-mini', data: {confirm: 'Are you sure?'} %>
-            <%= link_to 'Reject', reject_claim_location_path(location), method: :put, :class => 'btn btn-mini', data: {confirm: 'Are you sure?'} %>
-          </div>
-        </td>
-      </tr>
+  <% if @locations.any? %>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped table-hover">
+        <thead>
+          <tr>
+            <th>Business</th>
+            <th>Address</th>
+            <th>City</th>
+            <th>Claimed by</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+        <% @locations.each do |location| %>
+          <tr>
+            <td><%= link_to location.name, location %></td>
+            <td><%= location.address %></td>
+            <td><%= location.any_city&.name %></td>
+            <td><%= location.super_admin ? mail_to(location.super_admin.email, location.super_admin.name.presence) : 'The account was deleted' %></td>
+            <td>
+              <div class="btn-group">
+                <%= link_to 'Approve', approve_claim_location_path(location), method: :put, class: 'btn btn-mini', data: { confirm: 'Are you sure?' } %>
+                <%= link_to 'Reject', reject_claim_location_path(location), method: :put, class: 'btn btn-mini', data: { confirm: 'Are you sure?' } %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="alert notice">No pending claims.</div>
   <% end %>
-</table>
+</div>
