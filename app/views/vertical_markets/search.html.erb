@@ -65,7 +65,15 @@ meta title: ["Search results for \"#{params[:search]}\"", "#{@neighborhood.try(:
           <div class="col-md-2 col-6">
             <div class="category-body-card">
               <div class="img">
-                <%= link_to(image_tag(location.main_image.url(:display)), [location.location, location])%>
+                <% car = location.is_a?(AutomotiveListing) %>
+                <% photo = car ? location.photos.first : location.main_image %>
+                <%= link_to [location.location, location] do %>
+                  <% if photo.present? %>
+                    <%= image_tag photo.url(:list), alt: '' %>
+                  <% else %>
+                    <i class="fas <%= car ? 'fa-car' : 'fa-home' %> no-photo"></i>
+                  <% end %>
+                <% end %>
               </div>
               <div class="title">
                 <h4><%= link_to location.title, [location.location, location] %></h4>

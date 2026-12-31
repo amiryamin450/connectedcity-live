@@ -1,7 +1,7 @@
 <%# Photos one at a time, with arrows and dots. post_photos.js starts it when it's shown, so swiping works on phones.
     Pop-ups are built into the page for every post, so all but the first photo load only when they're shown.
-    Locals: urls; css_class (optional). %>
-<% id = "post-photos-#{SecureRandom.hex(4)}" %>
+    Locals: urls; css_class and id (optional). %>
+<% id = local_assigns[:id] || "post-photos-#{SecureRandom.hex(4)}" %>
 <div id="<%= id %>" class="carousel slide post-photos <%= local_assigns[:css_class] %>" data-bs-interval="false">
   <div class="carousel-indicators">
     <% urls.each_index do |i| %>

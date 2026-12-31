@@ -33,6 +33,10 @@ en:
   hello: "Hello world"
   activerecord:
     attributes:
+      automotive_listing:
+        enigine: "Engine"
+        lighting_visibility_instruments: "Lighting, visibility and instruments"
+        saftey_and_security: "Safety and security"
       coupon:
         howmany: "How many"
       event:

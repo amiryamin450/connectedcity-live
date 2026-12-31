@@ -42,7 +42,7 @@
     <%= dollars_input f, :association_fee %>
     <%= f.input :association_fee_period, collection: periods, include_blank: 'Please Select' %>
     <%= f.input :main_image, as: :logo_preview %>
-    <%= render 'images', f: f %>
+    <%= render 'application/more_photos', f: f, photos: :real_estate_listing_images, size: :large %>
   </div>
 
   <div class="form-actions">

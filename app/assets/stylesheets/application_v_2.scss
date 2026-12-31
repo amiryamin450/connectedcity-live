@@ -1489,7 +1489,8 @@ label.error {
   }
 }
 
-.business-body-card .no-photo {
+.business-body-card .no-photo,
+.category-body-card .no-photo {
   color: #adb5bd;
   font-size: 3rem;
   line-height: 140px;

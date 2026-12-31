@@ -54,7 +54,7 @@ class LocationsController < ApplicationController
       @media_attachments = @location.media_attachments.order('created_at DESC').limit(20)
       @events = @location.events.page(params[:event_page]).per(12)
       @listings = @location.real_estate_listings.page(params[:listing_page]).per(12)
-      @auto_listings = @location.automotive_listings.page(params[:auto_listing_page]).per(12) if @location.vertical_market_categories.exists?(40)
+      @auto_listings = @location.automotive_listings.includes(:sub_images).order(id: :desc).page(params[:auto_listing_page]).per(12) if @location.vertical_market_categories.exists?(40)
 
       @rental_properties = @location.rental_properties.page(params[:rental_page]).per(12) if @location.vertical_market_categories.exists?(101)
       @new_home_communities = @location.new_home_communities.page(params[:communities_page]).per(12) if @location.vertical_market_categories.exists?(102)
@@ -124,7 +124,7 @@ class LocationsController < ApplicationController
       @media_attachments = @location.media_attachments.order('created_at DESC').limit(20)
       @events = @location.events.page(params[:event_page]).per(12)
       @listings = @location.real_estate_listings.page(params[:listing_page]).per(12)
-      @auto_listings = @location.automotive_listings.page(params[:auto_listing_page]).per(12) if @location.vertical_market_categories.exists?(40)
+      @auto_listings = @location.automotive_listings.includes(:sub_images).order(id: :desc).page(params[:auto_listing_page]).per(12) if @location.vertical_market_categories.exists?(40)
 
       @rental_properties = @location.rental_properties.page(params[:rental_page]).per(12) if @location.vertical_market_categories.exists?(101)
       @new_home_communities = @location.new_home_communities.page(params[:communities_page]).per(12) if @location.vertical_market_categories.exists?(102)

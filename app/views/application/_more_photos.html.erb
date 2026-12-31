@@ -1,14 +1,15 @@
-<%# The photos besides the main image: the ones there are, each with a Remove box, and a box to add more. As on the post
-    forms, post_photos.js checks what's chosen and shrinks big JPEGs before upload; the model checks again. A listing can
-    have many, but saving more than ten at a time could take longer than the server allows. Local: f. %>
-<% current, added = @real_estate_listing.real_estate_listing_images.partition(&:persisted?) %>
+<%# The photos of a listing besides its main image: the ones there are, each with a Remove box, and a box to add more. As
+    on the post forms, post_photos.js checks what's chosen and shrinks big JPEGs before upload; the model checks again. A
+    listing can have many, but saving more than ten at a time could take longer than the server allows.
+    Locals: f, photos (the listing's name for them) and size (which of their sizes to show). %>
+<% current, added = f.object.public_send(photos).partition(&:persisted?) %>
 <div class="mb-3 photo-picker" data-max="10">
   <%= f.label :new_images, 'More photos', class: 'form-label' %>
   <% if current.any? %>
     <div class="photo-picker-current">
-      <%= f.fields_for :real_estate_listing_images, current do |photo| %>
+      <%= f.fields_for photos, current do |photo| %>
         <label class="photo-picker-photo">
-          <%= image_tag photo.object.image.url(:large), alt: '' %>
+          <%= image_tag photo.object.image.url(size), alt: '' %>
           <span><%= photo.check_box :_destroy %> Remove</span>
         </label>
       <% end %>

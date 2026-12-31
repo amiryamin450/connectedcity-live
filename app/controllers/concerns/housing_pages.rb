@@ -1,4 +1,4 @@
-# What the pages of real estate listings, rental properties, their units, new home communities and new homes share.
+# What the pages of real estate listings, rental properties, their units, new home communities, new homes and cars share.
 module HousingPages
   extend ActiveSupport::Concern
 

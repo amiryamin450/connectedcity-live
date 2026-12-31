@@ -24,7 +24,8 @@ class ClassifiedListing < ApplicationRecord
   validates_length_of :title, maximum: 100
   validates_length_of :address, :address_1, :postal_code, maximum: 255
   validates_length_of :description, maximum: 5000
-  validate :photos_allowed, :letters_allowed
+  validates :title, :description, :address, :address_1, :postal_code, western_letters: true
+  validate :photos_allowed
 
   accepts_nested_attributes_for :classified_images, allow_destroy: true
 
@@ -43,15 +44,6 @@ class ClassifiedListing < ApplicationRecord
     errors.add(:photos, "can't be more than #{MAX_PHOTOS} (this would make #{count})") if added.any? && count > MAX_PHOTOS
     added.reject(&:valid?).each do |photo|
       errors.add(:photos, "must be JPG, PNG or GIF files of up to 5 MB (#{photo.image_file_name.presence || 'unnamed file'})")
-    end
-  end
-
-  # The table keeps Western European letters only. Without this an emoji ends in an error page.
-  def letters_allowed
-    %i[title description address address_1 postal_code].each do |field|
-      self[field].to_s.encode('Windows-1252')
-    rescue EncodingError
-      errors.add(field, "can't have emojis or letters from other alphabets")
     end
   end
 end

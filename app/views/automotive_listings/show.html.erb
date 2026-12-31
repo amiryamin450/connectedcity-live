@@ -1,50 +1,47 @@
+<%# A car: photos, the dealer and the texts on the left, the facts and the map on the right. On a phone the facts are below
+    the dealer. What's empty is left out. %>
+<%
+car = @automotive_listing
+photos = car.photos
+facts = car_facts(car, AutomotiveListingsHelper::CAR_FACTS)
+specs = car_facts(car, AutomotiveListingsHelper::CAR_SPECS)
+operating_hours = @location.operating_hours.where('starts_at IS NOT NULL OR closed = 1')
+
+meta title: car.title,
+     description: "",
+     canonical: url_for(Rails.application.routes.recognize_path(request.path).merge({only_path: false, protocol: 'https'}))
+
+%>
 <ol class="breadcrumb">
   <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
 </ol>
 
 <div class="container automotive-listing-details mt-4">
-  <h3><%= @automotive_listing.title %> - <%= humanized_money_with_symbol(@automotive_listing.price) %></h3>
+  <h3><%= car.title %> - <%= humanized_money_with_symbol(car.price) %></h3>
   <div class="row mt-4">
     <div class="col-12 col-md-8">
-      <% if @images.size > 0 %>
-        <div>
-          <div id="carousel-automotive-listing" class="carousel carousel-dark slide" data-bs-ride="carousel">
-            <div class="carousel-indicators">
-              <div class="multi">
-                <% @images.each_with_index do |image, index| %>
-                  <button type="button" data-bs-target="#carousel-automotive-listing" data-bs-slide-to="<%= index %>" class="colla <%= index == 0 ? 'active' : '' %>" aria-current="true" aria-label="Slide <%= index + 1 %>">
-                    <%= image_tag image.url, class:"d-block indicator-image"%>
-                  </button>
-                <% end %>
-              </div>
-            </div>
-            <div class="carousel-inner">
-              <% @images.each_with_index do |image, index| %>
-                <div class="carousel-item <%= index == 0 ? 'active' : '' %>">
-                  <%= image_tag image.url, class:"d-block w-100"%>
-                </div>
-              <% end %>
-            </div>
-            <button class="carousel-control-prev" type="button" data-bs-target="#carousel-automotive-listing" data-bs-slide="prev">
-              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-              <span class="visually-hidden">Previous</span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#carousel-automotive-listing" data-bs-slide="next">
-              <span class="carousel-control-next-icon" aria-hidden="true"></span>
-              <span class="visually-hidden">Next</span>
-            </button>
-          </div>
+      <% if photos.many? %>
+        <%= render 'application/photo_slider', urls: photos.map { |photo| photo.url(:display) }, id: 'car-photos' %>
+        <div class="car-thumbnails">
+          <% photos.each.with_index(1) do |photo, number| %>
+            <button type="button" data-bs-target="#car-photos" data-bs-slide-to="<%= number - 1 %>" aria-label="Show photo <%= number %>"><%= image_tag photo.url(:thumb), alt: '' %></button>
+          <% end %>
         </div>
+      <% elsif photos.any? %>
+        <%= image_tag photos.first.url(:display), class: 'housing-photo', alt: car.title %>
       <% end %>
+
       <div class="business-body-section">
         <div class="business-info">
           <div class="brand-contact-details pt-3">
             <div class="row row-card-details d-flex" style="display:flex !important">
-              <div class="col-4 col-md-2 align-content-center" style="flex:unset !important">
-                <div class="brand-icon my-auto">
-                  <%= link_to image_tag(@location.logo.url), @location %>
+              <% if @location.logo.present? %>
+                <div class="col-4 col-md-2 align-content-center" style="flex:unset !important">
+                  <div class="brand-icon my-auto">
+                    <%= link_to image_tag(@location.logo.url, alt: @location.name), @location %>
+                  </div>
                 </div>
-              </div>
+              <% end %>
               <div class="col-8 col-md-10">
                 <div class="row details-row">
                   <div class="col-12">
@@ -52,35 +49,43 @@
                       <h4><%= link_to @location.name, @location, class: "location-name" %></h4>
                     </div>
                   </div>
-                  <div class="col-12">
-                    <div class="d-flex">
-                      <i class="far fa-map-marker-alt"></i>
-                      <p class="mb-0"><%= @location.address %> &middot; <%= "#{@location&.city&.name} #{@location&.province&.abbr}, #{@location.postal_code}" %></p>
+                  <% if @location.show_address? %>
+                    <div class="col-12">
+                      <div class="d-flex">
+                        <i class="far fa-map-marker-alt"></i>
+                        <p class="mb-0"><%= housing_address(@location, @location.address) %></p>
+                      </div>
                     </div>
-                  </div>
-                  <div class="col-12">
-                    <div class="d-flex">
-                      <i class="far fa-globe"></i>
-                      <p><%= website_link(@location) %></p>
+                  <% end %>
+                  <% if (website = website_link(@location)) %>
+                    <div class="col-12">
+                      <div class="d-flex">
+                        <i class="far fa-globe"></i>
+                        <p><%= website %></p>
+                      </div>
                     </div>
-                  </div>
-                  <div class="col-12">
-                    <div class="d-flex">
-                      <i class="far fa-envelope"></i>
-                      <p><%= mail_to @location.email if @location.email.present? %></p>
+                  <% end %>
+                  <% if @location.show_email? && @location.email.present? %>
+                    <div class="col-12">
+                      <div class="d-flex">
+                        <i class="far fa-envelope"></i>
+                        <p><%= mail_to @location.email %></p>
+                      </div>
                     </div>
-                  </div>
-                  <div class="col-12">
-                    <div class="d-flex">
-                      <i class="far fa-phone-alt"></i>
-                      <p><%= display_phone 'show_phone', 'phone', 'Phone', @location %></p>
+                  <% end %>
+                  <% if (phone = display_phone('show_phone', 'phone', 'Phone', @location)) %>
+                    <div class="col-12">
+                      <div class="d-flex">
+                        <i class="far fa-phone-alt"></i>
+                        <p><%= phone %></p>
+                      </div>
                     </div>
-                  </div>
+                  <% end %>
                 </div>
               </div>
             </div>
           </div>
-          <% if @location.operating_hours.where("starts_at IS NOT NULL OR closed = 1").exists? %>
+          <% if operating_hours.any? %>
             <hr>
             <div class="operating-hours mb-3">
               <div class="title">
@@ -88,7 +93,7 @@
               </div>
               <div class="timing">
                 <ul class="w-auto ps-3">
-                  <% @location.operating_hours.where("starts_at IS NOT NULL OR closed = 1").each do |operating_hour| %>
+                  <% operating_hours.each do |operating_hour| %>
                     <li class="my-0"><%= operating_hour.day.to_s.humanize %>
                       <span>
                         <% if operating_hour.open? %>
@@ -96,151 +101,44 @@
                         <% else %>
                           Closed
                         <% end %>
-                      <span>
+                      </span>
                     </li>
                   <% end %>
                 </ul>
               </div>
             </div>
           <% end %>
-          <div class="operating-hours">
-            <div class="btn" style="cursor: unset;">
-              <div class="row justify-content-end align-items-center">
-                <% if (user_signed_in? and current_user.has_role? :admin) or (user_signed_in? and current_user.can_manage_location? @location)  %>
-                  <div class="px-1 col-2 col-lg-2">
-                    <a class="btn btn-primary-outline px-1" style="background-color: #10375C; color: #fff;" href=<%= edit_location_automotive_listing_path(@location, @automotive_listing) %>>Edit</a>
-                  </div>
-                <% end %>
-              </div>
-            </div>
-          </div>
-          <div class="d-md-none d-block">
+          <% if can? :update, car %>
+            <%= link_to 'Edit', edit_location_automotive_listing_path(@location, car), class: 'btn btn-primary mt-3' %>
+          <% end %>
+          <div class="d-md-none">
             <hr>
-            <ul class="unstyled row">
-              <div class="col-6">
-                <li><strong>Status:</strong> <%= @automotive_listing.status %></li>
-                <li><strong>Year:</strong> <%= @automotive_listing.year %></li>
-                <li><strong>Make:</strong> <%= @automotive_listing.make %></li>
-                <li><strong>Model:</strong> <%= @automotive_listing.model %></li>
-                <li><strong>Mileage:</strong> <%= @automotive_listing.mileage %></li>
-                <li><strong>Accident:</strong> <%= @automotive_listing.accident %></li>
-                <li><strong>Trim level:</strong> <%= @automotive_listing.trim_level %></li>
-                <li><strong>Exterior color:</strong> <%= @automotive_listing.exterior_color %></li>
-              </div>
-              <div class="col-6">
-                <li><strong>Interior color:</strong> <%= @automotive_listing.interior_color %></li>
-                <li><strong>Enigine:</strong> <%= @automotive_listing.enigine %></li>
-                <li><strong>Vehicle type:</strong> <%= @automotive_listing.vehicle_type %></li>
-                <li><strong>Drivetrain:</strong> <%= @automotive_listing.drivetrain %></li>
-                <li><strong>Transmission:</strong> <%= @automotive_listing.transmission %></li>
-                <li><strong>Body:</strong> <%= @automotive_listing.body %></li>
-                <li><strong>Stock number:</strong> <%= @automotive_listing.stock_number %></li>
-              </div>
-            </ul>
+            <%= facts %>
           </div>
-          <% if @automotive_listing.description.present? %>
+          <% if (description = housing_text(car.description)) %>
             <hr>
-            <div class="description">
+            <div class="housing-text">
               <h4>Description</h4>
-              <p class="short-description mt-0"><%= truncate(rich_text_plain(@automotive_listing.description), length: 80, separator: ' ') %></p>
-              <div class="collapse" id="textCollapse1">
-                <%= description_html(@automotive_listing.description) %>
-              </div>
-              <a class="text-dark small expand-text" data-bs-toggle="collapse" href="#textCollapse1" role="button" aria-expanded="false" aria-controls="textCollapse" onclick="hideShortDescription('.description')">
-                View more
-              </a>
+              <%= description %>
             </div>
           <% end %>
-          <hr>
-          <div class="row">
-            <div class="col-6">
-              <ul class="unstyled">
-                <li><strong>Powertrain specs:</strong> <%= @automotive_listing.powertrain_specs %></li>
-                <li><strong>Suspension specs:</strong> <%= @automotive_listing.suspension_specs %></li>
-                <li><strong>Specs:</strong> <%= @automotive_listing.specs %></li>
-                <li><strong>Entertainment features:</strong> <%= @automotive_listing.entertainment_features %></li>
-              </ul>
-            </div>
-            <div class="col-6">
-              <ul class="unstyled">
-                <li><strong>Seats and trim:</strong> <%= @automotive_listing.seats_and_trim %></li>
-                <li><strong>Convenience features:</strong> <%= @automotive_listing.convenience_features %></li>
-                <li><strong>Body exterior:</strong> <%= @automotive_listing.body_exterior %></li>
-                <li><strong>Lighting visibility instruments:</strong> <%= @automotive_listing.lighting_visibility_instruments %></li>
-                <li><strong>Saftey and security:</strong> <%= @automotive_listing.saftey_and_security %></li>
-              </ul>
-            </div>
-          </div>
+          <% if specs %>
+            <hr>
+            <%= specs %>
+          <% end %>
         </div>
       </div>
     </div>
     <div class="col-12 col-md-4 ps-3 d-none d-md-block">
-      <ul class="unstyled">
-        <li><strong>Status:</strong> <%= @automotive_listing.status %></li>
-        <li><strong>Year:</strong> <%= @automotive_listing.year %></li>
-        <li><strong>Make:</strong> <%= @automotive_listing.make %></li>
-        <li><strong>Model:</strong> <%= @automotive_listing.model %></li>
-        <li><strong>Mileage:</strong> <%= @automotive_listing.mileage %></li>
-        <li><strong>Accident:</strong> <%= @automotive_listing.accident %></li>
-        <li><strong>Trim level:</strong> <%= @automotive_listing.trim_level %></li>
-        <li><strong>Exterior color:</strong> <%= @automotive_listing.exterior_color %></li>
-        <li><strong>Interior color:</strong> <%= @automotive_listing.interior_color %></li>
-        <li><strong>Enigine:</strong> <%= @automotive_listing.enigine %></li>
-        <li><strong>Vehicle type:</strong> <%= @automotive_listing.vehicle_type %></li>
-        <li><strong>Drivetrain:</strong> <%= @automotive_listing.drivetrain %></li>
-        <li><strong>Transmission:</strong> <%= @automotive_listing.transmission %></li>
-        <li><strong>Body:</strong> <%= @automotive_listing.body %></li>
-        <li><strong>Stock number:</strong> <%= @automotive_listing.stock_number %></li>
-      </ul>
-      <div class="map-section my-5">
-        <div id="map" class="clearfix location-profile-map" style="height: 240px;" data-coordinates=<%= raw @location.geo_location.to_json() %>></div>
-      </div>
+      <%= facts %>
+      <% if @location.latitude && @location.longitude %>
+        <div class="map-section my-5">
+          <div id="map" style="height: 240px;"></div>
+        </div>
+        <script type="text/javascript">
+          window.locations = <%= raw map_locations_data([@location]) %>;
+        </script>
+      <% end %>
     </div>
   </div>
 </div>
-
-<script type="text/javascript" src="//cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
-<script type="text/javascript">
-  $(document).ready(function(){
-    $('.multi').slick({
-      infinite: true,
-      slidesToShow: 4,
-      slidesToScroll: 1,
-      arrows: true,
-      speed: 300,
-      responsive: [
-        {
-          breakpoint: 1024,
-          settings: {
-            slidesToShow: 3,
-            slidesToScroll: 1,
-            infinite: true
-          }
-        },
-        {
-          breakpoint: 600,
-          settings: {
-            slidesToShow: 2,
-            slidesToScroll: 1,
-            infinite: true
-          }
-        },
-        {
-          breakpoint: 480,
-          settings: {
-            slidesToShow: 1,
-            slidesToScroll: 1,
-            infinite: true
-          }
-        }
-      ]
-    });
-  });
-
-  function hideShortDescription(container) {
-    $(container + ' .short-description').css('display', $(container + ' .short-description').css('display') === 'none' ? 'block' : 'none');
-    $(container + ' .expand-text').text($(container + ' .short-description').css('display') === 'none' ? 'View less' : 'View more');
-  }
-
-  window.locations = <%= raw map_locations_data([@location]) %>;
-</script>
