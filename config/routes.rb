@@ -105,7 +105,6 @@ Connectbook::Application.routes.draw do
       resources :real_estate_listings, path: 'listings', except: [:show]
       resources :status_updates, path: 'status-updates', except: [:show]
       resources :managers, only: [:new, :create, :destroy]
-      resources :messages, only: [:new, :create]
 
       member do
         get 'claim', action: :claim, as: :claim
@@ -159,7 +158,7 @@ Connectbook::Application.routes.draw do
       end
     end
 
-    resources :messages, only: [:index, :create, :destroy] do
+    resources :messages, only: [:index, :destroy] do
       collection do
         get ":folder" => :index, constraints: { folder: /sent|trash/ }
       end
@@ -171,7 +170,7 @@ Connectbook::Application.routes.draw do
     get 'redeem/coupon/:id', to: 'coupons#redeem', as: :redeem_coupon
     get 'release/coupon/:id', to: 'user#release_coupon', as: :release_coupon
     get 'messenger', to: 'messages#messenger'
-    get 'messenger/:recipient', to: 'messages#messenger'
+    get 'messenger/:recipient', to: 'messages#messenger', as: :chat
     post 'messenger/send_message', to: 'messages#send_message', as: :send_message
     get 'reload_messages', to: 'messages#reload_messages', as: :reload_messages
   end

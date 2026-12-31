@@ -60,11 +60,6 @@ jQuery ->
       ), 300
 
 
-  $('#status_update_image').on "click", '.btn-message', () ->
-    location = $("#status_update_image .btn-message").data('location')
-    $("#new_message").attr("data-remote", "/business/" + location + "/messages/new")
-
-
 @new_status_update_success = () ->
   $('#status_update').modal('hide')
   location.reload()

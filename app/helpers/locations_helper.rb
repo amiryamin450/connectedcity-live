@@ -32,8 +32,9 @@ module LocationsHelper
     end
   end
 
-  def show_message_button?(user_signed_in)
-    user_signed_in
+  # A business's own managers read its messages, they don't need the button.
+  def show_message_button?(location)
+    user_signed_in? && location&.takes_messages? && !location.user_ids.include?(current_user.id)
   end
 
   def show_claim_button?(user_signed_in, location)
@@ -52,8 +53,9 @@ module LocationsHelper
     true if user_signed_in and location.user_ids.any? and location.user_ids.include?(current_user.id) && location.claim_pending?
   end
 
-  def render_message_button(user_signed_in, location)
-    link_to "Send a message", "#", class: "btn btn-mini btn-success btn-message", role: "button", data: { toggle: "modal", target: "#new_message", location: location } if show_message_button?(user_signed_in)
+  # Opens the chat with the business in "Messaging".
+  def render_message_button(location)
+    link_to "Send a message", chat_path(location.slug), class: "btn btn-mini btn-success" if show_message_button?(location)
   end
 
   def render_login_popup

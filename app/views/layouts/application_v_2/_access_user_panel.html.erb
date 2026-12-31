@@ -1,5 +1,5 @@
 <div class="input-group-prepend user-dropdown dropleft dropdown-submenu">
-  <button class="btn dropdown-toggle" id="dropdownMenuButton" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><img src="/cc_2.0/icon/landing-page-user-icon.svg"> <i class="far fa-chevron-down m-0 ml-sm-2"></i></button>
+  <button class="btn dropdown-toggle" id="dropdownMenuButton" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><img src="/cc_2.0/icon/landing-page-user-icon.svg"> <i class="far fa-chevron-down m-0 ml-sm-2"></i><%= unread_number(current_user.unread_messages_count) %></button>
     <ul class="dropdown-menu multi-level" role="menu" aria-labelledby="dropdownMenuButton">
       <li class="dropdown-submenu">
         <div  class="dropdown-item title" tabindex="-1">Account</div>
@@ -40,6 +40,7 @@
       <li class="dropdown-submenu">
         <div  class="dropdown-item" tabindex="-1" href=>
           <%= link_to "Messaging", messenger_path, class: "text-decoration-none", tabindex: "-1" %>
+          <%= unread_number(current_user.unread_messages_count) %>
         </div>
       </li>
       <% if user_signed_in? and current_user.has_role? :admin %>

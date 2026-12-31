@@ -140,6 +140,11 @@ class Location < ApplicationRecord
     self.users.where(id: user.id).any? && self.claim_pending == false
   end
 
+  # Members can write to a business when somebody reads it: one of its managers. A claim that waits doesn't count yet.
+  def takes_messages?
+    !is_profile && !in_active? && !claim_pending && user_ids.any?
+  end
+
   def clear_images?
     logo.clear if delete_logo == '1'
     cover_photo.clear if delete_cover_photo == '1'

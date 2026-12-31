@@ -48,7 +48,7 @@
             <%= link_to "Edit", [:edit, location, local_assigns[:post]].compact, class: 'btn btn-mini btn-primary' %>
           <% end %>
 
-          <%= render_message_button(user_signed_in?, location.slug) %>
+          <%= render_message_button(location) %>
 
           <% if claim_business && show_claim_button?(user_signed_in?, location) %>
             <%= link_to "Claim Business", claim_location_path(location), class: 'btn btn-mini btn-success' %>

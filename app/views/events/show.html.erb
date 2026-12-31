@@ -5,11 +5,11 @@
     <%= " | <strong>Ends:</strong> #{@event.ends_at.strftime('%b. %d, %Y %l:%M %p')}".html_safe if @event.ends_at.present? %>
   </div>
   <div class="my-4">
-    <%= link_to "Event Website", @event.url, target: "_blank" if @event.url? %>
-    <%= "#{@event.url? ? '|' : ''} #{mail_to(@event.email, 'Email Event Organizer')}".html_safe if @event.email.present? %>
-    <% if user_signed_in? %>
-      <%= link_to "| Send a message", "#", data: { toggle: "modal", target: "#new_message" } %>
-    <% end %>
+    <%= safe_join([
+      (link_to "Event Website", @event.url, target: "_blank" if @event.url?),
+      (mail_to @event.email, "Email Event Organizer" if @event.email.present?),
+      (link_to "Send a message", chat_path(@event.location.slug) if show_message_button?(@event.location))
+    ].compact, " | ") %>
   </div>
   <% if @event.image.present? || @event.photos.to_a.any? %>
     <div>
@@ -27,6 +27,4 @@
       <%= link_to "Back to Manage #{@location.name}'s Events", location_events_path(@location), class: 'btn mx-4' %>
     </div>
   <% end %>
-
-  <%= render 'messages/modal_new' %>
 </div>

@@ -1,80 +1,130 @@
-<div class="row messenger m-0 px-2" style="height:calc(100vh - 140px)">
-  <div class="col-8 col-md-4 p-0 border-end messenger-offcanvas messenger-offcanvas-start" id="offcanvasMessagesList">
-    <% @conversations.each do |conversation| %>
-      <%= link_to "/messenger/#{conversation.opposed_location(current_user.profile).slug}", class: "chatbox-item d-block p-2 border-bottom text-decoration-none" do %>
-        <h5><%= conversation.opposed_location(current_user.profile).email %></h5>
+<div class="row messenger m-0 px-2">
+  <%# On phones the open chat covers the list, and a button at the edge brings it back. %>
+  <div class="<%= @partner ? "col-8 messenger-offcanvas messenger-offcanvas-start" : "col-12" %> col-md-4 p-0 border-end" id="offcanvasMessagesList">
+    <% @chats.each do |chat| %>
+      <%= link_to chat_path(chat.partner.slug, as: chat.business&.slug), class: "chatbox-item d-block p-2 border-bottom text-decoration-none" do %>
+        <h5><%= chat.partner.name %> <%= unread_number(chat.unread) %></h5>
         <div class="latest-message">
-          <%# Nobody has written in a chat that was only opened. %>
-          <% if (message = conversation.messages.last) %>
-            <span><%= truncate(message.body, length: 30, separator: ' ') %></span>
-            <span class="float-end"><%= message.created_at.strftime("%H:%M") %></span>
-          <% end %>
+          <span><%= truncate(chat.last_message.body, length: 30, separator: ' ') %></span>
+          <span class="float-end"><%= message_time(chat.last_message.created_at) %></span>
         </div>
+        <% if chat.business %>
+          <small>To <%= chat.business.name %></small>
+        <% end %>
       <% end %>
     <% end %>
 
     <% @chat_boxes.each do |box| %>
-      <%= link_to "/messenger/#{box.slug}", class: "chatbox-item d-block p-2 border-bottom text-decoration-none" do %>
-        <h5><%= box.email %></h5>
+      <%= link_to chat_path(box.slug), class: "chatbox-item d-block p-2 border-bottom text-decoration-none" do %>
+        <h5><%= box.name %></h5>
         <div class="latest-message">
         </div>
       <% end %>
     <% end %>
   </div>
-  <div class="col-12 col-md-8 position-relative conversation h-100" data-conversation-id="<%= @conversation&.id %>">
-    <% if @conversation.present? %>
+  <% nothing_yet = @chats.empty? && @chat_boxes.empty? %>
+  <div class="col-12 col-md-8 position-relative conversation h-100 <%= "d-none d-md-block" unless @partner || nothing_yet %>">
+    <% if @partner %>
+      <% to_whom = { recipient: @partner.slug, as: @business&.slug } %>
       <div class="heading border-bottom d-flex px-2">
-        <% logo = @recipient_profile&.logo&.present? ? @recipient_profile&.logo&.url : "default-avatar-icon.jpeg" %>
-        <%= image_tag logo %>
-        <h5 class="overflow-hidden"><%= @recipient_profile.name.presence || @recipient_profile.email.presence %></h5>
+        <% if @partner.is_profile %>
+          <%= image_tag @partner.logo.present? ? @partner.logo.url : "default-avatar-icon.jpeg" %>
+        <% else %>
+          <%= image_tag get_location_image_url(@partner) %>
+        <% end %>
+        <h5 class="overflow-hidden ms-2">
+          <%= @partner.name %>
+          <% if @business %>
+            <small class="d-block fw-normal">You answer as <%= @business.name %></small>
+          <% end %>
+        </h5>
       </div>
 
-      <div class="messages-list">
+      <% unless can_write? %>
+        <div class="alert alert-dark m-3" role="alert">This business can't receive messages at the moment.</div>
+      <% end %>
+      <div class="messages-list" data-new-messages="<%= reload_messages_path(to_whom) %>">
         <ul>
           <% @messages.each do |msg| %>
-              <%= render 'messages/message', message: msg, sender_id: @current_profile.id %>
+              <%= render 'messages/message', message: msg, sender_id: @me.id %>
           <% end %>
         </ul>
       </div>
 
-      <%= simple_form_for @conversation.messages.new, url: send_message_path(id: @conversation.id), remote: true do |f| %>
-        <div class="send-message-line d-flex w-100 pe-3 position-absolute">
-          <%= f.hidden_field :sender_id, value: @current_profile.id %>
-          <%= f.text_area :body, class: 'form-control h-100' %>
-          <%= f.submit '>', class: "btn btn-primary" %>
-        </div>
+      <% if can_write? %>
+        <%= form_with url: send_message_path(to_whom), scope: :message, local: false, data: { type: :json } do |f| %>
+          <div class="send-message-line d-flex w-100 pe-3 position-absolute">
+            <%= hidden_field_tag :after, @messages.last&.id.to_i, id: nil %>
+            <%= f.text_area :body, class: 'form-control h-100', required: true, maxlength: 5000, placeholder: "Write a message to #{@partner.name.squish}", "aria-label": "Your message" %>
+            <%= f.submit '>', class: "btn btn-primary", title: "Send", "aria-label": "Send" %>
+          </div>
+        <% end %>
       <% end %>
-    <% elsif @conversations.empty? && @chat_boxes.empty? %>
-      <%# In this column, because on phones the list of conversations is closed at first. %>
-      <div class="alert alert-dark m-3" role="alert">No conversations found. Follow a member and you can write to them here.</div>
+    <% elsif nothing_yet %>
+      <div class="alert alert-dark m-3" role="alert">No conversations found. Follow a member, or click "Send a message" at a business, and you can write to them here.</div>
     <% end %>
   </div>
 
-  <button class="btn btn-primary toggle-messages-list-btn d-block d-md-none" data-bs-toggle="offcanvas" href="#offcanvasMessagesList"></button>
+  <% if @partner %>
+    <button class="btn btn-primary toggle-messages-list-btn d-block d-md-none" data-bs-toggle="offcanvas" href="#offcanvasMessagesList" aria-label="All conversations"></button>
+  <% end %>
 </div>
 
-<script>
-  $(document).ready(function() {
-    $(".messages-list").scrollTop(9999999999);
+<% if @partner %>
+  <script>
+    $(document).ready(function() {
+      var list = $(".messages-list"), form = $(".conversation form"), last = <%= @messages.last&.id.to_i %>, quiet = 0, timer;
 
-    <% if @conversation %>
-      var callInterval = setInterval(() => {
-        $.ajax({
-          url: "<%= reload_messages_path(recipient: params[:recipient]) %>",
-          method: "GET",
-          dataType: "json",
-        }).done(function(response) {
-          var conversation = $(".conversation[data-conversation-id='<%= @conversation.id %>']");
-          if (response.length > 0) {
-            response.forEach((message) => {
-              const row = $("<li class='row'><div><div class='message-received'></div></div></li>");
-              row.find('.message-received').text(message.body); // as text: what somebody writes must not run as code
-              conversation.find('.messages-list').find('ul').append(row);
-            });
-            conversation.find(".messages-list").scrollTop(9999999999);
-          }
+      function scrollDown() {
+        list.scrollTop(list.prop("scrollHeight"));
+      }
+
+      function show(messages) {
+        messages = messages.filter(function(message) { return message.id > last; });
+        messages.forEach(function(message) {
+          var row = $("<li class='row'><div><div></div></div></li>");
+          // As text: what somebody writes must not run as code.
+          row.find("div div").addClass(message.mine ? "message-sent" : "message-received").text(message.body);
+          list.find("ul").append(row);
+          last = message.id;
         });
-      }, 5000);
-    <% end %>
-  })
-</script>
+        if (messages.length > 0) {
+          quiet = 0;
+          form.find("[name=after]").val(last);
+          scrollDown();
+        }
+      }
+
+      // Every ten seconds, once a minute after five quiet minutes, and never while nobody sees the page: each time
+      // costs the database a few queries, also when the page stays open all night.
+      function ask() {
+        if (document.hidden) return next();
+
+        quiet += 1;
+        $.getJSON(list.data("new-messages"), { after: last }).done(show).always(next);
+      }
+
+      function next() {
+        clearTimeout(timer);
+        timer = setTimeout(ask, quiet < 30 ? 10000 : 60000);
+      }
+
+      $(document).on("visibilitychange", function() {
+        if (document.hidden) return;
+
+        quiet = 0;
+        ask();
+      });
+
+      form.on("ajax:success", function(event, messages) {
+        show(messages);
+        form.find("textarea").val("");
+      }).on("ajax:error", function() {
+        alert("Your message wasn't sent. Please reload the page and try again.");
+      });
+
+      scrollDown();
+      next();
+    });
+  </script>
+<% end %>

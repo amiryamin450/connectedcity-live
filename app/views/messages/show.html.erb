@@ -13,11 +13,3 @@
     <div class="span9"><%= simple_format message.body %></div>
   </div>
 <% end %>
-
-<div class="row-fluid">
-  <%= simple_form_for @message, html: { class: "messaging-message-reply offset3 span9" } do |f| %>
-    <%= f.input :conversation_id, as: :hidden %>
-    <%= f.input :body, as: :text, label: "Your reply" %>
-    <%= f.submit "Reply", class: "btn btn-primary" %>
-  <% end %>
-</div>

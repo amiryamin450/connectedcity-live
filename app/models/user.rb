@@ -80,6 +80,16 @@ class User < ApplicationRecord
     location.present? && location.user_can_manage?(self)
   end
 
+  # Your profile and the businesses you manage. A claim that waits doesn't count yet.
+  def managed_locations
+    locations.reject(&:claim_pending)
+  end
+
+  # The number next to "Messaging": messages to you and to the businesses you manage.
+  def unread_messages_count
+    @unread_messages_count ||= managed_locations.any? ? Message.unread_by(managed_locations.map(&:id)).count : 0
+  end
+
   # Devise already keeps passwords and its own tokens out of JSON. These are the site's own two-step sign-in secrets,
   # which nobody should receive, admins included.
   def serializable_hash(options = nil)

@@ -1118,10 +1118,35 @@ label.error {
   // }
 }
 
+// Messages nobody has read yet: at the account menu, next to "Messaging" and in the list of chats
+.unread-number {
+  display: inline-block;
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background-color: #c6292b;
+  color: #fff;
+  font-size: 13px;
+  line-height: 22px;
+  text-align: center;
+
+  .dropdown-toggle & {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+
+    @media (max-width: 767px) { // there the menu is at the edge of the screen
+      right: 0;
+    }
+  }
+}
+
 .messenger {
+  height: calc(100vh - 140px);
+
   .chatbox-item {
     cursor: pointer;
-    height: 80px;
+    min-height: 80px;
 
     &:hover {
       background: #eee;
@@ -1163,6 +1188,12 @@ label.error {
   }
 
 
+  .message-sent, .message-received {
+    max-width: 85%;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
   .message-sent {
     position: relative;
     background-color: #D9EDF7;
@@ -1185,6 +1216,9 @@ label.error {
 
 @media (max-width: 767px) {
   .messenger {
+    height: calc(100vh - 170px);
+    height: calc(100dvh - 170px); // without the browser's own bar
+
     .toggle-messages-list-btn {
       position: absolute;
       left: 0;

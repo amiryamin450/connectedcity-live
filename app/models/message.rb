@@ -1,5 +1,14 @@
 class Message < ApplicationRecord
   belongs_to :sender, class_name: "Location"
+
+  validates :body, presence: true, length: { maximum: 10_000 } # the form allows 5,000, but a line break counts twice here
+
+  # Written to one of these pages, and nobody there has read it yet. Without the chats whose other side was deleted
+  # since: those can't be opened any more.
+  scope :unread_by, ->(page_ids) {
+    joins(:sender).where(has_seen: false, conversation_id: Conversation.of(page_ids).select(:id)).where.not(sender_id: page_ids)
+  }
+
   # include ActiveModel::Validations
   # include ActiveModel::Conversion
 
