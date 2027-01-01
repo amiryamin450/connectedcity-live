@@ -1,7 +1,7 @@
 class NewsArticle < ApplicationRecord
   belongs_to :newsable, polymorphic: true
   belongs_to :location, foreign_key: "newsable_id"
-  belongs_to :user
+  belongs_to :user, optional: true # stays when the account of its author is deleted
   belongs_to :category, optional: true
 
   extend FriendlyId

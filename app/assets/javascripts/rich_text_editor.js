@@ -44,6 +44,7 @@ window.RichTextEditor = (function ($) {
 
   // options.max: the most characters a reader may see. options.name: what the text is called in messages,
   // e.g. "Market Update". options.optional: the text may stay empty. options.emojis: false leaves the palette out.
+  // options.links: with a button for links.
   function attach(selector, options) {
     var $textarea = $(selector);
     if (!$textarea.length || !$.fn.wysihtml5 || editorFor($textarea)) return;
@@ -55,9 +56,10 @@ window.RichTextEditor = (function ($) {
     $textarea.wysihtml5({
       toolbar: {
         'fa': true, 'font-styles': false, 'emphasis': { 'small': false }, 'blockquote': false, 'lists': true,
-        'html': false, 'link': false, 'image': false, 'color': false
+        'html': false, 'link': options.links === true, 'image': false, 'color': false
       }
     });
+    if (options.links) prepareLinks($textarea);
     var editor = editorFor($textarea);
 
     var $toggle = $('<button type="button" class="btn btn-sm btn-light rich-text-emoji-toggle" title="Add an emoji">😀</button>');
@@ -81,6 +83,38 @@ window.RichTextEditor = (function ($) {
     // re-checks the length twice a second.
     updateCount($textarea);
     setInterval(function () { updateCount($textarea); }, 500);
+  }
+
+  // The link button and its window. The editor only keeps links that start with http:// or https://, so an address
+  // without it gets one.
+  function prepareLinks($textarea) {
+    var $window = $textarea.parent().find('.bootstrap-wysihtml5-insert-link-modal');
+    var box = $window.find('.bootstrap-wysihtml5-insert-link-url').attr({ value: '', placeholder: 'www.example.com' })[0];
+    var $link = $textarea.parent().find('[data-wysihtml5-command="createLink"]').text('Link'); // its icon isn't part of the site's set
+    $window.find('.modal-header').addClass('flex-row-reverse');
+    $window.find('[type=checkbox]').addClass('me-2');
+    // The "x" is made for an older Bootstrap. And a click beside the window closes it without the editor noticing: the
+    // next click on "Link" would do nothing.
+    var $close = $window.find('.close').attr('data-wysihtml5-dialog-action', 'cancel');
+    $window.on('hidden.bs.modal', function () {
+      if ($link.hasClass('wysihtml5-command-dialog-opened')) $close[0].click();
+    });
+
+    function complete(e) {
+      var saves = e.type === 'click' ? $(e.target).closest('[data-wysihtml5-dialog-action="save"]').length : e.key === 'Enter';
+      if (!saves) return;
+      box.value = box.value.trim();
+      if (!box.value) {
+        e.preventDefault();
+        e.stopPropagation();
+        box.focus();
+      } else if (!/^https?:\/\//i.test(box.value)) {
+        box.value = 'https://' + box.value;
+      }
+    }
+    // "true": before the editor's own listeners take the address
+    $window[0].addEventListener('click', complete, true);
+    $window[0].addEventListener('keydown', complete, true);
   }
 
   function emptyMessage($textarea) {

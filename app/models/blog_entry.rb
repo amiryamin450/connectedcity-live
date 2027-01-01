@@ -1,7 +1,7 @@
 class BlogEntry < ApplicationRecord
   belongs_to :bloggable, polymorphic: true
   belongs_to :location, foreign_key: "bloggable_id"
-  belongs_to :user
+  belongs_to :user, optional: true # stays when the account of its author is deleted
 
   extend FriendlyId
 

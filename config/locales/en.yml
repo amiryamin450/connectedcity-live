@@ -37,6 +37,9 @@ en:
         enigine: "Engine"
         lighting_visibility_instruments: "Lighting, visibility and instruments"
         saftey_and_security: "Safety and security"
+      city_news_article:
+        city_news_category: "Category"
+        content: "Text"
       coupon:
         howmany: "How many"
       event:

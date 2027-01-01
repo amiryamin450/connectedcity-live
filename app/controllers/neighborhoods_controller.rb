@@ -28,15 +28,6 @@ class NeighborhoodsController < ApplicationController
     end
   end
 
-  def list
-    if params[:district_id].present?
-      neighborhoods = Neighborhood.select("nid, neighborhd").where(district_id: params[:district_id])
-    else
-      neighborhoods = Neighborhood.select("nid, neighborhd").where("district_id IS NOT NULL")
-    end
-    render json: neighborhoods
-  end
-
   def neighborhood_page
     @district = District.find_by_slug(params[:district_slug])
     @neighborhood = @district&.neighborhoods&.find { |nbh| nbh.slug == params[:neighborhood_slug] }

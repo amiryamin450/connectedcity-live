@@ -1,18 +1,20 @@
-<%= simple_form_for(@city_news_article) do |f| %>
+<%# The table can't keep emojis, so the form asks to leave them out. %>
+<%= simple_form_for(@city_news_article, html: { data: { post_form: true, no_emojis: true } }) do |f| %>
   <%= f.error_notification %>
 
   <div class="form-inputs">
-    <%= f.input :title %>
-    <%= f.association :city_news_category, collection: CityNewsCategory.order(:name), prompt: 'select category' %>
-    <%= f.hidden_field :city_id, :value => 5915022 %>
-    <%= f.association :district, collection: @districts, prompt: 'please select (optional)' %>
-    <%= f.association :neighborhood, collection: [], prompt: 'please select (optional)', disabled: true, input_html: {'data-selected' => @city_news_article.neighborhood_id} %>
-    <%= f.input :content, input_html: { class: 'input-block-level wysihtml5'} %>
+    <%= f.input :title, input_html: { data: { rule_maxlength: 150 } } %>
+    <%= f.association :city_news_category, collection: CityNewsCategory.order(:name), prompt: 'Please choose' %>
+    <%= f.association :district, collection: @districts, include_blank: 'None' %>
+    <%= f.input :neighborhood_id, label: 'Neighbourhood', as: :grouped_select, wrapper: :vertical_select, collection: neighborhoods_by_district(@districts), group_method: :last, group_label_method: :first, label_method: :first, value_method: :last, include_blank: 'None', hint: 'Its district is filled in for you.' %>
+    <%= f.input :content, as: :text, required: true, input_html: { rows: 15, value: rich_text_for_editor(@city_news_article.content) } %>
     <%= f.input :image, as: :logo_preview %>
   </div>
 
   <div class="form-actions">
     <%= f.button :submit, class: 'btn btn-primary' %>
-    <%= link_to 'Cancel', city_news_articles_path, class: 'btn' %>
+    <%= link_to 'Cancel', city_news_articles_path, class: 'btn m-3' %>
   </div>
 <% end %>
+
+<%= render 'application/rich_text_editor', field: '#city_news_article_content', max: CityNewsArticle::MAX_VISIBLE_CHARACTERS, name: 'article', emojis: false, links: true %>

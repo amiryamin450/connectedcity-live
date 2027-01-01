@@ -17,5 +17,5 @@ meta title: @city_news_article.title,
     <%= image_tag @city_news_article.image.url(:display), class: 'img-fluid mb-3', alt: '' %>
   <% end %>
 
-  <div class="long-text"><%= description_html(@city_news_article.content) %></div>
+  <div class="long-text"><%= description_html(@city_news_article.content, tags: CityNewsArticle::ALLOWED_TAGS, attributes: CityNewsArticle::ALLOWED_ATTRIBUTES) %></div>
 </div>

@@ -21,9 +21,10 @@ module RichTextHelper
   end
 
   # A description typed in a plain text box (products, services, events, deals and jobs), with its line breaks. Some old
-  # job posts are HTML: their links, pictures and headings stay, but nothing that can run as a script.
-  def description_html(text)
-    rich_text?(text.to_s) ? sanitize(text) : simple_format(text)
+  # job posts are HTML: their links, pictures and headings stay, but nothing that can run as a script. Options: other
+  # tags and attributes than usual, as for sanitize.
+  def description_html(text, **options)
+    rich_text?(text.to_s) ? sanitize(text, options) : simple_format(text)
   end
 
   # As plain text, e.g. for previews and sharing.

@@ -26,7 +26,10 @@
 
   <% if @locations.any? %>
     <%# autocomplete: a browser that reloads the page must not tick other businesses in the same places. %>
-    <%= form_tag bulk_delete_locations_path, id: 'businesses', autocomplete: 'off' do %>
+    <%= form_tag bulk_delete_locations_path, id: 'businesses', autocomplete: 'off', data: {
+          one: "Delete the selected business? Its posts, photos, products and listings are deleted too. This can't be undone.",
+          many: "Delete the %d selected businesses? Their posts, photos, products and listings are deleted too. This can't be undone."
+        } do %>
       <%= submit_tag 'Delete selected Businesses', class: 'btn btn-danger mb-3', disabled: true, data: { disable_with: 'Deleting…' } %>
 
       <div class="table-responsive">
@@ -85,27 +88,7 @@
       <%= paginate @locations %>
     </div>
 
-    <script>
-      (function () {
-        var form = document.getElementById('businesses')
-        var all = document.getElementById('select_all')
-        var boxes = Array.from(form.querySelectorAll('[name="location_ids[]"]'))
-        var button = form.querySelector('[type=submit]')
-
-        function ticked() { return boxes.filter(function (box) { return box.checked }).length }
-
-        form.addEventListener('change', function (e) {
-          if (e.target === all) boxes.forEach(function (box) { box.checked = all.checked })
-          all.checked = ticked() === boxes.length
-          button.disabled = ticked() === 0
-        })
-
-        button.addEventListener('click', function (e) {
-          var which = ticked() === 1 ? 'the selected business? Its' : 'the ' + ticked() + ' selected businesses? Their'
-          if (!confirm('Delete ' + which + " posts, photos, products and listings are deleted too. This can't be undone.")) e.preventDefault()
-        })
-      })()
-    </script>
+    <%= render 'application/delete_selected', form: 'businesses' %>
   <% else %>
     <div class="alert notice">No businesses found.</div>
   <% end %>

@@ -1,14 +1,18 @@
+<%# new-password: without it a browser fills in the password of the admin who is signed in. %>
+<%= simple_form_for(@user, url: @user.new_record? ? user_index_path : user_path(@user), html: { autocomplete: 'off', data: { post_form: true, no_emojis: true } }) do |f| %>
+  <%= f.error_notification %>
 
-
-<div class="form-inputs">
-  <%= f.input :email %>
-  <%= f.input :first_name %>
-  <%= f.input :last_name %>
-  <%= f.input :password %>
-  <%= f.input :password_confirmation %>
-</div>
+  <div class="form-inputs">
+    <%= f.input :first_name %>
+    <%= f.input :last_name %>
+    <%= f.input :email, required: true, hint: email_hint(@user) %>
+    <%= f.input :phone_number, as: :tel, hint: '10 digits, like 604-555-0123.', input_html: { data: { rule_match: '^\s*\+|^(\D*\d){10,11}\D*$', msg_match: 'Please enter 10 digits, like 604-555-0123.' } } %>
+    <%= f.input :password, required: @user.new_record?, hint: "At least 6 characters.#{' Leave both boxes empty to keep the password.' unless @user.new_record?}", input_html: { autocomplete: 'new-password', data: { rule_minlength: 6, rule_maxlength: 128 } } %>
+    <%= f.input :password_confirmation, required: @user.new_record?, input_html: { autocomplete: 'new-password', data: { rule_equalto: '#user_password', msg_equalto: 'This is not the same password.' } } %>
+  </div>
 
   <div class="form-actions">
-    <%= f.submit 'Save', class: 'btn btn-primary' %>
-    <%= link_to 'Cancel', user_index_path, class: 'btn' %>
+    <%= f.button :submit, class: 'btn btn-primary' %>
+    <%= link_to 'Cancel', user_index_path, class: 'btn m-3' %>
   </div>
+<% end %>

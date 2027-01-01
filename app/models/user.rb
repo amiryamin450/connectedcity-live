@@ -17,7 +17,8 @@ class User < ApplicationRecord
   # A deleted user's manager rows used to stay behind, and a business's edit page then failed on them.
   has_many :managers, dependent: :destroy
   has_many :locations, through: :managers
-  has_one :citizen_location, class_name: "Location", dependent: :destroy
+  # Usually one. Some people have a second, from the time a new email address meant a new profile.
+  has_many :profiles, -> { where(is_profile: true) }, class_name: "Location", dependent: :destroy
   # Include default devise modules. Others available are:
   # :token_authenticatable, :confirmable,
   # :lockable, :timeoutable and :omniauthable
@@ -25,15 +26,18 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :trackable, :validatable, :omniauthable,
          omniauth_providers: [:facebook]
 
-  validates :first_name, presence: true, unless: ->(u) { u.persisted? && u.first_name_changed? }
-  validates :last_name, presence: true, unless: ->(u) { u.persisted? && u.last_name_changed? }
-  validates :phone_number, presence: true, on: :create
+  validates :first_name, :last_name, presence: true
+  validates :email, :first_name, :last_name, length: { maximum: 255 }
+  validates :email, western_letters: true, if: :email_changed? # the table can't keep an emoji in it
 
-  rolify after_add: ->(u,_){ u.touch }, after_remove: ->(u,_){ u.touch }
-
-  def has_role?(*args)
-    Rails.cache.fetch([cache_key, 'has_role?', *args]) { super }
+  # Kept the way the sign-up page sends it: 604-555-0123 is saved as +16045550123.
+  before_validation if: :phone_number_changed? do
+    self.phone_number = phone_number.to_s.gsub(/[\s().-]/, '').sub(/\A1?(\d{10})\z/, '+1\1')
   end
+  validates :phone_number, presence: true, on: :create
+  validates :phone_number, format: { with: /\A\+\d{8,15}\z/, message: 'must have 10 digits, like 604-555-0123' }, allow_blank: true, if: :phone_number_changed?
+
+  after_update :move_profile, if: :saved_change_to_email?
 
   def has_favorite? location
     favorites.find_by_location_id location.id
@@ -109,6 +113,11 @@ class User < ApplicationRecord
     [self.first_name, self.last_name].reject(&:blank?).join(" ")
   end
 
+  # For lists and notices.
+  def name_or_email
+    name.presence || email
+  end
+
   def name=(name)
     if name.present?
       self.first_name, self.last_name = name.split(" ", 2)
@@ -138,5 +147,15 @@ class User < ApplicationRecord
       location.users << self
     end
     location.reload
+  end
+
+  private
+
+  # A profile is found by its email address (see above), so it gets the account's new one. Otherwise people would start
+  # again with an empty profile.
+  def move_profile
+    return if Location.unscoped.exists?(is_profile: true, email: email)
+
+    profiles.where(email: email_before_last_save).update_all(email: email)
   end
 end

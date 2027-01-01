@@ -180,8 +180,6 @@ Connectbook::Application.routes.draw do
     require 'sidekiq/web'
     mount Sidekiq::Web, at: '/sidekiq'
 
-    get 'neighborhoods/list', controller: :neighborhoods, action: :list
-
     resources :brands, except: [:show]
     resources :businesses, path: 'account'
     resources :cities

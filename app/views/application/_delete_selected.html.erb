@@ -1,0 +1,24 @@
+<%# For a list with boxes to tick: its button works once something is ticked, and asks first. Local: form, the id of the
+    form around the list. The form has the box "select_all" and both questions: data-one for one row, data-many for more
+    (%d is the number). %>
+<script>
+  (function () {
+    var form = document.getElementById('<%= j form %>')
+    var all = document.getElementById('select_all')
+    var boxes = Array.from(form.querySelectorAll('tbody [type=checkbox]'))
+    var button = form.querySelector('[type=submit]')
+
+    function ticked() { return boxes.filter(function (box) { return box.checked }).length }
+
+    form.addEventListener('change', function (e) {
+      if (e.target === all) boxes.forEach(function (box) { box.checked = all.checked })
+      all.checked = ticked() === boxes.length
+      button.disabled = ticked() === 0
+    })
+
+    button.addEventListener('click', function (e) {
+      var question = ticked() === 1 ? form.dataset.one : form.dataset.many.replace('%d', ticked())
+      if (!confirm(question)) e.preventDefault()
+    })
+  })()
+</script>

@@ -2,18 +2,14 @@ class UserController < ApplicationController
   before_action :authenticate_user!
 
   load_and_authorize_resource except: [:release_coupon, :coupons]
+  before_action :admin_breadcrumbs, only: [:index, :new, :create, :edit, :update]
 
-  # skip_before_action :require_no_authentication, :only => [:new, :create]
-  layout "application_v_2", only: [:coupons]
+  layout 'application_v_2'
 
+  # The accounts, for admins.
   def index
-    @users = User.order(:first_name)
-    @users = @users.page(params[:page])
-
-    respond_to do |format|
-      format.html { render layout: 'application_v_2' }
-      format.json { render json: @users.order(:email).where("email like ?", "%#{params[:q]}%") }
-    end
+    @users = User.order(:first_name, :last_name, :id).page(params[:page].to_s)
+    @admin_ids = User.with_role(:admin).ids
   end
 
   def show
@@ -40,84 +36,60 @@ class UserController < ApplicationController
     end
   end
 
-  def edit
-    @user = User.find(params[:id])
-  end
-
   def new
-    @user = User.new
   end
 
+  # CanCanCan has filled the new user in from the form.
   def create
-    @user = User.new(params[:user])
-    respond_to do |format|
-      if @user.save
-        format.html { redirect_to user_index_path, notice: 'User was successfully created.' }
-        format.json { render json: @user, status: :created, location: @user }
-      else
-        format.html { render action: 'new' }
-        format.json { render json: @user.errors, status: :unprocessable_entity }
-      end
-
+    if save_user
+      redirect_to user_index_path, saved_notice('was added')
+    else
+      render action: 'new'
     end
+  end
+
+  def edit
   end
 
   def update
-    @user = User.find(params[:id])
-
-    password_changed = !params[:user][:password].empty?
-
-    successfully_updated = if password_changed
-      @user.update(params[:user])
+    @user.assign_attributes(user_params)
+    if save_user
+      bypass_sign_in(@user) if @user == current_user # a new password would sign them out
+      redirect_to user_index_path, saved_notice('was updated')
     else
-      @user.update_without_password(params[:user])
-    end
-
-    if @user.update(params[:user])
-      redirect_to user_index_path, :notice => "User updated."
-    else
-      redirect_to user_path, :alert => "Unable to update user."
+      render action: 'edit'
     end
   end
 
   def destroy
-    user = User.find(params[:id])
-    unless user == current_user
-      user.destroy
-      redirect_to user_index_path, :notice => "User deleted."
+    if @user == current_user
+      redirect_to user_index_path, alert: "You can't delete yourself."
     else
-      redirect_to users_path, :notice => "Can't delete yourself."
+      @user.destroy
+      redirect_to user_index_path, notice: "#{@user.name_or_email} was deleted."
     end
   end
 
   def bulk_delete
-    return redirect_to user_index_path unless params[:user_ids].present?
-
-    users = User.where(id: params[:user_ids])
-    users.destroy_all
-
-    respond_to do |format|
-      format.html { redirect_to user_index_url }
-      format.json { render json: { success: true}  }
-    end
+    deleted = User.where(id: params[:user_ids]).where.not(id: current_user.id).destroy_all
+    redirect_to user_index_path, notice: "#{helpers.pluralize(deleted.size, 'user')} #{deleted.one? ? 'was' : 'were'} deleted."
   end
 
   def autocomplete
   end
 
   def make_admin
-    user = User.find(params[:id])
-    user.add_role :admin
-    user.save
-
-    redirect_to user_index_path
+    @user.add_role :admin
+    redirect_to user_index_path, notice: "#{@user.name_or_email} is a site admin now."
   end
 
   def remove_admin
-    user = User.find(params[:id])
-    user.remove_role :admin
-    user.save
-    redirect_to user_index_path
+    if @user == current_user
+      redirect_to user_index_path, alert: "You can't remove your own admin rights."
+    else
+      @user.remove_role :admin
+      redirect_to user_index_path, notice: "#{@user.name_or_email} is no longer a site admin."
+    end
   end
 
   def favorites
@@ -199,11 +171,46 @@ class UserController < ApplicationController
 
   private
 
-  def init_empty_location
-    @location.is_profile = true
-    @location.content = ''
-    @location.name = @slug
-    @location.email = @user.email
-    @location.vertical_market_categories << VerticalMarketCategory.find_by_slug('connectedcitizen')
+  def admin_breadcrumbs
+    add_breadcrumb 'Home', root_path
+    return add_breadcrumb('Users') if action_name == 'index'
+
+    add_breadcrumb 'Users', user_index_path
+    @shown_name = @user.name_or_email # as saved, before what the form changes
+    add_breadcrumb @user.new_record? ? 'New' : @shown_name
+  end
+
+  def user_params
+    fields = params.require(:user).permit(:first_name, :last_name, :email, :phone_number, :password, :password_confirmation)
+    # Two empty boxes on the edit form: the password stays.
+    keep_password = action_name == 'update' && fields.values_at(:password, :password_confirmation).all?(&:blank?)
+    keep_password ? fields.except(:password, :password_confirmation) : fields
+  end
+
+  # An account is saved before its email goes out, so a mail server that refuses must not look like a failure.
+  def save_user
+    @user.save
+  rescue Net::SMTPError, Net::OpenTimeout, Net::ReadTimeout, SocketError, SystemCallError => e
+    logger.error "The confirmation email for user #{@user.id} wasn't sent: #{e.class}"
+    @email_refused = true
+  end
+
+  # A new address only counts once the link in the email to it was opened.
+  def saved_notice(what)
+    if @user.previously_new_record?
+      address = @user.email
+      then_what = 'They can sign in'
+    elsif @user.saved_change_to_unconfirmed_email?
+      address = @user.unconfirmed_email
+      then_what = 'The new address counts'
+    end
+
+    if @email_refused
+      { alert: "#{@user.name_or_email} #{what}, but the email to #{address} couldn't be sent. Please check the address." }
+    elsif address
+      { notice: "#{@user.name_or_email} #{what}. #{then_what} once they open the link in the email we sent to #{address}." }
+    else
+      { notice: "#{@user.name_or_email} #{what}." }
+    end
   end
 end

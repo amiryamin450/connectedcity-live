@@ -1,74 +1,75 @@
-<div class="users-page">
-  <h1>Users</h1>
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
 
-  <%= form_tag bulk_delete_user_index_path do %>
-    <div class="delete-users-button">
-      <%= submit_tag "Delete selected users", class: 'btn btn-danger' %>
-    </div>
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h1 class="my-4">Users</h1>
 
-    <span class="table-notice">(Scroll to the right if you're not seeing full content)</span>
-    <div class='users-page-table'>
+  <%= link_to 'Create New User', new_user_path, class: 'btn btn-primary mb-4' %>
+
+  <%# autocomplete: a browser that reloads the page must not tick other users in the same places. %>
+  <%= form_tag bulk_delete_user_index_path, id: 'users', autocomplete: 'off', data: {
+        one: "Delete the selected user? The profile and its posts are deleted too. This can't be undone.",
+        many: "Delete the %d selected users? Their profiles and posts are deleted too. This can't be undone."
+      } do %>
+    <%= submit_tag 'Delete selected users', class: 'btn btn-danger mb-3', disabled: true, data: { disable_with: 'Deleting…' } %>
+
+    <div class="table-responsive">
       <table class="table table-bordered table-striped table-hover">
-      <thead>
-        <tr>
-          <th>
-            <%= check_box_tag :selecte_all, false, false %>
-          </th>
-          <th>Username</th>
-          <th>Email</th>
-          <th>Registered</th>
-          <th>Provider</th>
-          <th></th>
-        </tr>
-        </thead>   
-        <tbody>
-          <% @users.each do |user| %>
+        <thead>
           <tr>
-            <td>
-              <%= check_box_tag "user_ids[]", user.id, false %>
-            </td>
-            <td class='user-name'>
-              <p>
-                <%= user.name %>
-              </p>
-            </td>
-            <td><%= user.email %></td>
-            <td><%= user.created_at.to_date %></td>
-            <td><%= user.provider.nil? ? "connectedcity.com" : user.provider %></td>
-            <td>
-              <div class="btn-group">
-                <%= link_to 'Show', user_path(user), :class => 'btn btn-mini' %>
-                <%= link_to 'Edit', edit_user_path(user), :class => 'btn btn-mini' %>
-                <%= link_to("Delete user", user_path(user), :data => { :confirm => "Are you sure?" }, :method => :delete, :class => 'btn btn-mini') unless user == current_user %>
-                <%= link_to ' Make Site Admin'.html_safe, make_admin_user_path(user), method: :put, class: 'btn btn-mini' if current_user.has_role? :admin and !user.has_role? :admin %>
-                <%= link_to ' Remove Site Admin'.html_safe, remove_admin_user_path(user), method: :put, class: 'btn btn-mini' if current_user.has_role? :admin and user.has_role? :admin %>
-              </div>
-            </td>                                         
+            <th><%= check_box_tag :select_all, nil, false, name: nil, 'aria-label': 'Select all' %></th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Registered</th>
+            <th>Provider</th>
+            <th></th>
           </tr>
-          <% end %>
+        </thead>
+        <tbody>
+        <% @users.each do |user| %>
+          <% admin = @admin_ids.include?(user.id) %>
+          <tr>
+            <td><%= check_box_tag 'user_ids[]', user.id, false, id: nil, 'aria-label': "Select #{user.name_or_email}" unless user == current_user %></td>
+            <td>
+              <%= user.name %>
+              <% if admin %><div class="small text-muted">Site admin</div><% end %>
+            </td>
+            <td>
+              <%= user.email %>
+              <% if user.pending_reconfirmation? %>
+                <div class="small text-muted">Not confirmed yet: <%= user.unconfirmed_email %></div>
+              <% elsif !user.confirmed? %>
+                <div class="small text-muted">Not confirmed yet</div>
+              <% end %>
+            </td>
+            <td class="text-nowrap"><%= user.created_at.to_date %></td>
+            <td><%= user.provider || 'connectedcity.com' %></td>
+            <td>
+              <div class="btn-group text-nowrap">
+                <%= link_to 'Show', user_path(user), class: 'btn btn-mini' %>
+                <%= link_to 'Edit', edit_user_path(user), class: 'btn btn-mini' %>
+                <%# Your own account: nobody locks themselves out by mistake. %>
+                <% unless user == current_user %>
+                  <%= link_to 'Delete user', user_path(user), method: :delete, data: { confirm: "Delete #{user.name_or_email}? The profile and its posts are deleted too. This can't be undone." }, class: 'btn btn-mini' %>
+                  <% if admin %>
+                    <%= link_to 'Remove Site Admin', remove_admin_user_path(user), method: :put, class: 'btn btn-mini' %>
+                  <% else %>
+                    <%= link_to 'Make Site Admin', make_admin_user_path(user), method: :put, data: { confirm: "Make #{user.name_or_email} a site admin? Site admins can change and delete everything." }, class: 'btn btn-mini' %>
+                  <% end %>
+                <% end %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
         </tbody>
       </table>
     </div>
   <% end %>
 
-  <div class="users-page-pagination d-flex justify-content-center">
+  <div class="d-flex justify-content-center">
     <%= paginate @users %>
   </div>
 
-  <%= link_to 'Create New User', new_user_path, class: 'btn btn-primary' %>
+  <%= render 'application/delete_selected', form: 'users' %>
 </div>
-
-<script>
-  $(document).ready(function() {
-    $('#selecte_all').on('change', function(){
-      current_users =  $('input[name="user_ids[]"]')
-      if (current_users.length < 1) return
-
-      if (this.checked) {        
-        current_users.prop('checked', true);
-      } else {
-        current_users.prop('checked', false);
-      }
-    })
-  })
-</script>

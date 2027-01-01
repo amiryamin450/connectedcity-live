@@ -1,15 +1,15 @@
 class CityNewsArticlesController < ApplicationController
-  layout -> { action_name.in?(%w[index show]) ? 'application_v_2' : 'application' }
+  layout 'application_v_2'
 
-  load_and_authorize_resource find_by: :slug, only: [:edit, :update, :show, :destroy]
-  load_and_authorize_resource except: [:guide, :index, :filter_updates, :filter_media_attachments, :filter_news_articles, :filter_events, :get_neighborhoods, :get_sub_neighborhoods, :get_route_sub_neighborhoods]
+  load_and_authorize_resource find_by: :slug, only: [:new, :create, :edit, :update, :show, :destroy]
+  before_action :admin_page, only: [:new, :create, :edit, :update]
 
   PER_PAGE = 20
 
   # GET /city_news_articles
   # GET /city_news_articles.json
   def index
-    @news_articles = CityNewsArticle.includes(:city_news_category)
+    @news_articles = CityNewsArticle.includes(:city_news_category).order(id: :desc)
 
     add_breadcrumb 'Home', root_path
     add_breadcrumb 'City News'
@@ -31,15 +31,8 @@ class CityNewsArticlesController < ApplicationController
   end
 
   def get_districts
-    if params[:city_slug].present?
-      city = City.find_by_slug(params[:city_slug])
-      districts = city.districts
-      route = "/#{city&.slug}/guide/news"
-      render json:{
-        districts: districts,
-        route: route
-      }
-    end
+    city = City.find_by_slug!(params[:city_slug])
+    render json: { districts: city.districts, route: "/#{city.slug}/guide/news" }
   end
 
   def get_neighborhoods 
@@ -89,11 +82,6 @@ class CityNewsArticlesController < ApplicationController
       route = "/#{nei&.district&.city&.slug}/#{nei.district&.slug}/#{nei.slug}/guide/news"
     end
     render json:{route: route}
-  end
-
-  def districts
-    # because city is hardcoded everywhere already...
-    @districts = District.where("city_id = ?", 5915022)
   end
 
   def filter_updates
@@ -173,66 +161,32 @@ class CityNewsArticlesController < ApplicationController
     end
   end
 
-  # GET /city_news_articles/new
-  # GET /city_news_articles/new.json
   def new
-    @city_news_article = CityNewsArticle.new
-    districts
-
-    respond_to do |format|
-      format.html 
-      format.json { render json: @city_news_article }
-    end
   end
 
-  # GET /city_news_articles/1/edit
   def edit
-    # @city_news_article = CityNewsArticle.find(params[:id])
-    districts
   end
 
-  # POST /city_news_articles
-  # POST /city_news_articles.json
+  # CanCanCan has filled the new article in from the form. Doing it again would resize its picture twice.
   def create
-    @city_news_article = CityNewsArticle.new(params[:city_news_article])
-
-    respond_to do |format|
-      if @city_news_article.save
-        format.html { redirect_to @city_news_article, notice: 'City news article was successfully created.' }
-        format.json { render json: @city_news_article, status: :created, location: @city_news_article }
-      else
-        format.html { render action: "new" }
-        format.json { render json: @city_news_article.errors, status: :unprocessable_entity }
-      end
+    if @city_news_article.save
+      redirect_to city_city_news_article_path('vancouver', @city_news_article), notice: 'City news article was successfully created.'
+    else
+      render action: 'new'
     end
   end
 
-  # PUT /city_news_articles/1
-  # PUT /city_news_articles/1.json
   def update
-    # @city_news_article = CityNewsArticle.find(params[:id])
-
-    respond_to do |format|
-      if @city_news_article.update(params[:city_news_article])
-        format.html { redirect_to @city_news_article, notice: 'City news article was successfully updated.' }
-        format.json { head :no_content }
-      else
-        format.html { render action: "edit" }
-        format.json { render json: @city_news_article.errors, status: :unprocessable_entity }
-      end
+    if @city_news_article.update(city_news_article_params)
+      redirect_to city_city_news_article_path('vancouver', @city_news_article), notice: 'City news article was successfully updated.'
+    else
+      render action: 'edit'
     end
   end
 
-  # DELETE /city_news_articles/1
-  # DELETE /city_news_articles/1.json
   def destroy
-    # @city_news_article = CityNewsArticle.find(params[:id])
     @city_news_article.destroy
-
-    respond_to do |format|
-      format.html { redirect_to city_news_articles_url }
-      format.json { head :no_content }
-    end
+    redirect_to city_news_articles_path, notice: "#{@city_news_article.title} was deleted."
   end
 
   private
@@ -276,9 +230,15 @@ class CityNewsArticlesController < ApplicationController
     @locations_of_civic_news ||= result_locations
   end
 
-  private
+  def admin_page
+    add_breadcrumb 'Home', root_path
+    add_breadcrumb 'City News', city_news_articles_path
+    add_breadcrumb @city_news_article.title_in_database || 'New'
 
-  def city_news_articles_params
-    params.require(:city_news_article).permit(:city_news_category_id, :city_id, :district_id, :neighborhood_id, :content, :title, :slug, :image)
+    @districts = District.where(city_id: 5915022).order(:name)
+  end
+
+  def city_news_article_params
+    params.require(:city_news_article).permit(:title, :city_news_category_id, :district_id, :neighborhood_id, :content, :image)
   end
 end

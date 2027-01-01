@@ -11,7 +11,7 @@
       <% @news_articles.each do |news_article| %>
         <tr>
           <td><%= news_article.title %></td>
-          <td><%= news_article.user.name %></td>
+          <td><%= news_article.user&.name %></td>
           <td><%= news_article.created_at %></td>
           <td>
             <div class="btn-group">

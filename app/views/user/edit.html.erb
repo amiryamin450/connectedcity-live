@@ -1,4 +1,8 @@
-<h1>Editing <%= @user.name.present? ? @user.name : @user.email %></h1>
-<%= simple_form_for @user, url: user_path do |f| %>
-<%= render 'form', f: f %>
-<% end -%>
+<ol class="breadcrumb">
+  <%= render_breadcrumbs(tag: :li, separator: '<span style="margin: 0 10px"> > </span>') %>
+</ol>
+
+<div class="px-3 pb-3 px-md-5 pb-md-5">
+  <h2 class="my-4">Editing <%= @shown_name %></h2>
+  <%= render 'form' %>
+</div>

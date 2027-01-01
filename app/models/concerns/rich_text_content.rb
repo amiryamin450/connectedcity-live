@@ -4,6 +4,7 @@ module RichTextContent
   extend ActiveSupport::Concern
 
   ALLOWED_TAGS = %w[b strong i em u p div br ul ol li].freeze
+  ALLOWED_ATTRIBUTES = [].freeze
   # The content column is TEXT, which holds 65,535 bytes including the formatting.
   MAX_BYTES = 65_535
 
@@ -20,7 +21,7 @@ module RichTextContent
   private
 
   def clean_content
-    self.content = ActionController::Base.helpers.sanitize(content.to_s, tags: ALLOWED_TAGS, attributes: []).strip
+    self.content = ActionController::Base.helpers.sanitize(content.to_s, tags: self.class::ALLOWED_TAGS, attributes: self.class::ALLOWED_ATTRIBUTES).strip
   end
 
   def content_within_limits

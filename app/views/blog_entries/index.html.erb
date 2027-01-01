@@ -14,7 +14,7 @@
         <% @blog_entries.each do |blog_entry| %>
         <tr>
           <td><%= blog_entry.title %></td>
-          <td><%= blog_entry.user.name %></td>
+          <td><%= blog_entry.user&.name %></td>
           <td><%= l blog_entry.created_at, format: :display %></td>
               <td>
             <div class='btn-group'>
