@@ -32,7 +32,7 @@
                 <%= link_to 'Show', [@location, car], class: 'btn btn-mini' %>
                 <% if editor %>
                   <%= link_to 'Edit', edit_location_automotive_listing_path(@location, car), class: 'btn btn-mini' %>
-                  <%= link_to 'Destroy', [@location, car], method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
+                  <%= link_to 'Delete', [@location, car], method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
                 <% end %>
               </div>
             </td>

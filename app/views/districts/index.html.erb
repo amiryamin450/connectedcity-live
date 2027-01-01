@@ -42,7 +42,7 @@
                 <%# Its page on the site. A district without a city that's active has none. %>
                 <%= link_to 'Show', district.access_link, class: 'btn btn-mini' if district.access_link %>
                 <%= link_to 'Edit', edit_district_path(district), class: 'btn btn-mini' %>
-                <%= link_to 'Destroy', district, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
+                <%= link_to 'Delete', district, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
               </div>
             </td>
           </tr>

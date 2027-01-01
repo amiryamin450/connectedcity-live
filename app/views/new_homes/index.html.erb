@@ -25,7 +25,7 @@
                 <%= link_to 'Show', [@location, @new_home_community, new_home], class: 'btn btn-mini' %>
                 <% if can? :update, new_home %>
                   <%= link_to 'Edit', edit_new_home_community_new_home_path(@new_home_community, new_home), class: 'btn btn-mini' %>
-                  <%= link_to 'Destroy', [@new_home_community, new_home], method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
+                  <%= link_to 'Delete', [@new_home_community, new_home], method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
                 <% end %>
               </div>
             </td>

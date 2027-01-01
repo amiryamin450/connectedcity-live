@@ -17,7 +17,7 @@
     <td><%= province.country&.name %></td>
     <td><%= link_to 'Show', province %></td>
     <td><%= link_to 'Edit', edit_province_path(province) %></td>
-    <td><%= link_to 'Destroy', province, method: :delete, data: { confirm: 'Are you sure?' } %></td>
+    <td><%= link_to 'Delete', province, method: :delete, data: { confirm: 'Are you sure?' } %></td>
   </tr>
 <% end %>
 </table>

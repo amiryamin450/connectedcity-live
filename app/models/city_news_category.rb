@@ -11,7 +11,7 @@ class CityNewsCategory < ApplicationRecord
 
   before_destroy :stop_unless_empty, prepend: true
 
-  # Articles in each category, for the list and for "Destroy".
+  # Articles in each category, for the list and for "Delete".
   def self.article_counts
     CityNewsArticle.group(:city_news_category_id).count
   end

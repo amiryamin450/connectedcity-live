@@ -102,7 +102,7 @@ class DistrictsController < ApplicationController
   private
 
   # The district of the page looked at last is already in @district (set_up), and load_and_authorize_resource keeps what
-  # it finds there: "Edit" and "Destroy" would take that one instead of the one clicked.
+  # it finds there: "Edit" and "Delete" would take that one instead of the one clicked.
   def find_district
     @district = params[:id] ? District.friendly.find(params[:id]) : District.new
   end

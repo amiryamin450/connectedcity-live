@@ -25,7 +25,7 @@
                 <%= link_to 'Show', city_city_news_article_path('vancouver', news_article), class: 'btn btn-mini' %>
                 <% if can? :update, news_article %>
                   <%= link_to 'Edit', edit_city_news_article_path(news_article), class: 'btn btn-mini' %>
-                  <%= link_to 'Destroy', news_article, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
+                  <%= link_to 'Delete', news_article, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
                 <% end %>
               </div>
             </td>

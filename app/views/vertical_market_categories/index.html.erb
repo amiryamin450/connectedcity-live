@@ -45,7 +45,7 @@
                 <%= link_to 'Show', vertical_market_category, class: 'btn btn-mini' if vertical_market_category.vertical_market %>
                 <%= link_to 'Edit', edit_vertical_market_category_path(vertical_market_category), class: 'btn btn-mini' %>
                 <% unless vertical_market_category.needed_by_site? %>
-                  <%= link_to 'Destroy', vertical_market_category, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
+                  <%= link_to 'Delete', vertical_market_category, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
                 <% end %>
               </div>
             </td>

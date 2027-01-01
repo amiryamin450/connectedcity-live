@@ -7,11 +7,11 @@ class EmploymentCategory < ApplicationRecord
   friendly_id :name, use: [:slugged, :history]
 
   before_destroy :stop_unless_empty, prepend: true
-  # An old job is hidden from everybody but the managers of its business, so it doesn't stop "Destroy". It stays, and
+  # An old job is hidden from everybody but the managers of its business, so it doesn't stop "Delete". It stays, and
   # the form asks for a new category.
   after_destroy { EmploymentListing.unscoped.where(employment_category_id: id).update_all(employment_category_id: nil) }
 
-  # Jobs in each category as on the Jobs page (not the ones whose business is gone), for the list and for "Destroy".
+  # Jobs in each category as on the Jobs page (not the ones whose business is gone), for the list and for "Delete".
   def self.open_job_counts
     EmploymentListing.joins(:location).group(:employment_category_id).count
   end

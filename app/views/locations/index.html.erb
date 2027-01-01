@@ -74,7 +74,7 @@
                   <% else %>
                     <%= link_to 'Active', update_status_location_path(location, :active), method: :put, class: 'btn btn-mini' %>
                   <% end %>
-                  <%= link_to 'Destroy', location, method: :delete, data: { confirm: "Delete #{location.name.to_s.strip}? Its posts, photos, products and listings are deleted too. This can't be undone." }, class: 'btn btn-mini' %>
+                  <%= link_to 'Delete', location, method: :delete, data: { confirm: "Delete #{location.name.to_s.strip}? Its posts, photos, products and listings are deleted too. This can't be undone." }, class: 'btn btn-mini' %>
                 </div>
               </td>
             </tr>

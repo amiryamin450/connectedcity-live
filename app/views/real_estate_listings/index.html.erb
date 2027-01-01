@@ -24,7 +24,7 @@
                 <%= link_to 'Show', [@location, real_estate_listing], class: 'btn btn-mini' %>
                 <% if editor %>
                   <%= link_to 'Edit', edit_location_real_estate_listing_path(@location, real_estate_listing), class: 'btn btn-mini' %>
-                  <%= link_to 'Destroy', [@location, real_estate_listing], method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
+                  <%= link_to 'Delete', [@location, real_estate_listing], method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
                 <% end %>
               </div>
             </td>

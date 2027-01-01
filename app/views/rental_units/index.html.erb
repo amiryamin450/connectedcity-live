@@ -27,7 +27,7 @@
                 <%= link_to 'Show', [@location, @rental_property, rental_unit], class: 'btn btn-mini' %>
                 <% if can? :update, rental_unit %>
                   <%= link_to 'Edit', edit_location_rental_property_rental_unit_path(@location, @rental_property, rental_unit), class: 'btn btn-mini' %>
-                  <%= link_to 'Destroy', [@location, @rental_property, rental_unit], method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
+                  <%= link_to 'Delete', [@location, @rental_property, rental_unit], method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-mini' %>
                 <% end %>
               </div>
             </td>
